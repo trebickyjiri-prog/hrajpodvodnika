@@ -45,6 +45,7 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}.car{border:1px solid var(--line,#5a4560);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}.car.own{outline:2px solid var(--gold,#d4a24c)}.carpic{width:100%;height:auto;background:linear-gradient(#0000 70%,#0002);border-radius:8px}.car .specs{display:flex;gap:10px;font-size:.85em;flex-wrap:wrap}.car button{margin-top:auto}
 #home .support .warn{background:light-dark(#fdecec,#3a1d22);border-radius:10px;padding:10px 12px;font-size:14px}#home .support .qr{display:block;margin:14px auto;background:#fff;border-radius:10px;padding:6px}#home .support .addr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}#home .support code{word-break:break-all;font-size:14px;background:light-dark(#f3ede6,#1b1015);padding:8px 10px;border-radius:8px;max-width:100%}
 #home .support .steps{padding-left:22px;margin:6px 0 10px}#home .support .steps li{margin:6px 0;line-height:1.45}
+.pw{position:relative;display:block}.pw input{width:100%;box-sizing:border-box;padding-right:46px}.pw input[type=password]{letter-spacing:.18em}.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;padding:0;border:0;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}.pweye:hover{color:var(--ink)}
 </style></head><body>
 <style>
 header{padding:14px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
@@ -655,6 +656,8 @@ function profSave(first) {
 }
 let accMode = 'login';
 function accModal(fromEnd, mode) { if (mode) accMode = mode; if (homeOn() && !fromEnd) return homeShow('account'); modal(accHtml(fromEnd)); lbLoad(); subBox(); }
+const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>', EYE_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const pwIn = (id, ac) => `<span class="pw"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off" spellcheck="false"><button type="button" class="pweye" data-pwshow="${id}" aria-label="Ukázat heslo" title="Ukázat heslo">${EYE}</button></span>`;
 function accHtml(fromEnd) {
   const a = acc(), req = PAY && !a;
   const fe = fromEnd ? 1 : '', reg = accMode === 'reg';
@@ -663,11 +666,11 @@ function accHtml(fromEnd) {
     : `<p class="mute">${req ? 'Ke hraní potřebuješ účet. Každý den máš jednu hru zdarma, s předplatným víc.' : 'Účet není potřeba ke hraní, jen ke světovému žebříčku.'}</p>
       <div class="acctabs"><button class="${reg ? '' : 'on'}" data-accmode="login" data-fe="${fe}">Přihlásit se</button><button class="${reg ? 'on' : ''}" data-accmode="reg" data-fe="${fe}">Nový účet</button></div>
       ${reg ? `<div class="accf">
-          <label>Jméno <span class="tag">uvidí ho ostatní v žebříčku, 3–20 znaků</span><input id="accN" maxlength="20" autocomplete="username"></label>
+          <label>Jméno <span class="tag">uvidí ho ostatní v žebříčku, 3–20 znaků</span><input id="accN" maxlength="20" autocomplete="username" value="${esc(PROF.name || '')}"></label>
           <label>E-mail <span class="tag">nikde ho nezobrazujeme</span><input id="accM" type="email" maxlength="254" autocomplete="email" inputmode="email"></label>
-          <label>Heslo <span class="tag">aspoň 6 znaků</span><input id="accP" type="password" autocomplete="new-password"></label>
-          <label>Heslo znovu<input id="accP2" type="password" autocomplete="new-password"></label></div>`
-        : `<div class="accf"><label>Jméno nebo e-mail<input id="accN" maxlength="254" autocomplete="username"></label><label>Heslo<input id="accP" type="password" autocomplete="current-password"></label></div>`}
+          <label>Heslo <span class="tag">aspoň 6 znaků</span>${pwIn('accP', 'new-password')}</label>
+          <label>Heslo znovu${pwIn('accP2', 'new-password')}</label></div>`
+        : `<div class="accf"><label>Jméno nebo e-mail<input id="accN" maxlength="254" autocomplete="username"></label><label>Heslo${pwIn('accP', 'current-password')}</label></div>`}
       <p id="accE" style="color:var(--red);min-height:1.2em"></p>
       <div class="acts"><button class="main" data-acc="${reg ? 'reg' : 'login'}" data-fe="${fe}">${reg ? 'Vytvořit účet' : 'Přihlásit se'}</button>${req || homeOn() ? '' : `<button data-${fromEnd ? 'endback' : 'close'}="1">Zpět</button>`}</div>`}
     ${a && PAY ? `<h3>Předplatné</h3><div id="subbox"><p class="mute">Načítám…</p></div>` : ''}
@@ -685,7 +688,7 @@ async function accDo(kind, fromEnd) {
   if (er) er.textContent = '…';
   try { const tok = await rpc(kind === 'reg' ? 'gr_register' : 'gr_login', kind === 'reg' ? { p_name: n.trim(), p_pass: pw, p_email: mail } : { p_name: n.trim(), p_pass: pw });
     let nm = n.trim(); if (kind !== 'reg' && nm.includes('@')) { try { nm = await rpc('gr_whoami', { p_token: tok }); } catch (e) {} }
-    setAcc({ name: nm, token: tok }); drawStats();
+    setAcc({ name: nm, token: tok }); if (kind === 'reg' && PROF.name !== nm) { PROF.name = nm; saveProf(); } drawStats();
     if (PAY && kind === 'reg') { const rf = localStorage.getItem(REFK); if (rf) { try { if (await rpc('gr_set_ref', { p_token: tok, p_ref: rf })) toast('🤝 Přišel jsi přes pozvánku. Tvůj kamarád dostane 2 hry navíc, až si zahraješ.'); } catch (e) {} localStorage.removeItem(REFK); } }
     if (fromEnd) { try { await submitScore(); } catch (e) {} return showEnd(); }
     if (homeOn()) { toast(kind === 'reg' ? `🎉 Účet ${nm} je založený!` : `👋 Vítej zpátky, ${nm}!`); return homeShow('main'); }
@@ -2742,6 +2745,7 @@ function notice(t, d) { modal(`<h2>${t}</h2><p>${d}</p><div class="acts"><button
 document.addEventListener('click', e => {
   syncStats();
   const t = e.target.closest('button,[data-place],[data-go],[data-flee]'); if (!t) return; const d = t.dataset;
+  if (d.pwshow) { const i = $(d.pwshow); if (!i) return; const show = i.type === 'password'; i.type = show ? 'text' : 'password'; t.innerHTML = show ? EYE_X : EYE; t.setAttribute('aria-label', show ? 'Skrýt heslo' : 'Ukázat heslo'); t.title = t.getAttribute('aria-label'); i.focus(); return; }
   if (PAY && !S.ok && !S.over && !t.closest('#modal') && !t.closest('#home') && !d.guide && !d.profile && !d.menu && !d.account && !d.restart) { gate(); return; }
   if (d.gdone && PAY && !S.ok && !S.over) { closeModal(); return gate(); }
   if (d.pwsub) return subscribe(d.pwsub);
