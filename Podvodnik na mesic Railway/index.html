@@ -19,7 +19,23 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 .mute{color:var(--mute);font-size:14px}.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.sm{min-height:38px;padding:5px 10px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0}.dcard{border:1px solid var(--line,#5a4560);border-radius:10px;padding:10px;background:var(--panel);display:flex;flex-direction:column;gap:5px}.dcard .dh{display:flex;justify-content:space-between;align-items:baseline}.dcard .dp{font-weight:700;font-size:1.1em}.dcard .dp small{font-weight:400;font-size:.75em}.dcard .dm{font-size:.85em}.dcard .qty{display:flex;gap:4px;align-items:center}.dcard .qty input{width:64px;text-align:center;padding:5px;border:1px solid var(--line,#5a4560);border-radius:6px;background:transparent;color:inherit;font:inherit}.dcard .qty2{display:flex;gap:10px}.lnk{background:none!important;border:0!important;padding:0!important;text-decoration:underline;cursor:pointer;color:inherit;font-size:.85em;opacity:.8}.dcard .acts{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}.dcard .acts button{width:100%}.load{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:6px 0}.load .bar{flex:1;min-width:120px;height:6px;border-radius:3px;background:#0002;overflow:hidden}.load .bar i{display:block;height:100%;background:var(--gold,#d4a24c)}.gain{color:#2f8a4a;font-weight:600}.loss{color:#c0392b;font-weight:600}.dboard td.best,.dcard .best{color:#c0392b;font-weight:700}.dboard td.cheap,.dcard .cheap{color:#2f8a4a;font-weight:700}.dboard tr.me td{background:#d4a24c22;font-weight:600}
-.menu h2{margin-bottom:2px}.mstat{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;border:1px solid var(--line,#5a4560);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--panel)}.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}.mitem{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px!important;min-height:58px}.mitem .mi{font-size:1.5em;line-height:1}.mitem b{display:block}.mitem .tag{display:block;margin:0}.mitem.main{grid-column:1/-1}.mitem.main .tag{opacity:.85;color:inherit}.menuBtn{font-weight:700}.mitem.gold{border-color:var(--gold,#d4a24c)!important;background:linear-gradient(135deg,#d4a24c22,transparent)!important}
+.acctabs{display:flex;gap:6px;margin:8px 0}.acctabs button{flex:1}.acctabs button.on{background:var(--ink,#2a1d2e);color:var(--bg,#fff8ee)}.accf label .tag{display:inline;margin-left:4px}
+#home{position:fixed;inset:0;z-index:18;display:none;overflow-y:auto;color-scheme:dark;--panel:#26171e;--ink:#f2e6dc;--mute:#b9a3ab;--line:#4a2f3b;--btn:#f2e6dc;--btnink:#1b1015;color:var(--ink);background:radial-gradient(ellipse 120% 70% at 50% -10%,#5a2140 0%,#2a0f1d 45%,#12070c 100%)}#home.on{display:block}body.homeOpen{overflow:hidden}body.homeOpen .phoneBtn,body.homeOpen .toMap{display:none!important}
+#home .hbg{position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#e0b04a22 1px,transparent 1.5px);background-size:26px 26px}#home .hsky{position:fixed;left:0;right:0;bottom:0;width:100%;height:min(26vh,220px)}
+#home .hwrap{position:relative;max-width:560px;margin:0 auto;padding:clamp(24px,6vh,64px) 16px 30vh}
+#home .hlogo{display:block!important;text-align:center;margin:0 0 18px;padding:0;border:0;background:none}#home .hlogo>*{margin-left:auto;margin-right:auto}#home .hhat{font-size:46px;display:block;filter:drop-shadow(0 4px 10px #0008)}#home .hlogo h1{font-size:clamp(32px,6.6vw,50px);white-space:nowrap;color:#e8b84f;text-shadow:0 3px 0 #3b1322,0 0 30px #e0b04a44;margin:6px 0}#home .hlogo p{color:#d9c6cc;margin:0;font-style:italic}
+#home .hstatus{text-align:center;min-height:1.4em;margin:0 0 12px;color:#d9c6cc}
+#home .hmenu{display:flex;flex-direction:column;gap:10px}#home .hbtn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 16px!important;min-height:64px;border-radius:14px!important;border:1px solid #e0b04a40!important;background:linear-gradient(180deg,#3a1d2a,#2a1520)!important;color:#f6ebe2!important;box-shadow:0 6px 18px #0006;transition:transform .12s,border-color .12s}#home .hbtn:hover{transform:translateY(-1px);border-color:#e0b04aaa!important}
+#home .hbtn .hi{font-size:26px;width:34px;text-align:center}#home .hbtn b{display:block;font-size:17px}#home .hbtn small{display:block;color:#c8b2ba;font-size:13px;margin-top:2px}#home .hbtn.gold{background:linear-gradient(180deg,#e8b84f,#c99532)!important;color:#2a0f1d!important;border-color:#f3d27a!important}#home .hbtn.gold small{color:#4a2a1a}
+#home .hfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:18px}#home .hlink{background:none!important;border:0!important;color:#e8b84f!important;padding:6px!important;min-height:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
+#home .hcard{background:#26171ee6;border:1px solid #e0b04a40;border-radius:16px;padding:18px;box-shadow:0 10px 30px #0008;backdrop-filter:blur(4px)}#home .hcard h2{color:#e8b84f;margin-bottom:8px}#home .hcard h3{margin:14px 0 4px;color:#e8b84f;font-size:18px}#home .rules ul{margin:4px 0;padding-left:20px}#home .rules li{margin:3px 0}
+#home .hback{margin:14px auto 0;display:block;background:none!important;border:0!important;color:#e8b84f!important;text-decoration:underline;cursor:pointer}
+#home input,#home select,#home textarea{background:#1b1015;color:#f2e6dc;border:1px solid #4a2f3b;border-radius:8px;padding:9px;font:inherit;width:100%;box-sizing:border-box}#home textarea{resize:vertical}
+#home .fradd{display:flex;gap:8px}#home .fradd input{flex:1}#home .ferr{color:#ff7b7b;min-height:1.2em;margin:6px 0}
+#home .frl{list-style:none;margin:8px 0 0;padding:0}#home .frl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #4a2f3b}#home .frn{flex:1;min-width:0}#home .frn small,#home .frs small{display:block;color:#b9a3ab;font-size:12px}#home .frs{text-align:right}#home .badge2{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:999px;background:#2f8a4a33;color:#7fe0a0}#home .frx{min-height:0!important;padding:4px 9px!important}
+#home .hmyrank{margin:6px 0 10px;padding:8px 12px;border-radius:10px;background:#e0b04a1f;border:1px solid #e0b04a40}#home .lbl{width:100%}#home .lbl tr.me td{background:#e0b04a2e}
+#home .acctabs button.on{background:#e8b84f!important;color:#2a0f1d!important}
+.lbl td,.lbl th{padding:5px 8px}.lbl tr.me td{background:#d4a24c22;font-weight:600}.menu h2{margin-bottom:2px}.mstat{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:space-between;border:1px solid var(--line,#5a4560);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--panel)}.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px}.mitem{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px!important;min-height:58px}.mitem .mi{font-size:1.5em;line-height:1}.mitem b{display:block}.mitem .tag{display:block;margin:0}.mitem.main{grid-column:1/-1}.mitem.main .tag{opacity:.85;color:inherit}.menuBtn{font-weight:700}.mitem.gold{border-color:var(--gold,#d4a24c)!important;background:linear-gradient(135deg,#d4a24c22,transparent)!important}
 .share{border:1px dashed var(--gold,#d4a24c);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;margin:8px 0}.shl{display:flex;gap:6px}.shl input{flex:1;min-width:0;padding:6px;border:1px solid var(--line,#5a4560);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:.85em}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.plan{border:1px solid var(--line,#5a4560);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px;background:var(--panel)}.plan.top{border-color:var(--gold,#d4a24c);box-shadow:0 0 0 1px var(--gold,#d4a24c) inset}.plan.own{outline:2px solid #2f8a4a}.plan .pp{font-size:1.25em;font-weight:700}.plan .pp small{font-size:.6em;font-weight:400}.plan button small{opacity:.8}
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}.car{border:1px solid var(--line,#5a4560);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}.car.own{outline:2px solid var(--gold,#d4a24c)}.carpic{width:100%;height:auto;background:linear-gradient(#0000 70%,#0002);border-radius:8px}.car .specs{display:flex;gap:10px;font-size:.85em;flex-wrap:wrap}.car button{margin-top:auto}
@@ -327,8 +343,117 @@ async function afterPayment() {
     try { const r = (await rpc('gr_status', { p_token: a.token }))[0] || {}; if (r.plan && r.premium_until && (i > 0 || r.premium_until !== before)) { ach('vip'); toast(`${PLANS[r.plan].icon} Tarif ${PLANS[r.plan].name} je aktivní!`); closeModal(); S.ok = false; return gate(); } } catch (e) {} }
   notice('Platba zatím nedorazila', 'Jestli jsi platbu dokončil{p}, potvrzení může chvíli trvat. Zkus to za pár minut znovu přes Menu → Nastavení → Účet.');
 }
-/* ---------- hlavní menu ---------- */
-function mainMenu() {
+
+/* ---------- hlavní menu přes celou obrazovku ---------- */
+let homeView = 'main', homeLb = 'all';
+const homeOn = () => { const h = $('home'); return !!(h && h.classList.contains('on')); };
+function homeHide() { const h = $('home'); if (h) h.classList.remove('on'); document.body.classList.remove('homeOpen'); }
+const ago = t => { if (!t) return 'ještě nehrál'; const d = Math.floor((Date.now() - new Date(t)) / 864e5); return d <= 0 ? 'hrál dnes' : d === 1 ? 'hrál včera' : `hrál před ${d} dny`; };
+const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
+const hb = (ic, t, d, attr, cls = '') => `<button class="hbtn ${cls}" ${attr}><span class="hi">${ic}</span><span class="ht"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span></button>`;
+const hback = `<button class="hback" data-home="main">← Zpět do menu</button>`;
+function homeShow(view, arg) {
+  let h = $('home'); if (!h) { h = document.createElement('div'); h.id = 'home'; document.body.appendChild(h); }
+  homeView = view || 'main'; closeModal(); const ph = $('phone'); if (ph) ph.classList.remove('on');
+  h.classList.add('on'); document.body.classList.add('homeOpen');
+  const a = acc(), inGame = !S.over && (S.started || S.day > 1 || S.ap < 4 || S.npcs.length);
+  let body = '';
+  if (homeView === 'main') {
+    const play = S.over ? hb('🏁', 'Výsledky poslední hry', `Skóre ${fmt(S.score || 0)}`, 'data-hplay="1"', 'gold')
+      : hb('▶️', inGame ? 'Pokračovat' : 'Hrát', inGame ? `Den ${S.day} z ${DAYS} · ${cn(S.city)} · ${fmt(S.money)}` : 'Praha, 15 000 Kč a 30 dní na to zbohatnout.', 'data-hplay="1"', 'gold');
+    body = `<div class="hstatus">${ONLINE ? (a ? `Přihlášen${PF() ? 'a' : ''} jako <b>${esc(a.name)}</b>` : '<button class="hlink" data-home="account">Přihlásit se nebo založit účet</button>') : (PROF.name ? `Ahoj, <b>${esc(PROF.name)}</b>` : '')}</div>
+      <div class="hmenu">${play}
+        ${inGame || S.over ? hb('🆕', 'Nová hra', 'Začni znovu od prvního dne.', 'data-restart="1"') : ''}
+        ${ONLINE ? hb('👤', 'Účet', a ? esc(a.name) : 'Přihlášení a registrace', 'data-home="account"') : ''}
+        ${hb('👥', 'Přátelé', ONLINE ? (a ? 'Přidej kamaráda podle jména' : 'Po přihlášení') : 'Potřebuje online účty', 'data-home="friends"')}
+        ${hb('🏆', 'Žebříček', ONLINE ? 'Nejlepší skóre všech hráčů' : 'Tvoje nejlepší hry', 'data-home="lb"')}
+        ${PAY && a ? hb('👑', 'Premium', 'Víc her denně', 'data-menuplans="1"') : ''}
+      </div>
+      <nav class="hfoot"><button class="hlink" data-home="rules">📜 Pravidla</button><button class="hlink" data-home="contact">✉️ Kontakt</button><button class="hlink" data-profile="1">🎭 Profil</button><button class="hlink" data-guide="1">❓ Jak hrát</button></nav>`;
+  } else if (homeView === 'account') {
+    if (arg) accMode = arg;
+    body = `<div class="hcard">${accHtml(false)}</div>${hback}`;
+  } else if (homeView === 'friends') {
+    body = `<div class="hcard"><h2>👥 Přátelé</h2>${!ONLINE ? '<p class="mute">Přátelé fungují jen v online verzi hry s účty.</p>'
+      : !a ? `<p>Přátele si můžeš přidat, až budeš mít účet.</p><div class="acts"><button class="main" data-home="account" >Přihlásit se / nový účet</button></div>`
+      : `<p class="mute">Napiš přesné jméno kamaráda ze hry. Uvidíš jeho nejlepší skóre a jak si vede tento týden.</p>
+        <div class="fradd"><input id="frN" maxlength="20" placeholder="Jméno kamaráda" autocomplete="off"><button class="main" data-fradd="1">Přidat</button></div><p id="frE" class="ferr"></p>
+        <div id="frList"><p class="mute">Načítám…</p></div>`}</div>${hback}`;
+  } else if (homeView === 'lb') {
+    const tabs = ONLINE ? `<div class="acctabs"><button class="${homeLb === 'all' ? 'on' : ''}" data-hlb="all">Všichni hráči</button><button class="${homeLb === 'friends' ? 'on' : ''}" data-hlb="friends">Přátelé</button><button class="${homeLb === 'device' ? 'on' : ''}" data-hlb="device">Toto zařízení</button></div>` : '';
+    body = `<div class="hcard"><h2>🏆 Žebříček</h2>${tabs}<div id="hmy"></div><div id="hlbList"><p class="mute">Načítám…</p></div>
+      <p class="tag">Každý hráč je v žebříčku jednou, se svým nejlepším skóre. Skóre se počítá, jen když přežiješ všech 30 dní.</p></div>${hback}`;
+  } else if (homeView === 'rules') {
+    body = `<div class="hcard rules"><h2>📜 Pravidla</h2>
+      <h3>O co jde</h3><p>Máš 30 herních dní a 15 000 Kč. Získáváš důvěru lidí, půjčuješ si, podvádíš, hraješ karty, obchoduješ a stěhuješ se mezi městy. Kdo má na konci nejvíc, vyhrává.</p>
+      <h3>Skóre</h3><p>Hotovost + byty a nábytek za nákupní cenu + věci a auto za výkupní cenu − dluhy. Skóre se počítá, jen když přežiješ všech 30 dní. Zatčení nebo bankrot = 0.</p>
+      <h3>Fair play</h3><ul><li>Jeden účet na člověka.</li><li>Žádná urážlivá, vulgární nebo cizí jména. Takové účty přejmenujeme nebo smažeme.</li><li>Upravovat hru nebo podvrhovat skóre je zakázané. Podezřelé výsledky ze žebříčku mažeme a účet můžeme zablokovat.</li><li>K přátelům si přidávej jen lidi, které znáš. Spam a obtěžování přes hru netolerujeme.</li></ul>
+      <h3>Je to jen hra</h3><p>Podvody, hazard a drogy ve hře jsou satira a fikce. Nic z toho nezkoušej doopravdy: skutečné podvody ničí lidem životy a jsou trestné.</p>
+      <h3>Tvoje údaje</h3><p>U účtu ukládáme jméno, e-mail, heslo (jen v zašifrované podobě, nikdo ho nevidí), tvoje skóre a seznam přátel. Jméno a skóre vidí ostatní v žebříčku, e-mail nikde nezobrazujeme a nikomu ho nedáváme. Postup hry se ukládá jen ve tvém prohlížeči. Nepoužíváme reklamní cookies. Smazání účtu a všech údajů si můžeš kdykoli vyžádat přes Kontakt.</p>
+    </div>${hback}`;
+  } else if (homeView === 'contact') {
+    body = `<div class="hcard"><h2>✉️ Kontakt</h2><p>Našel jsi chybu, máš nápad, nebo chceš smazat účet? Napiš nám, odpovíme na tvůj e-mail.</p>
+      ${!ONLINE ? `<p class="mute">Kontaktní formulář funguje v online verzi hry.</p>${CFG.contactEmail ? `<p>E-mail: <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a></p>` : ''}`
+      : `<div class="accf"><label>Jméno<input id="ctN" maxlength="60" value="${esc((a && a.name) || PROF.name || '')}"></label><label>E-mail <span class="tag">sem ti odpovíme</span><input id="ctM" type="email" maxlength="254" inputmode="email"></label>
+        <label>Téma<select id="ctT"><option>Chyba ve hře</option><option>Nápad na vylepšení</option><option>Účet a přihlášení</option><option>Smazání účtu</option><option>Jiné</option></select></label>
+        <label>Zpráva<textarea id="ctB" rows="5" maxlength="4000"></textarea></label></div><p id="ctE" class="ferr"></p>
+        <div class="acts"><button class="main" data-csend="1">Odeslat zprávu</button></div>${CFG.contactEmail ? `<p class="mute">Nebo napiš přímo na <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a>.</p>` : ''}`}
+    </div>${hback}`;
+  }
+  h.innerHTML = `<div class="hbg"><svg class="hsky" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path d="M0 220V150h40v-30h30v30h25V95h45v55h30v-40h20V80h12l8-25 8 25h12v40h25v-55h50v70h30v-30h40v50h35V70h20V45h20v25h20v75h30v-35h45v40h25V90h60v60h30v-25h35v25h20V60l35-20 35 20v90h30v-45h40v45h25v-70h50v70h30V110h45v40h40V85h20V70h25v15h20v65h30v-30h40v100z" fill="#0b0508"/><g fill="#e0b04a" opacity=".55"><rect x="150" y="105" width="6" height="8"/><rect x="380" y="85" width="6" height="8"/><rect x="398" y="110" width="6" height="8"/><rect x="560" y="112" width="6" height="8"/><rect x="660" y="80" width="6" height="8"/><rect x="676" y="100" width="6" height="8"/><rect x="860" y="95" width="6" height="8"/><rect x="1010" y="100" width="6" height="8"/></g></svg></div>
+    <div class="hwrap"><header class="hlogo"><span class="hhat">🎩</span><h1>Podvodník na měsíc</h1><p>Získej důvěru. Vyber ji. Buď vždy o město napřed.</p></header>${body}</div>`;
+  if (homeView === 'friends' && ONLINE && a) frLoad();
+  if (homeView === 'lb') hlbLoad();
+  if (homeView === 'account' && ONLINE) lbLoad();
+  const f = h.querySelector('#frN'); if (f) f.addEventListener('keydown', e => { if (e.key === 'Enter') frAdd(); });
+}
+async function frLoad() {
+  const el = $('frList'), a = acc(); if (!el || !a) return;
+  try { const l = await rpc('gr_friends', { p_token: a.token }) || [];
+    el.innerHTML = l.length ? `<ul class="frl">${l.map(f => `<li><span class="frn"><b>${esc(f.name)}</b>${f.mutual ? '<span class="badge2">přítel ↔</span>' : ''}<small>${ago(f.last_game)}</small></span><span class="frs"><b>${f.best ? fmt(f.best) : '–'}</b><small>${f.week_best ? 'týden ' + fmt(f.week_best) : 'tento týden nic'}</small></span><button class="sm frx" data-frdel="${esc(f.name)}" title="Odebrat">✕</button></li>`).join('')}</ul>`
+      : '<p class="mute">Zatím nemáš žádné přátele. Přidej prvního podle jména.</p>';
+  } catch (e) { if (e.code === 'bad_session') { setAcc(null); return homeShow('friends'); } el.innerHTML = `<p class="mute">${esc(e.message)}</p>`; }
+}
+async function frAdd() {
+  const i = $('frN'), er = $('frE'), a = acc(); if (!i || !a) return; const n = i.value.trim(); if (!n) return;
+  if (er) er.textContent = '…';
+  try { const nm = await rpc('gr_friend_add', { p_token: a.token, p_name: n }); i.value = ''; if (er) er.textContent = ''; toast(`👥 ${nm} je mezi tvými přáteli.`); frLoad(); }
+  catch (e) { if (er) er.textContent = e.message; }
+}
+async function hlbLoad() {
+  const el = $('hlbList'), my = $('hmy'), a = acc(); if (!el) return;
+  const table = (rows, me) => rows.length ? `<table class="mk lbl"><tr><th></th><th>Hráč</th><th class="n">Skóre</th></tr>${rows.map((r, i) => `<tr${me && r.name && me.toLowerCase() === String(r.name).toLowerCase() ? ' class="me"' : ''}><td>${medal(i)}</td><td>${esc(r.name)}</td><td class="n"><b>${fmt(r.score)}</b></td></tr>`).join('')}</table>` : '<p class="mute">Zatím tu nikdo není. Buď první!</p>';
+  const tab = ONLINE ? homeLb : 'device';
+  if (tab === 'device') { const sc = scores(); if (my) my.innerHTML = ''; el.innerHTML = sc.length ? `<table class="mk lbl"><tr><th></th><th>Hráč</th><th class="n">Skóre</th><th>Datum</th></tr>${sc.slice(0, 10).map((x, i) => `<tr><td>${medal(i)}</td><td>${esc(x.n || PROF.name || 'Ty')}</td><td class="n"><b>${fmt(x.v)}</b></td><td class="mute">${x.t || ''}</td></tr>`).join('')}</table>` : '<p class="mute">Na tomhle zařízení zatím žádná dohraná hra.</p>'; return; }
+  if (my) { if (!a) my.innerHTML = '<p class="mute">Přihlas se a uvidíš své pořadí.</p>'; else rpc('gr_rank', { p_token: a.token }).then(r => { r = (r || [])[0] || {}; my.innerHTML = `<div class="hmyrank">Tvoje pořadí: <b>${r.all_rank ? `#${r.all_rank} z ${r.all_players}` : 'zatím bez skóre'}</b>${r.all_best ? ` · rekord <b>${fmt(r.all_best)}</b>` : ''}</div>`; }).catch(() => { my.innerHTML = ''; }); }
+  try {
+    if (tab === 'all') el.innerHTML = table(await rpc('gr_top', { p_limit: 100 }) || [], a && a.name);
+    else if (!a) el.innerHTML = '<p class="mute">Přihlas se a uvidíš žebříček svých přátel.</p>';
+    else { const [fr, rk] = await Promise.all([rpc('gr_friends', { p_token: a.token }), rpc('gr_rank', { p_token: a.token })]);
+      const rows = (fr || []).filter(f => f.best).map(f => ({ name: f.name, score: f.best })); const mb = ((rk || [])[0] || {}).all_best; if (mb) rows.push({ name: a.name, score: mb });
+      rows.sort((x, y) => y.score - x.score); el.innerHTML = rows.length ? table(rows, a.name) : '<p class="mute">Ty ani tvoji přátelé zatím nemáte žádné skóre. Přidej přátele v menu Přátelé.</p>'; }
+  } catch (e) { el.innerHTML = `<p class="mute">${esc(e.message)}</p>`; }
+}
+async function contactSend() {
+  const v = id => (($(id) || {}).value || '').trim(), er = $('ctE'), a = acc();
+  if (v('ctN').length < 2) { er.textContent = ERRS.bad_contact_name; return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(v('ctM'))) { er.textContent = ERRS.bad_email; return; }
+  if (v('ctB').length < 10) { er.textContent = ERRS.bad_message; return; }
+  er.textContent = '…';
+  try { await rpc('gr_contact', { p_name: v('ctN'), p_email: v('ctM'), p_topic: v('ctT'), p_body: v('ctB'), p_token: a ? a.token : null });
+    const c = document.querySelector('#home .hcard'); if (c) c.innerHTML = `<h2>✉️ Díky!</h2><p>Zpráva odešla. Odpovíme ti na <b>${esc(v('ctM')) || 'tvůj e-mail'}</b>, většinou do pár dní.</p>`;
+  } catch (e) { er.textContent = e.message; }
+}
+function homePlay() {
+  homeHide(); if (!S.over && !S.started) { S.started = 1; save(); }
+  if (S.over) return showEnd();
+  if (!PROF.setup) return profModal(true);
+  if (PAY && !S.ok) return gate();
+  draw();
+}
+
+/* ---------- staré menu (okno) – nahrazeno hlavním menu ---------- */
+function mainMenuOld() {
   const a = acc(), inGame = !S.over && (S.day > 1 || S.ap < 4 || S.npcs.length), need = PAY && !S.ok && !S.over;
   const play = S.over ? ['🏁', 'Výsledky hry', 'Podívej se, jak jsi dopadl{p}.', 'data-menuend="1"']
     : need ? ['▶️', inGame ? 'Pokračovat ve hře' : 'Začít hru', inGame ? `Den ${S.day} z ${DAYS}.` : 'Počítá se do dnešních her.', 'data-menuplay="1"']
@@ -340,7 +465,7 @@ function mainMenu() {
     <div class="mgrid">
       ${it(...play, true)}
       ${it('🆕', 'Nová hra', S.over ? 'Zkus to znovu a líp.' : 'Současná hra se smaže.', 'data-restart="1"')}
-      ${ONLINE ? it('🏆', 'Žebříček', a ? 'Světové a týdenní pořadí.' : 'Přihlas se a soutěž s ostatními.', 'data-menulb="1"') : ''}
+      ${it('🏆', 'Žebříček', ONLINE ? (a ? 'Světové a týdenní pořadí i tvoje nejlepší hry.' : 'Tvoje nejlepší hry. Přihlas se a soutěž se světem.') : 'Tvoje nejlepší hry na tomhle zařízení.', 'data-menulb="1"')}
       ${it('🤝', 'Kamarádi', PAY && a ? 'Pozvi je: za každého, kdo si zahraje, 2 hry navíc.' : 'Pošli hru kamarádům.', 'data-menushare="1"')}
       ${PAY && a ? it('👑', 'Premium', 'Víc her denně: Hráč 69 Kč, Bez limitu 180 Kč měsíčně.', 'data-menuplans="1"', false, 'gold') : ''}
       ${it('⚙️', 'Nastavení', 'Profil, jak hrát, účet.', 'data-menuset="1"')}
@@ -349,6 +474,7 @@ function mainMenu() {
     const left = st.day_limit == null ? null : Math.max(0, st.day_limit - st.used) + (st.bonus || 0);
     el.innerHTML = `<span>${P ? `${P.icon} <b>${P.name}</b> do ${new Date(st.premium_until).toLocaleDateString('cs-CZ')}` : '🎟️ <b>Zdarma</b>'}</span><span>${left == null ? '♾️ neomezeně her' : `🎮 dnes zbývá <b>${left}</b> ${left === 1 ? 'hra' : left > 1 && left < 5 ? 'hry' : 'her'}`}${st.bonus ? ` (z toho ${st.bonus} z pozvánek)` : ''}</span>`; }).catch(() => {});
 }
+function mainMenu() { homeShow('main'); }
 async function menuPlans() {
   let st = {}; try { st = (await rpc('gr_status', { p_token: acc().token }))[0] || {}; } catch (e) {}
   modal(`<h2>👑 Předplatné</h2><p>${st.plan ? `Teď máš tarif <b>${PLANS[st.plan].name}</b> do ${new Date(st.premium_until).toLocaleDateString('cs-CZ')}.` : 'Teď hraješ zdarma: 1 hra denně.'}</p>${planCards(st.plan || null)}
@@ -360,6 +486,17 @@ async function menuShare() {
   let st = {}; try { st = (await rpc('gr_status', { p_token: acc().token }))[0] || {}; } catch (e) {}
   modal(`<h2>🤝 Kamarádi</h2>${shareBox(st) || '<p class="mute">Odkaz se nepodařilo načíst. Zkus to za chvíli.</p>'}<div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
 }
+function menuLb() {
+  const sc = scores(), medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
+  modal(`<h2>🏆 Žebříček</h2>
+    ${ONLINE ? `<h3>Svět</h3>${lbBox()}${acc() ? '' : '<p class="mute">Přihlas se v Menu → Nastavení a tvoje skóre se objeví i tady.</p>'}` : ''}
+    <h3>${ONLINE ? 'Tvoje nejlepší hry na tomhle zařízení' : 'Tvoje nejlepší hry'}</h3>
+    ${sc.length ? `<table class="mk lbl"><tr><th></th><th>Hráč</th><th class="n">Skóre</th><th class="n">Dní</th><th>Datum</th></tr>${sc.slice(0, 10).map((x, i) => `<tr${S.over && x.v === S.score ? ' class="me"' : ''}><td>${medal(i)}</td><td>${esc(x.n || PROF.name || 'Ty')}</td><td class="n"><b>${fmt(x.v)}</b></td><td class="n">${x.d}</td><td class="mute">${x.t || ''}</td></tr>`).join('')}</table>`
+      : '<p class="mute">Zatím tu nic není. Dohraj první hru a tvoje skóre se objeví tady.</p>'}
+    <p class="tag">Skóre se počítá, jen když přežiješ všech 30 dní: hotovost + byty a nábytek za nákupní cenu + věci a auto za výkupní cenu − dluhy. Zatčení nebo bankrot = 0.</p>
+    <div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
+  if (ONLINE) lbLoad();
+}
 function menuSettings() {
   const a = acc(), it = (ic, t, d, attr) => `<button class="mitem" ${attr}><span class="mi">${ic}</span><span><b>${t}</b><span class="tag">${d}</span></span></button>`;
   modal(`<h2>⚙️ Nastavení</h2><div class="mgrid">
@@ -370,7 +507,7 @@ function menuSettings() {
   </div><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
 }
 const setAcc = a => { try { a ? localStorage.setItem(ACK, JSON.stringify(a)) : localStorage.removeItem(ACK); } catch (e) {} };
-const ERRS = { name_taken: 'Tohle jméno už někdo má. Zkus jiné.', bad_name: 'Jméno musí mít 3–20 znaků (písmena, čísla, mezera, tečka, pomlčka).', bad_pass: 'Heslo musí mít aspoň 4 znaky.', bad_login: 'Špatné jméno nebo heslo.', bad_session: 'Přihlášení vypršelo, přihlas se znovu.' };
+const ERRS = { name_taken: 'Tohle jméno už někdo má. Zkus jiné.', bad_name: 'Jméno musí mít 3–20 znaků (písmena, čísla, mezera, tečka, pomlčka).', bad_pass: 'Heslo musí mít aspoň 6 znaků.', bad_login: 'Špatné jméno, e-mail nebo heslo.', bad_email: 'Zadej platný e-mail, např. jan@seznam.cz.', email_taken: 'Tenhle e-mail už má jiný účet. Přihlas se, nebo použij jiný.', pass_mismatch: 'Hesla se neshodují.', friend_not_found: 'Hráč s tímhle jménem neexistuje. Zkontroluj, jak přesně se jmenuje.', friend_self: 'Sebe si do přátel přidat nemůžeš 🙂', friend_already: 'Tohohle hráče už máš v přátelích.', friend_limit: 'Víc než 200 přátel mít nejde.', bad_contact_name: 'Napiš své jméno (aspoň 2 znaky).', bad_message: 'Zpráva musí mít aspoň 10 znaků (nejvýš 4000).', too_many_messages: 'Dnes už jsi poslal{p} dost zpráv. Zkus to zítra.', bad_session: 'Přihlášení vypršelo, přihlas se znovu.' };
 async function rpc(fn, args) {
   const r = await fetch(`${CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: Object.assign({ apikey: CFG.supabaseKey, 'Content-Type': 'application/json' }, /^eyJ/.test(CFG.supabaseKey) ? { Authorization: 'Bearer ' + CFG.supabaseKey } : {}), body: JSON.stringify(args) });
   const j = await r.json().catch(() => null);
@@ -447,26 +584,43 @@ function profSave(first) {
   if (first) { if (PAY && !S.ok) { await0(); } return guide(0); }
   profModal(false);
 }
-function accModal(fromEnd) {
+let accMode = 'login';
+function accModal(fromEnd, mode) { if (mode) accMode = mode; if (homeOn() && !fromEnd) return homeShow('account'); modal(accHtml(fromEnd)); lbLoad(); subBox(); }
+function accHtml(fromEnd) {
   const a = acc(), req = PAY && !a;
-  modal(`<h2>${a ? `Účet: ${esc(a.name)}` : req ? 'Přihlas se a hraj' : 'Účet pro žebříček'}</h2>
-    ${a ? `<p>Jsi přihlášen{p} jako <b>${esc(a.name)}</b>. Skóre z dohraných her se zapíše do světového žebříčku samo.</p><div class="acts"><button data-logout="1">Odhlásit</button>${fromEnd ? '<button class="main" data-endback="1">Zpět na výsledek</button>' : '<button class="main" data-close="1">Hrát dál</button>'}</div>`
-    : `<p class="mute">${req ? 'Ke hraní potřebuješ účet. Stačí jméno a heslo, žádný e-mail. Každý den máš jednu hru zdarma, s předplatným víc.' : 'Účet není potřeba ke hraní, jen ke světovému žebříčku. Stačí jméno a heslo, žádný e-mail.'}</p>
-      <div class="accf"><label>Jméno<input id="accN" maxlength="20" autocomplete="username"></label><label>Heslo<input id="accP" type="password" autocomplete="current-password"></label></div>
+  const fe = fromEnd ? 1 : '', reg = accMode === 'reg';
+  return (`<h2>${a ? `Účet: ${esc(a.name)}` : req ? 'Přihlas se a hraj' : 'Účet pro žebříček'}</h2>
+    ${a ? `<p>Jsi přihlášen{p} jako <b>${esc(a.name)}</b>. Skóre z dohraných her se zapíše do světového žebříčku samo.</p><div class="acts"><button data-logout="1">Odhlásit</button>${fromEnd ? '<button class="main" data-endback="1">Zpět na výsledek</button>' : homeOn() ? '' : '<button class="main" data-close="1">Hrát dál</button>'}</div>${homeOn() ? '<div id="myrank"></div>' : ''}`
+    : `<p class="mute">${req ? 'Ke hraní potřebuješ účet. Každý den máš jednu hru zdarma, s předplatným víc.' : 'Účet není potřeba ke hraní, jen ke světovému žebříčku.'}</p>
+      <div class="acctabs"><button class="${reg ? '' : 'on'}" data-accmode="login" data-fe="${fe}">Přihlásit se</button><button class="${reg ? 'on' : ''}" data-accmode="reg" data-fe="${fe}">Nový účet</button></div>
+      ${reg ? `<div class="accf">
+          <label>Jméno <span class="tag">uvidí ho ostatní v žebříčku, 3–20 znaků</span><input id="accN" maxlength="20" autocomplete="username"></label>
+          <label>E-mail <span class="tag">nikde ho nezobrazujeme</span><input id="accM" type="email" maxlength="254" autocomplete="email" inputmode="email"></label>
+          <label>Heslo <span class="tag">aspoň 6 znaků</span><input id="accP" type="password" autocomplete="new-password"></label>
+          <label>Heslo znovu<input id="accP2" type="password" autocomplete="new-password"></label></div>`
+        : `<div class="accf"><label>Jméno nebo e-mail<input id="accN" maxlength="254" autocomplete="username"></label><label>Heslo<input id="accP" type="password" autocomplete="current-password"></label></div>`}
       <p id="accE" style="color:var(--red);min-height:1.2em"></p>
-      <div class="acts"><button class="main" data-acc="login" data-fe="${fromEnd ? 1 : ''}">Přihlásit</button><button data-acc="reg" data-fe="${fromEnd ? 1 : ''}">Vytvořit účet</button>${req ? '' : `<button data-${fromEnd ? 'endback' : 'close'}="1">Zpět</button>`}</div>`}
+      <div class="acts"><button class="main" data-acc="${reg ? 'reg' : 'login'}" data-fe="${fe}">${reg ? 'Vytvořit účet' : 'Přihlásit se'}</button>${req || homeOn() ? '' : `<button data-${fromEnd ? 'endback' : 'close'}="1">Zpět</button>`}</div>`}
     ${a && PAY ? `<h3>Předplatné</h3><div id="subbox"><p class="mute">Načítám…</p></div>` : ''}
-    <h3>Světový žebříček</h3>${lbBox()}`);
-  lbLoad(); subBox();
+    ${homeOn() ? '' : `<h3>Světový žebříček</h3>${lbBox()}`}`);
 }
-addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'accN' || e.target.id === 'accP')) { const b = document.querySelector('[data-acc="login"]'); if (b) accDo('login', !!b.dataset.fe); } });
+addEventListener('keydown', e => { if (e.key === 'Enter' && ['accN', 'accM', 'accP', 'accP2'].includes(e.target.id)) { const b = document.querySelector('[data-acc]'); if (b) accDo(b.dataset.acc, !!b.dataset.fe); } });
 async function accDo(kind, fromEnd) {
-  const n = ($('accN') || {}).value || '', pw = ($('accP') || {}).value || '', er = $('accE');
+  const n = ($('accN') || {}).value || '', pw = ($('accP') || {}).value || '', mail = (($('accM') || {}).value || '').trim(), er = $('accE');
+  if (kind === 'reg') {
+    if (n.trim().length < 3) { if (er) er.textContent = ERRS.bad_name; return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(mail)) { if (er) er.textContent = ERRS.bad_email; return; }
+    if (pw.length < 6) { if (er) er.textContent = ERRS.bad_pass; return; }
+    if (pw !== (($('accP2') || {}).value || '')) { if (er) er.textContent = ERRS.pass_mismatch; return; }
+  }
   if (er) er.textContent = '…';
-  try { const tok = await rpc(kind === 'reg' ? 'gr_register' : 'gr_login', { p_name: n.trim(), p_pass: pw }); setAcc({ name: n.trim(), token: tok }); drawStats();
+  try { const tok = await rpc(kind === 'reg' ? 'gr_register' : 'gr_login', kind === 'reg' ? { p_name: n.trim(), p_pass: pw, p_email: mail } : { p_name: n.trim(), p_pass: pw });
+    let nm = n.trim(); if (kind !== 'reg' && nm.includes('@')) { try { nm = await rpc('gr_whoami', { p_token: tok }); } catch (e) {} }
+    setAcc({ name: nm, token: tok }); drawStats();
     if (PAY && kind === 'reg') { const rf = localStorage.getItem(REFK); if (rf) { try { if (await rpc('gr_set_ref', { p_token: tok, p_ref: rf })) toast('🤝 Přišel jsi přes pozvánku. Tvůj kamarád dostane 2 hry navíc, až si zahraješ.'); } catch (e) {} localStorage.removeItem(REFK); } }
     if (fromEnd) { try { await submitScore(); } catch (e) {} return showEnd(); }
-    if (PAY) { if (!PROF.name) { PROF.name = n.trim(); saveProf(); drawStats(); } if (!PROF.setup) return profModal(true); return mainMenu(); }
+    if (homeOn()) { toast(kind === 'reg' ? `🎉 Účet ${nm} je založený!` : `👋 Vítej zpátky, ${nm}!`); return homeShow('main'); }
+    if (PAY) { if (!PROF.name) { PROF.name = nm; saveProf(); drawStats(); } if (!PROF.setup) return profModal(true); return mainMenu(); }
     accModal(false);
   } catch (e) { if (er) er.textContent = e.message; }
 }
@@ -2474,7 +2628,7 @@ function notice(t, d) { modal(`<h2>${t}</h2><p>${d}</p><div class="acts"><button
 document.addEventListener('click', e => {
   syncStats();
   const t = e.target.closest('button,[data-place],[data-go],[data-flee]'); if (!t) return; const d = t.dataset;
-  if (PAY && !S.ok && !S.over && !t.closest('#modal') && !d.guide && !d.profile && !d.menu && !d.account && !d.restart) { gate(); return; }
+  if (PAY && !S.ok && !S.over && !t.closest('#modal') && !t.closest('#home') && !d.guide && !d.profile && !d.menu && !d.account && !d.restart) { gate(); return; }
   if (d.gdone && PAY && !S.ok && !S.over) { closeModal(); return gate(); }
   if (d.pwsub) return subscribe(d.pwsub);
   if (d.share) return shareGame(d.share);
@@ -2485,19 +2639,25 @@ document.addEventListener('click', e => {
   if (d.bribeno) { S.bribe = null; S.arrestFinal = true; closeModal(); return end('arrest'); }
   if (d.close) { closeModal(); const f = closeAfter; closeAfter = null; if (f) f(); return; }
   if (d.restart) return modal(`<h2>Začít znovu?</h2><p>Současná hra se smaže a začneš znovu v Praze s 15 000 Kč. Žebříček skóre zůstane.${PAY ? ' Nová hra se počítá do dnešních her.' : ''}</p><div class="acts"><button class="bad" data-new="1">Ano, nová hra</button><button data-close="1">Ne</button></div>`);
-  if (d.new) { S = fresh(); closeModal(); save(); draw(); if (PAY) gate(); return; }
+  if (d.new) { S = fresh(); closeModal(); homeHide(); save(); draw(); if (!PROF.setup) return profModal(true); if (PAY) gate(); return; }
   if (d.view) { S.view = d.view; save(); return draw(); }
   if (d.place) return goPlace(d.place);
   if (d.phone) { $('phone').classList.add('on'); S.pchat = null; return drawPhone(); }
   if (d.pclose) { $('phone').classList.remove('on'); return; }
   if (d.gi != null) return guide(+d.gi);
+  if (d.home) return homeShow(d.home);
+  if (d.hplay) return homePlay();
+  if (d.hlb) { homeLb = d.hlb; return homeShow('lb'); }
+  if (d.fradd) return frAdd();
+  if (d.frdel) { const a = acc(); if (!a) return; rpc('gr_friend_remove', { p_token: a.token, p_name: d.frdel }).then(() => { toast(`${d.frdel} odebrán z přátel.`); frLoad(); }).catch(e => notice('Nepovedlo se', esc(e.message))); return; }
+  if (d.csend) return contactSend();
   if (d.menu) return mainMenu();
   if (d.menuplay) { closeModal(); return gate(); }
   if (d.menuend) return showEnd();
   if (d.menuplans) return menuPlans();
   if (d.menushare) return menuShare();
   if (d.menuset) return menuSettings();
-  if (d.menulb) return accModal(!!S.over);
+  if (d.menulb) return menuLb();
   if (d.sharep) { const url = location.href.split('?')[0]; if (navigator.share) { navigator.share({ title: 'Podvodník na měsíc', url }).catch(() => {}); return; } navigator.clipboard && navigator.clipboard.writeText(url).then(() => toast('🔗 Odkaz zkopírovaný.')).catch(() => {}); return; }
   if (d.guide) return guide(0);
   if (d.profile) { pfDraft = null; profModal(false); if (ONLINE) lbLoad(); subBox(); return; }
@@ -2505,9 +2665,10 @@ document.addEventListener('click', e => {
   if (d.pfg) { pfDraft.name = ($('pfN') || {}).value || ''; pfDraft.g = d.pfg; return profModal(!PROF.setup); }
   if (d.pfo) { pfDraft.name = ($('pfN') || {}).value || ''; pfDraft.o = d.pfo; return profModal(!PROF.setup); }
   if (d.pfsave) return profSave(d.pfsave === '2');
+  if (d.accmode) { accMode = d.accmode; return homeOn() ? homeShow('account') : accModal(!!d.fe, d.accmode); }
   if (d.account) return accModal(!!d.fe || !!S.over);
   if (d.acc) return accDo(d.acc, !!d.fe);
-  if (d.logout) { setAcc(null); drawStats(); if (PAY) { S.ok = false; save(); } return accModal(!!S.over); }
+  if (d.logout) { setAcc(null); drawStats(); if (PAY) { S.ok = false; save(); } if (homeOn()) return homeShow('main'); return accModal(!!S.over); }
   if (d.endback) return showEnd();
   if (d.tomap) { $('map').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (d.hidebl) { S.hideBl = !S.hideBl; save(); return drawPhone(); }
@@ -2580,7 +2741,7 @@ if (S.job && !S.npcs.some(n => n.boss && n.work === S.job.place && n.city === S.
 if (PAY) { const se = showEnd; showEnd = function () { se(); const a = acc(); if (!a) return; rpc('gr_status', { p_token: a.token }).then(r => { const st = (r || [])[0], m = $('mbox'); if (st && m && document.querySelector('#modal.on') && !m.querySelector('.share') && st.plan !== 'premium') m.insertAdjacentHTML('beforeend', shareBox(st)); }).catch(() => {}); }; }
 if (!S.pfix && S.prices && S.prices.day) { S.pfix = 1; const y = S.prices.y || {}; for (const c of C) if (S.prices[c[0]]) for (const k in DRUGS) { const b = DRUGS[k][1], v = (y[c[0]] || {})[k] || S.prices[c[0]][k]; S.prices[c[0]][k] = Math.round(b * cl(v / b * R(.95, 1.05), .75, 1.35) / 10) * 10; } }
 if (myCar() && !S.carPaid) S.carPaid = ({ car1: 100000, car2: 600000 })[myCar()] || CARS[myCar()][1];
-save(); draw(); if (PAY && !acc()) accModal(false); else if (!PROF.setup) profModal(true); else if (S.bribe && !S.over) bribeModal(''); else if (acc() && !/platba=hotovo/.test(location.search)) mainMenu(); else if (S.over) showEnd(); else if (PAY && !S.ok) gate();
+save(); draw(); if (S.bribe && !S.over && PROF.setup) bribeModal(''); else if (!/platba=hotovo/.test(location.search)) homeShow('main');
 afterPayment();
 let lastMob = MOB(); addEventListener('resize', () => { if (MOB() !== lastMob) { lastMob = MOB(); drawMap(); } });
 }
