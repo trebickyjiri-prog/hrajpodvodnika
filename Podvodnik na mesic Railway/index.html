@@ -43,6 +43,8 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 .share{border:1px dashed var(--gold,#d4a24c);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;margin:8px 0}.shl{display:flex;gap:6px}.shl input{flex:1;min-width:0;padding:6px;border:1px solid var(--line,#5a4560);border-radius:6px;background:transparent;color:inherit;font:inherit;font-size:.85em}
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:10px 0}.plan{border:1px solid var(--line,#5a4560);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:5px;background:var(--panel)}.plan.top{border-color:var(--gold,#d4a24c);box-shadow:0 0 0 1px var(--gold,#d4a24c) inset}.plan.own{outline:2px solid #2f8a4a}.plan .pp{font-size:1.25em;font-weight:700}.plan .pp small{font-size:.6em;font-weight:400}.plan button small{opacity:.8}
 .cars{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:8px}.car{border:1px solid var(--line,#5a4560);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px;background:var(--panel)}.car.own{outline:2px solid var(--gold,#d4a24c)}.carpic{width:100%;height:auto;background:linear-gradient(#0000 70%,#0002);border-radius:8px}.car .specs{display:flex;gap:10px;font-size:.85em;flex-wrap:wrap}.car button{margin-top:auto}
+#home .support .warn{background:light-dark(#fdecec,#3a1d22);border-radius:10px;padding:10px 12px;font-size:14px}#home .support .qr{display:block;margin:14px auto;background:#fff;border-radius:10px;padding:6px}#home .support .addr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}#home .support code{word-break:break-all;font-size:14px;background:light-dark(#f3ede6,#1b1015);padding:8px 10px;border-radius:8px;max-width:100%}
+#home .support .steps{padding-left:22px;margin:6px 0 10px}#home .support .steps li{margin:6px 0;line-height:1.45}
 </style></head><body>
 <style>
 header{padding:14px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
@@ -404,6 +406,7 @@ const ago = t => { if (!t) return 'ještě nehrál'; const d = Math.floor((Date.
 const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
 const hb = (ic, t, d, attr, cls = '') => `<button class="hbtn ${cls}" ${attr}><span class="hi">${ic}</span><span class="ht"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span></button>`;
 const hback = `<button class="hback" data-home="main">← Zpět do menu</button>`;
+function selCopy() { const el = $('usdtA'); if (!el) return; const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Adresa zkopírována'); } catch (e) { toast('Označ adresu a zkopíruj ji ručně'); } }
 function homeShow(view, arg) {
   let h = $('home'); if (!h) { h = document.createElement('div'); h.id = 'home'; document.body.appendChild(h); }
   homeView = view || 'main'; closeModal(); const ph = $('phone'); if (ph) ph.classList.remove('on');
@@ -421,7 +424,7 @@ function homeShow(view, arg) {
         ${hb('🏆', 'Žebříček', ONLINE ? 'Nejlepší skóre všech hráčů' : 'Tvoje nejlepší hry', 'data-home="lb"')}
         ${PAY && a ? hb('👑', 'Premium', 'Víc her denně', 'data-menuplans="1"') : ''}
       </div>
-      <nav class="hfoot"><button class="hlink" data-home="rules">📜 Pravidla</button><button class="hlink" data-home="contact">✉️ Kontakt</button><button class="hlink" data-profile="1">🎭 Profil</button><button class="hlink" data-guide="1">❓ Jak hrát</button></nav>`;
+      <nav class="hfoot"><button class="hlink" data-home="rules">📜 Pravidla</button><button class="hlink" data-home="contact">✉️ Kontakt</button><button class="hlink" data-home="support">☕ Podpora</button><button class="hlink" data-profile="1">🎭 Profil</button><button class="hlink" data-guide="1">❓ Jak hrát</button></nav>`;
   } else if (homeView === 'account') {
     if (arg) accMode = arg;
     body = `<div class="hcard">${accHtml(false)}</div>${hback}`;
@@ -442,6 +445,20 @@ function homeShow(view, arg) {
       <h3>Fair play</h3><ul><li>Jeden účet na člověka.</li><li>Žádná urážlivá, vulgární nebo cizí jména. Takové účty přejmenujeme nebo smažeme.</li><li>Upravovat hru nebo podvrhovat skóre je zakázané. Podezřelé výsledky ze žebříčku mažeme a účet můžeme zablokovat.</li><li>K přátelům si přidávej jen lidi, které znáš. Spam a obtěžování přes hru netolerujeme.</li></ul>
       <h3>Je to jen hra</h3><p>Podvody, hazard a drogy ve hře jsou satira a fikce. Nic z toho nezkoušej doopravdy: skutečné podvody ničí lidem životy a jsou trestné.</p>
       <h3>Tvoje údaje</h3><p>U účtu ukládáme jméno, e-mail, heslo (jen v zašifrované podobě, nikdo ho nevidí), tvoje skóre a seznam přátel. Jméno a skóre vidí ostatní v žebříčku, e-mail nikde nezobrazujeme a nikomu ho nedáváme. Postup hry se ukládá jen ve tvém prohlížeči. Nepoužíváme reklamní cookies. Smazání účtu a všech údajů si můžeš kdykoli vyžádat přes Kontakt.</p>
+    </div>${hback}`;
+  } else if (homeView === 'support') {
+    const ad = CFG.supportUsdt || '';
+    body = `<div class="hcard support"><h2>☕ Podpořit hru</h2><p>Hra je zdarma a bez reklam. Pokud tě baví a chceš přispět na servery a další vývoj, budeme moc rádi.</p>
+      ${ad ? `<h3>USDT (kryptoměna)</h3><p class="warn">⚠️ Posílej <b>jen USDT</b> a <b>jen přes síť Ethereum (ERC20)</b>. Platba přes jinou síť (TRON, BSC…) nebo jiná měna se může nenávratně ztratit. Nejmenší částka je 1 USDT.</p>
+        <img class="qr" src="usdt-qr.svg" alt="QR kód adresy pro USDT" width="180" height="180">
+        <div class="addr"><code id="usdtA">${esc(ad)}</code><button class="main" data-copy="${esc(ad)}">Kopírovat adresu</button></div><h3>Jak poslat příspěvek</h3><ol class="steps">
+          <li>Otevři burzu nebo peněženku, kde máš kryptoměny (třeba Binance, Coinbase, MetaMask nebo Trust Wallet), a zvol <b>Výběr / Odeslat</b> (Withdraw / Send).</li>
+          <li>Vyber měnu <b>USDT</b>.</li>
+          <li>Jako síť vyber <b>Ethereum (ERC20)</b>. Žádnou jinou.</li>
+          <li>Vlož adresu tlačítkem Kopírovat výše, nebo naskenuj QR kód.</li>
+          <li>Zadej částku, aspoň 1 USDT. Burza si k ní přičte poplatek za síť Ethereum (obvykle pár dolarů), ukáže ti ho před potvrzením.</li>
+          <li>Zkontroluj adresu a síť a potvrď. Platba obvykle dorazí do pár minut.</li></ol>
+        <p class="tag">Před odesláním zkontroluj, že adresa sedí znak po znaku. Krypto platby se nedají vrátit. Děkujeme! 🎩</p>` : '<p class="mute">Možnosti podpory brzy doplníme.</p>'}
     </div>${hback}`;
   } else if (homeView === 'contact') {
     body = `<div class="hcard"><h2>✉️ Kontakt</h2><p>Našel jsi chybu, máš nápad, nebo chceš smazat účet? Napiš nám, odpovíme na tvůj e-mail.</p>
@@ -2743,6 +2760,7 @@ document.addEventListener('click', e => {
   if (d.pclose) { $('phone').classList.remove('on'); return; }
   if (d.gi != null) return guide(+d.gi);
   if (d.home) return homeShow(d.home);
+  if (d.copy) { const t = d.copy, ok = () => toast('Adresa zkopírována'); try { navigator.clipboard.writeText(t).then(ok, () => { selCopy(); }); } catch (e) { selCopy(); } return; }
   if (d.hplay) return homePlay();
   if (d.hlb) { homeLb = d.hlb; return homeShow('lb'); }
   if (d.fradd) return frAdd();
