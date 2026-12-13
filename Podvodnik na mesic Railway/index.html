@@ -479,13 +479,13 @@ function homeShow(view, arg) {
     body = `<div class="hstatus">${ONLINE ? (a ? `Přihlášen${PF() ? 'a' : ''} jako <b>${esc(a.name)}</b>` : '<button class="hlink" data-home="account">Přihlásit se nebo založit účet</button>') : (PROF.name ? `Ahoj, <b>${esc(PROF.name)}</b>` : '')}</div>
       <div class="hmenu">${play}
         ${inGame || S.over ? hb('🆕', 'Nová hra', 'Začni znovu od prvního dne.', 'data-restart="1"') : ''}
-        ${hb('👤', 'Profil a účet', a ? `${esc(a.name)} · úspěchy ${Object.keys(PROF.ach || {}).length}/${Object.keys(ACH).length}` : ONLINE ? 'Jméno, přihlášení, úspěchy' : 'Jméno, úspěchy a statistiky', 'data-profile="1"')}
+        ${hb('👤', 'Profil', a ? `${esc(a.name)} · úspěchy ${Object.keys(PROF.ach || {}).length}/${Object.keys(ACH).length}` : ONLINE ? 'Jméno, přihlášení, úspěchy' : 'Jméno, úspěchy a statistiky', 'data-profile="1"')}
         ${hb('👥', 'Přátelé', ONLINE ? (a ? 'Přidej kamaráda podle jména' : 'Po přihlášení') : 'Potřebuje online účty', 'data-home="friends"')}
         ${hb('🏆', 'Žebříček', ONLINE ? 'Nejlepší skóre všech hráčů' : 'Tvoje nejlepší hry', 'data-home="lb"')}
         ${PAY && a ? hb('👑', 'Premium', 'Víc her denně', 'data-menuplans="1"') : ''}
         ${isAdmin() ? hb('🛠️', 'Admin', 'Všichni hráči', 'data-home="admin"') : ''}
       </div>
-      <nav class="hfoot"><button class="hlink" data-home="rules">📜 Pravidla</button><button class="hlink" data-home="contact">✉️ Kontakt</button><button class="hlink" data-home="support">☕ Podpora</button><button class="hlink" data-profile="1">🎭 Profil</button><button class="hlink" data-guide="1">❓ Jak hrát</button></nav>`;
+      <nav class="hfoot"><button class="hlink" data-home="rules">📜 Pravidla</button><button class="hlink" data-home="contact">✉️ Kontakt</button><button class="hlink" data-home="support">☕ Podpora</button><button class="hlink" data-guide="1">❓ Jak hrát</button></nav>`;
   } else if (homeView === 'account') {
     if (arg) accMode = arg;
     body = `<div class="hcard">${accHtml(false)}</div>${hback}`;
@@ -633,7 +633,7 @@ function menuLb() {
 function menuSettings() {
   const a = acc(), it = (ic, t, d, attr) => `<button class="mitem" ${attr}><span class="mi">${ic}</span><span><b>${t}</b><span class="tag">${d}</span></span></button>`;
   modal(`<h2>⚙️ Nastavení</h2><div class="mgrid">
-    ${it('👤', 'Profil a účet', `${a ? `Přihlášen${PF() ? 'a' : ''} jako ${esc(a.name)} · ` : ONLINE ? 'Přihlášení, ' : ''}pohlaví, koho hledáš · úspěchy ${Object.keys(PROF.ach || {}).length}/${Object.keys(ACH).length}`, 'data-profile="1"')}
+    ${it('👤', 'Profil', `${a ? `Přihlášen${PF() ? 'a' : ''} jako ${esc(a.name)} · ` : ONLINE ? 'Přihlášení, ' : ''}pohlaví, koho hledáš · úspěchy ${Object.keys(PROF.ach || {}).length}/${Object.keys(ACH).length}`, 'data-profile="1"')}
     ${it('❓', 'Jak hrát', 'Krátký průvodce pro nováčky.', 'data-guide="1"')}
     ${a ? it('🚪', 'Odhlásit se', 'Na tomhle zařízení.', 'data-logout="1"') : ''}
   </div><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
