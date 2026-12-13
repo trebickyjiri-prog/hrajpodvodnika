@@ -49,6 +49,7 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 #home .hwrap:has(.adm){max-width:1100px}#home .admsum{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:560px){#home .admsum{grid-template-columns:repeat(2,minmax(0,1fr))!important}}#home .admsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 14px}#home .admsum span{background:var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute)}#home .admsum b{display:block;font-size:22px;color:var(--ink)}#home .admtw{overflow-x:auto}#home .admt{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}#home .admt th,#home .admt td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}#home .admt .n{text-align:right}#home .admt th{color:var(--mute);font-weight:600}
 .cprof{position:sticky;top:-10px;z-index:3;box-shadow:0 6px 12px -6px #0006}
 .runs{display:grid;gap:8px}.run{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.run .rh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}.ra{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;font-size:13px}.ra .ri{font-size:12px;background:var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}.ra.big .ri{font-size:14px;padding:4px 10px}td .ra{justify-content:flex-end}td .ra .ri{font-size:11px}
+.pfacc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:14px}#pfN[readonly]{opacity:.75;cursor:not-allowed}
 </style></head><body>
 <style>
 header{padding:14px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
@@ -280,6 +281,7 @@ let S;
 const PRK = 'grifterCZ2_prof';
 const PROF0 = () => ({ name: '', g: 'm', o: 'het', games: 0, done: 0, arrested: 0, broke: 0, sum: 0, best: 0, pubWins: 0, ach: {}, setup: false });
 let PROF = (() => { try { return Object.assign(PROF0(), JSON.parse(localStorage.getItem(PRK)) || {}); } catch (e) { return PROF0(); } })();
+PROF.o = 'het'; // gay a bi zatím vypnuto; rozhovory pro ně ve hře zůstávají uložené, jen se nepoužijí
 const saveProf = () => { try { localStorage.setItem(PRK, JSON.stringify(PROF)); } catch (e) {} };
 const ACH = {
   first: ['🎬', 'Nováček', 'Dohraj svou první hru.'],
@@ -352,7 +354,7 @@ function toastNext() { if (!TQ.length) return; let el = document.getElementById(
 function ach(id) { if (!ACH[id]) return; if (typeof S !== 'undefined' && S) { S.runAch = S.runAch || []; if (!S.runAch.includes(id)) S.runAch.push(id); } if (PROF.ach[id]) return; PROF.ach[id] = Date.now(); saveProf(); toast(`🏆 Úspěch odemčen: ${ACH[id][1]}`); }
 const PERS_F = { romantik: 'Romantička', sportovec: 'Sportovkyně', podnikatel: 'Úspěšná podnikatelka', dobrodruh: 'Dobrodružka', vtipalek: 'Vtipálka', intelektual: 'Intelektuálka' };
 const persN = k => (S && S.pg === 'f' && PERS_F[k]) || PERS[k][0];
-const fresh = () => ({ pg: PROF.g, po: PROF.o, gid: Math.random().toString(36).slice(2, 12) + Date.now().toString(36), lang: 'cs', day: 1, ap: 4, money: 15000, city: 'praha', place: 'flat', view: 'city', job: null, heat: {}, wanted: 0, npcs: [], log: [], inv: {}, drugs: {}, prices: {}, loan: null, th: {}, board: {}, deck: null, deckDay: 0, table: null, over: null, stolen: 0, scams: 0, casinoNet: 0, nid: 1, ptab: 'chats', pchat: null, sum: [], stash: {}, home: {}, flats: { praha: true } });
+const fresh = () => ({ pg: PROF.g, po: 'het', gid: Math.random().toString(36).slice(2, 12) + Date.now().toString(36), lang: 'cs', day: 1, ap: 4, money: 15000, city: 'praha', place: 'flat', view: 'city', job: null, heat: {}, wanted: 0, npcs: [], log: [], inv: {}, drugs: {}, prices: {}, loan: null, th: {}, board: {}, deck: null, deckDay: 0, table: null, over: null, stolen: 0, scams: 0, casinoNet: 0, nid: 1, ptab: 'chats', pchat: null, sum: [], stash: {}, home: {}, flats: { praha: true } });
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
 if (!S || !S.npcs || S.lang !== 'cs') S = fresh();
 for (const n of S.npcs) if (n.f && n.facts) { delete n.facts.team; n.known = n.known.filter(k => k !== 'team'); }
@@ -477,7 +479,7 @@ function homeShow(view, arg) {
     body = `<div class="hstatus">${ONLINE ? (a ? `Přihlášen${PF() ? 'a' : ''} jako <b>${esc(a.name)}</b>` : '<button class="hlink" data-home="account">Přihlásit se nebo založit účet</button>') : (PROF.name ? `Ahoj, <b>${esc(PROF.name)}</b>` : '')}</div>
       <div class="hmenu">${play}
         ${inGame || S.over ? hb('🆕', 'Nová hra', 'Začni znovu od prvního dne.', 'data-restart="1"') : ''}
-        ${ONLINE ? hb('👤', 'Účet', a ? esc(a.name) : 'Přihlášení a registrace', 'data-home="account"') : ''}
+        ${hb('👤', 'Profil a účet', a ? `${esc(a.name)} · úspěchy ${Object.keys(PROF.ach || {}).length}/${Object.keys(ACH).length}` : ONLINE ? 'Jméno, přihlášení, úspěchy' : 'Jméno, úspěchy a statistiky', 'data-profile="1"')}
         ${hb('👥', 'Přátelé', ONLINE ? (a ? 'Přidej kamaráda podle jména' : 'Po přihlášení') : 'Potřebuje online účty', 'data-home="friends"')}
         ${hb('🏆', 'Žebříček', ONLINE ? 'Nejlepší skóre všech hráčů' : 'Tvoje nejlepší hry', 'data-home="lb"')}
         ${PAY && a ? hb('👑', 'Premium', 'Víc her denně', 'data-menuplans="1"') : ''}
@@ -631,9 +633,8 @@ function menuLb() {
 function menuSettings() {
   const a = acc(), it = (ic, t, d, attr) => `<button class="mitem" ${attr}><span class="mi">${ic}</span><span><b>${t}</b><span class="tag">${d}</span></span></button>`;
   modal(`<h2>⚙️ Nastavení</h2><div class="mgrid">
-    ${it('👤', 'Profil', `Jméno, pohlaví a koho hledáš · úspěchy ${Object.keys(PROF.ach || {}).length}/${Object.keys(ACH).length}`, 'data-profile="1"')}
+    ${it('👤', 'Profil a účet', `${a ? `Přihlášen${PF() ? 'a' : ''} jako ${esc(a.name)} · ` : ONLINE ? 'Přihlášení, ' : ''}pohlaví, koho hledáš · úspěchy ${Object.keys(PROF.ach || {}).length}/${Object.keys(ACH).length}`, 'data-profile="1"')}
     ${it('❓', 'Jak hrát', 'Krátký průvodce pro nováčky.', 'data-guide="1"')}
-    ${ONLINE ? (a ? it('🔑', 'Účet', `Přihlášen${PF() ? 'a' : ''} jako ${esc(a.name)}${PAY ? ' · předplatné a jeho zrušení' : ''}.`, 'data-account="1"') : it('🔑', 'Přihlásit se', 'Účet pro žebříček' + (PAY ? ' a hraní' : '') + '.', 'data-account="1"')) : ''}
     ${a ? it('🚪', 'Odhlásit se', 'Na tomhle zařízení.', 'data-logout="1"') : ''}
   </div><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
 }
@@ -688,18 +689,18 @@ function guide(i) {
 let pfDraft = null;
 const oLbl = (g, o) => o === 'het' ? (g === 'm' ? 'Hetero · na ženy' : 'Hetero · na muže') : (g === 'm' ? 'Gay · na muže' : 'Lesba · na ženy');
 function profModal(first) {
-  const P = PROF; if (!pfDraft) pfDraft = { name: P.name, g: P.g, o: P.o };
-  const D = pfDraft, nameV = ($('pfN') || {}).value; if (nameV != null) D.name = nameV;
+  const P = PROF, a = acc(); if (!pfDraft) pfDraft = { name: P.name, g: P.g, o: P.o };
+  const D = pfDraft, nameV = ($('pfN') || {}).value; if (nameV != null && !a) D.name = nameV; if (a) D.name = a.name;
   const avg = P.games ? Math.round(P.sum / P.games) : 0, nA = Object.keys(P.ach).length, nT = Object.keys(ACH).length;
-  const midGame = S && !S.over && (S.npcs.length || S.day > 1), changed = D.g !== (S.pg || 'm') || D.o !== (S.po || 'het');
+  const midGame = S && !S.over && (S.npcs.length || S.day > 1), changed = D.g !== (S.pg || 'm');
   const st = (l, v) => `<div class="pfst"><b>${v}</b><span>${l}</span></div>`;
   modal(`<h2>${first ? 'Vítej v podsvětí! Kdo jsi?' : 'Profil hráče'}</h2>
-    <div class="accf"><label>Jméno<input id="pfN" maxlength="20" placeholder="Jak ti říkají" value="${esc(D.name)}"></label></div>
+    ${ONLINE && !first ? `<div class="pfacc">${a ? `<span>🔑 Přihlášen{p} jako <b>${esc(a.name)}</b></span><button class="sm" data-logout="1">Odhlásit</button>` : `<span>Nejsi přihlášen{p}. Účet potřebuješ do žebříčku a k přátelům.</span><button class="sm main" data-account="1">Přihlásit se / nový účet</button>`}</div>` : ''}
+    <div class="accf"><label>Jméno${a ? ' <span class="tag">podle účtu, nejde změnit</span>' : ''}<input id="pfN" maxlength="20" placeholder="Jak ti říkají" value="${esc(D.name)}" ${a ? 'readonly' : ''}></label></div>
     <p style="margin:10px 0 4px"><b>Hraješ za</b></p><div class="acts" style="margin-top:0">${['m', 'f'].map(x => `<button class="sm ${D.g === x ? 'main' : ''}" data-pfg="${x}">${x === 'm' ? 'Muže' : 'Ženu'}</button>`).join('')}</div>
-    <p style="margin:10px 0 4px"><b>Orientace</b></p><div class="acts" style="margin-top:0">${['het', 'gay'].map(x => `<button class="sm ${D.o === x ? 'main' : ''}" data-pfo="${x}">${oLbl(D.g, x)}</button>`).join('')}</div>
-    <p class="mute" style="font-size:13px">Podle toho ti chodí nabídky na seznamce a s kým můžeš flirtovat a strávit noc. Dítě může přijít jen u páru muž a žena.</p>
-    <p class="mute" style="font-size:13px">Bisexualitu jsme do hry nedali. Bi postava by měla dvakrát víc možností na vztahy, a tím výhodu oproti ostatním. Všem bi hráčům se omlouváme ❤ Nejde o žádný názor, jen o férovost hry.</p>
-    ${!first && midGame && changed ? '<p style="color:var(--red);font-size:13px">Pohlaví a orientace se změní od příští hry. Rozehranou hru to nerozbije.</p>' : ''}
+    <p class="mute" style="font-size:13px">${D.g === 'f' ? 'Na seznamce ti budou psát muži.' : 'Na seznamce ti budou psát ženy.'}</p>
+    <p class="mute" style="font-size:13px">Gay a bi postavy jsme zatím do hry nedali. Každá další varianta znamenala přepsat a hlídat stovky rozhovorů a reakcí a způsobovalo to v textech moc problémů, proto jsme se zatím rozhodli bez nich. Všem, kdo by je chtěli, se omlouváme ❤</p>
+    ${!first && midGame && changed ? '<p style="color:var(--red);font-size:13px">Pohlaví se změní od příští hry. Rozehranou hru to nerozbije.</p>' : ''}
     <div class="acts"><button class="main" data-pfsave="${first ? 2 : 1}">${first ? 'Začít hrát' : 'Uložit'}</button>${first ? '' : '<button data-close="1">Zavřít</button>'}</div>
     ${first ? '' : `<h3>Statistiky</h3><div class="pfgrid">${st('odehraných her', P.games)}${st('přežito 30 dní', P.done)}${st('zatčení', P.arrested)}${st('průměrné skóre', fmt(avg))}${st('nejlepší skóre', fmt(P.best))}${st('výher v hospodě', P.pubWins)}</div>
     ${PAY && acc() ? `<h3>Předplatné</h3><div id="subbox"><p class="mute">Načítám…</p></div>` : ''}${ONLINE ? `<h3>Světový žebříček</h3>${lbBox()}` : ''}
@@ -707,7 +708,8 @@ function profModal(first) {
 }
 const await0 = () => setTimeout(() => { if (!document.querySelector('#modal.on')) gate(); }, 0);
 function profSave(first) {
-  const D = pfDraft || {}, nm = (($('pfN') || {}).value || '').trim().slice(0, 20);
+  if (pfDraft) pfDraft.o = 'het';
+  const D = pfDraft || {}, a = acc(), nm = a ? a.name : (($('pfN') || {}).value || '').trim().slice(0, 20);
   if (!nm) { const i = $('pfN'); if (i) { i.focus(); i.placeholder = 'Napiš svoje jméno'; i.style.borderColor = 'var(--red)'; } return; }
   PROF.name = nm; PROF.g = D.g || 'm'; PROF.o = D.o || 'het'; PROF.setup = true; saveProf(); pfDraft = null;
   if (!S.over && !S.npcs.length && S.day === 1) { S.pg = PROF.g; S.po = PROF.o; save(); }
@@ -716,7 +718,7 @@ function profSave(first) {
   profModal(false);
 }
 let accMode = 'login';
-function accModal(fromEnd, mode) { if (mode) accMode = mode; if (homeOn() && !fromEnd) return homeShow('account'); modal(accHtml(fromEnd)); lbLoad(); subBox(); }
+function accModal(fromEnd, mode) { if (mode) accMode = mode; if (homeOn() && !fromEnd) { closeModal(); return homeShow('account'); } modal(accHtml(fromEnd)); lbLoad(); subBox(); }
 const EYE = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>', EYE_X = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6C3.7 8.4 2 12 2 12s3.5 7 10 7a10 10 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
 const pwIn = (id, ac) => `<span class="pw"><input id="${id}" type="password" autocomplete="${ac}" autocapitalize="off" spellcheck="false"><button type="button" class="pweye" data-pwshow="${id}" aria-label="Ukázat heslo" title="Ukázat heslo">${EYE}</button></span>`;
 function accHtml(fromEnd) {
@@ -749,7 +751,7 @@ async function accDo(kind, fromEnd) {
   if (er) er.textContent = '…';
   try { const tok = await rpc(kind === 'reg' ? 'gr_register' : 'gr_login', kind === 'reg' ? { p_name: n.trim(), p_pass: pw, p_email: mail } : { p_name: n.trim(), p_pass: pw });
     let nm = n.trim(); if (kind !== 'reg' && nm.includes('@')) { try { nm = await rpc('gr_whoami', { p_token: tok }); } catch (e) {} }
-    setAcc({ name: nm, token: tok }); if (kind === 'reg' && PROF.name !== nm) { PROF.name = nm; saveProf(); } drawStats();
+    setAcc({ name: nm, token: tok }); if (PROF.name !== nm) { PROF.name = nm; saveProf(); } drawStats();
     if (PAY && kind === 'reg') { const rf = localStorage.getItem(REFK); if (rf) { try { if (await rpc('gr_set_ref', { p_token: tok, p_ref: rf })) toast(pgx('🤝 Přišel{p} jsi přes pozvánku.')+' Tvůj kamarád dostane 2 hry navíc, až si zahraješ.'); } catch (e) {} localStorage.removeItem(REFK); } }
     if (fromEnd) { try { await submitScore(); } catch (e) {} return showEnd(); }
     if (homeOn()) { toast(kind === 'reg' ? `🎉 Účet ${nm} je založený!` : `👋 Vítej zpátky, ${nm}!`); return homeShow('main'); }
@@ -3004,7 +3006,7 @@ document.addEventListener('click', e => {
   if (d.accmode) { accMode = d.accmode; return homeOn() ? homeShow('account') : accModal(!!d.fe, d.accmode); }
   if (d.account) return accModal(!!d.fe || !!S.over);
   if (d.acc) return accDo(d.acc, !!d.fe);
-  if (d.logout) { setAcc(null); drawStats(); if (PAY) { S.ok = false; save(); } if (homeOn()) return homeShow('main'); return accModal(!!S.over); }
+  if (d.logout) { const inProf = !!document.querySelector('#mbox .pfacc'); setAcc(null); drawStats(); if (PAY) { S.ok = false; save(); } if (inProf) { pfDraft = null; return profModal(false); } if (homeOn()) return homeShow('main'); return accModal(!!S.over); }
   if (d.endback) return showEnd();
   if (d.tomap) { $('map').scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   if (d.hidebl) { S.hideBl = !S.hideBl; save(); return drawPhone(); }
