@@ -46,6 +46,7 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 #home .support .warn{background:light-dark(#fdecec,#3a1d22);border-radius:10px;padding:10px 12px;font-size:14px}#home .support .qr{display:block;margin:14px auto;background:#fff;border-radius:10px;padding:6px}#home .support .addr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}#home .support code{word-break:break-all;font-size:14px;background:light-dark(#f3ede6,#1b1015);padding:8px 10px;border-radius:8px;max-width:100%}
 #home .support .steps{padding-left:22px;margin:6px 0 10px}#home .support .steps li{margin:6px 0;line-height:1.45}
 .pw{position:relative;display:block}.pw input{width:100%;box-sizing:border-box;padding-right:46px}.pw input[type=password]{letter-spacing:.18em}.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;padding:0;border:0;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}.pweye:hover{color:var(--ink)}
+#home .hwrap:has(.adm){max-width:1100px}#home .admsum{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:560px){#home .admsum{grid-template-columns:repeat(2,minmax(0,1fr))!important}}#home .admsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 14px}#home .admsum span{background:var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute)}#home .admsum b{display:block;font-size:22px;color:var(--ink)}#home .admtw{overflow-x:auto}#home .admt{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}#home .admt th,#home .admt td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}#home .admt .n{text-align:right}#home .admt th{color:var(--mute);font-weight:600}
 </style></head><body>
 <style>
 header{padding:14px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
@@ -408,6 +409,21 @@ const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
 const hb = (ic, t, d, attr, cls = '') => `<button class="hbtn ${cls}" ${attr}><span class="hi">${ic}</span><span class="ht"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span></button>`;
 const hback = `<button class="hback" data-home="main">← Zpět do menu</button>`;
 function selCopy() { const el = $('usdtA'); if (!el) return; const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Adresa zkopírována'); } catch (e) { toast('Označ adresu a zkopíruj ji ručně'); } }
+const isAdmin = () => { const a = acc(); return ONLINE && !!a && String(a.name).toLowerCase() === 'jirka'; };
+async function admLoad() {
+  const el = $('admList'), a = acc(); if (!el) return;
+  if (!isAdmin()) { el.innerHTML = '<p class="mute">Sem má přístup jen admin.</p>'; return; }
+  const dt = v => v ? new Date(v).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
+  try {
+    const l = await rpc('gr_admin_players', { p_token: a.token }) || [];
+    const day = Date.now() - 864e5, wk = Date.now() - 7 * 864e5;
+    const nNew = l.filter(p => new Date(p.created_at) > wk).length, nAct = l.filter(p => p.last_seen && new Date(p.last_seen) > day).length, nG = l.reduce((t, p) => t + Number(p.games || 0), 0);
+    el.innerHTML = `<div class="admsum"><span><b>${l.length}</b>hráčů celkem</span><span><b>${nNew}</b>nových za týden</span><span><b>${nAct}</b>přihlášených za 24 h</span><span><b>${nG}</b>dohraných her</span></div>
+      <div class="admtw"><table class="admt"><tr><th>Jméno</th><th>E-mail</th><th>Registrace</th><th>Naposledy přihlášen</th><th class="n">Her</th><th class="n">Nejlepší</th><th>Poslední hra</th><th class="n">Přátel</th></tr>
+      ${l.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.email || '–')}</td><td>${dt(p.created_at)}</td><td>${dt(p.last_seen)}</td><td class="n">${p.games}</td><td class="n">${p.best != null ? fmt(Number(p.best)) : '–'}</td><td>${dt(p.last_game)}</td><td class="n">${p.friends}</td></tr>`).join('')}</table></div>
+      <p class="tag">„Her“ = hry dohrané do konce a zapsané do žebříčku. Přihlášení se počítá při registraci a každém přihlášení.</p>`;
+  } catch (e) { el.innerHTML = `<p class="ferr">${e.code === 'not_admin' ? 'Tenhle účet nemá přístup.' : esc(e.message)}</p>`; }
+}
 function homeShow(view, arg) {
   let h = $('home'); if (!h) { h = document.createElement('div'); h.id = 'home'; document.body.appendChild(h); }
   homeView = view || 'main'; closeModal(); const ph = $('phone'); if (ph) ph.classList.remove('on');
@@ -424,6 +440,7 @@ function homeShow(view, arg) {
         ${hb('👥', 'Přátelé', ONLINE ? (a ? 'Přidej kamaráda podle jména' : 'Po přihlášení') : 'Potřebuje online účty', 'data-home="friends"')}
         ${hb('🏆', 'Žebříček', ONLINE ? 'Nejlepší skóre všech hráčů' : 'Tvoje nejlepší hry', 'data-home="lb"')}
         ${PAY && a ? hb('👑', 'Premium', 'Víc her denně', 'data-menuplans="1"') : ''}
+        ${isAdmin() ? hb('🛠️', 'Admin', 'Všichni hráči', 'data-home="admin"') : ''}
       </div>
       <nav class="hfoot"><button class="hlink" data-home="rules">📜 Pravidla</button><button class="hlink" data-home="contact">✉️ Kontakt</button><button class="hlink" data-home="support">☕ Podpora</button><button class="hlink" data-profile="1">🎭 Profil</button><button class="hlink" data-guide="1">❓ Jak hrát</button></nav>`;
   } else if (homeView === 'account') {
@@ -461,6 +478,8 @@ function homeShow(view, arg) {
           <li>Zkontroluj adresu a síť a potvrď. Platba obvykle dorazí do pár minut.</li></ol>
         <p class="tag">Před odesláním zkontroluj, že adresa sedí znak po znaku. Krypto platby se nedají vrátit. Děkujeme! 🎩</p>` : '<p class="mute">Možnosti podpory brzy doplníme.</p>'}
     </div>${hback}`;
+  } else if (homeView === 'admin') {
+    body = `<div class="hcard adm"><h2>🛠️ Hráči</h2><div id="admList"><p class="mute">Načítám…</p></div></div>${hback}`;
   } else if (homeView === 'contact') {
     body = `<div class="hcard"><h2>✉️ Kontakt</h2><p>Našel{p} jsi chybu, máš nápad, nebo chceš smazat účet? Napiš nám, odpovíme na tvůj e-mail.</p>
       ${!ONLINE ? `<p class="mute">Kontaktní formulář funguje v online verzi hry.</p>${CFG.contactEmail ? `<p>E-mail: <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a></p>` : ''}`
@@ -474,6 +493,7 @@ function homeShow(view, arg) {
     <div class="hwrap"><header class="hlogo"><svg class="hhat" viewBox="140 105 320 272" width="110" height="94" aria-hidden="true"><path d="M190 248 C195 160 215 118 247 114 C272 111 286 136 300 136 C314 136 328 111 353 114 C385 118 405 160 410 248 Z" fill="#fffaf4"/><path d="M197 212 L403 212 L408 246 L192 246 Z" fill="#d8323a"/><ellipse cx="300" cy="252" rx="158" ry="27" fill="#fffaf4"/><path d="M148 318 C168 290 250 290 285 306 C295 311 305 311 315 306 C350 290 432 290 452 318 C462 348 432 372 390 367 C350 362 330 347 315 337 C305 331 295 331 285 337 C270 347 250 362 210 367 C168 372 138 348 148 318 Z" fill="#d8323a"/><ellipse cx="222" cy="330" rx="30" ry="15" fill="#2a0f1d"/><ellipse cx="378" cy="330" rx="30" ry="15" fill="#2a0f1d"/><circle cx="236" cy="331" r="7" fill="#fffaf4"/><circle cx="392" cy="331" r="7" fill="#fffaf4"/></svg><h1>Podvodník na měsíc</h1><p>Simulátor života, kde nehrajete podle pravidel</p></header>${body}</div>`;
   if (homeView === 'friends' && ONLINE && a) frLoad();
   if (homeView === 'lb') hlbLoad();
+  if (homeView === 'admin') admLoad();
   if (homeView === 'account' && ONLINE) lbLoad();
   const f = h.querySelector('#frN'); if (f) f.addEventListener('keydown', e => { if (e.key === 'Enter') frAdd(); });
 }
