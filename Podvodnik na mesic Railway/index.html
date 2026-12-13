@@ -149,12 +149,12 @@ const JOBS = [['studium',5e3,4e4],['gastro',2e4,9e4],['zdravotnictví',4e4,2e5],
 const RL = { partner: ['Přítelkyně','Přítel'], date: ['Rande','Rande'], friend: ['Kamarádka','Kamarád'], colleague: ['Kolegyně','Kolega'], neighbor: ['Sousedka','Soused'], pensioner: ['Důchodkyně','Důchodce'] };
 const roleOf = n => n.boss && n.role === 'colleague' ? (n.f ? 'Šéfová' : 'Šéf') : RL[n.role][n.f ? 0 : 1], sx = n => n.f ? 'a' : '', first = n => n.name.split(' ')[0];
 const ITEMS = {
-  ring: ['Zásnubní prsten', 18000, 'Potřeba na podvod na partnera nebo partnerku: požádat o ruku a pak si „půjčit“ na svatbu a kauci na byt.'],
+  ring: ['Zásnubní prsten', 18000, 'Potřeba na podvod na partnera nebo partnerku: zásnuby a pak si „půjčit“ na svatbu a kauci na byt.'],
   medical: ['Falešná lékařská zpráva', 4000, 'Potřeba na podvod „mamka potřebuje operaci v zahraničí“ na rande.'],
   phone: ['Telefon na předplacenku', 1500, 'Potřeba na falešný hovor z banky na důchodce.'],
   vest: ['Reflexní vesta a desky', 900, 'Potřeba na podvod s opravou střechy na souseda.'],
   whisky: ['30letá single malt whisky', 6500, 'Potřeba na zapití „jistého byznysu“ s kamarádem.'],
-  laptop: ['Notebook s falešným krypto grafem', 12000, 'Potřeba, abys kolegovi prodal svůj kryptofond.'],
+  laptop: ['Notebook', 12000, 'Potřeba na velký podvod na kolegu nebo kolegyni: na notebooku ukážeš „investici“, která jen roste.'],
   suit: ['Oblek na míru', 9000, 'Kancelář bez něj nebere. Kolegové ti věří rychleji.'],
   goldwatch: ['Drahé hodinky (pravé)', 120000, 'Lidi tě berou za boháče: v hospodě ti nabízejí hry a hádanky (sudoku, prší…) o vyšší sázky (až trojnásobek, ale nejvýš 20 % hotovosti u sebe) a v herně můžeš hrát prší o 20, 50 a 100 tisíc, pokud to není víc než 20 % tvé hotovosti.'],
   watch: ['Falešný Rolex', 3000, 'Vypadáš bohatě. Rande a schůzky jdou o něco lépe.'],
@@ -168,7 +168,7 @@ const ITEMS = {
   condom: ['Balení kondomů', 300, 'Celé balení padne na jednu noc. Nová známost spíš řekne ano (+15 %) a žádné těhotenství.'],
   copnum: ['Číslo na zkorumpovaného policajta', 40000, 'Když tě zatknou, prozvoníš ho: policisté se spokojí s mnohem menším úplatkem (o 40 %) a máš u nich víc trpělivosti. Při použití se „spálí“.'],
   flowers: ['Kytice růží', 600, 'Spotřebuje se na příštím rande nebo schůzce s partnerem či partnerkou, velký skok důvěry.'] };
-const SCAM = { partner: ['ring', 'žádost o ruku a „půjčka“ na svatbu a kauci na byt'], date: ['medical', 'nouze „mamka potřebuje operaci v zahraničí“'], pensioner: ['phone', 'falešný hovor z bezpečnostního oddělení banky'], neighbor: ['vest', 'záloha na opravu střechy v družstvu'], friend: ['whisky', '„jistý byznys“ zapitý třicetiletou whisky'], colleague: ['laptop', 'kryptofond s živým (falešným) grafem'] };
+const SCAM = { partner: ['ring', 'zásnuby a „půjčka“ na svatbu a kauci na byt'], date: ['medical', 'nouze „mamka potřebuje operaci v zahraničí“'], pensioner: ['phone', 'falešný hovor z bezpečnostního oddělení banky'], neighbor: ['vest', 'záloha na opravu střechy v družstvu'], friend: ['whisky', '„jistý byznys“ zapitý třicetiletou whisky'], colleague: ['laptop', '„zaručená investice“ předvedená na notebooku'] };
 const FURN = {
   bed: ['Pohodlná postel', 45000, 'Spíš jako mimino: 30% šance, že ráno máš úsek času navíc.'],
   tv: ['Velká televize a konzole', 60000, 'Když zalezeš doma, pozornost policie klesá dvakrát rychleji.'],
@@ -306,7 +306,7 @@ const ACH = {
 };
 const TQ = [];
 function toast(t) { TQ.push(t); if (TQ.length === 1) toastNext(); }
-function toastNext() { if (!TQ.length) return; let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); } el.textContent = TQ[0]; el.classList.add('on'); setTimeout(() => { el.classList.remove('on'); setTimeout(() => { TQ.shift(); toastNext(); }, 400); }, 2600); }
+function toastNext() { if (!TQ.length) return; let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); } el.textContent = pgx(TQ[0]); el.classList.add('on'); setTimeout(() => { el.classList.remove('on'); setTimeout(() => { TQ.shift(); toastNext(); }, 400); }, 2600); }
 function ach(id) { if (!ACH[id] || PROF.ach[id]) return; PROF.ach[id] = Date.now(); saveProf(); toast(`🏆 Úspěch odemčen: ${ACH[id][1]}`); }
 const PERS_F = { romantik: 'Romantička', sportovec: 'Sportovkyně', podnikatel: 'Úspěšná podnikatelka', dobrodruh: 'Dobrodružka', vtipalek: 'Vtipálka', intelektual: 'Intelektuálka' };
 const persN = k => (S && S.pg === 'f' && PERS_F[k]) || PERS[k][0];
@@ -462,7 +462,7 @@ function homeShow(view, arg) {
         <p class="tag">Před odesláním zkontroluj, že adresa sedí znak po znaku. Krypto platby se nedají vrátit. Děkujeme! 🎩</p>` : '<p class="mute">Možnosti podpory brzy doplníme.</p>'}
     </div>${hback}`;
   } else if (homeView === 'contact') {
-    body = `<div class="hcard"><h2>✉️ Kontakt</h2><p>Našel jsi chybu, máš nápad, nebo chceš smazat účet? Napiš nám, odpovíme na tvůj e-mail.</p>
+    body = `<div class="hcard"><h2>✉️ Kontakt</h2><p>Našel{p} jsi chybu, máš nápad, nebo chceš smazat účet? Napiš nám, odpovíme na tvůj e-mail.</p>
       ${!ONLINE ? `<p class="mute">Kontaktní formulář funguje v online verzi hry.</p>${CFG.contactEmail ? `<p>E-mail: <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a></p>` : ''}`
       : `<div class="accf"><label>Jméno<input id="ctN" maxlength="60" value="${esc((a && a.name) || PROF.name || '')}"></label><label>E-mail <span class="tag">sem ti odpovíme</span><input id="ctM" type="email" maxlength="254" inputmode="email"></label>
         <label>Téma<select id="ctT"><option>Chyba ve hře</option><option>Nápad na vylepšení</option><option>Účet a přihlášení</option><option>Smazání účtu</option><option>Jiné</option></select></label>
@@ -612,7 +612,7 @@ const GUIDE = [
   ['⏱️', 'Čas jsou peníze', `Každý den má <b>4 úseky</b>. Práce, rande, kasino, cesta vlakem: skoro všechno spolkne úsek. Když dojdou, jdi spát.<br><br>Psaní zpráv úseky nestojí, ale telefon má denní limit. Lepší telefon = víc zpráv = víc… <i>přátel</i>. 😇`],
   ['💬', 'Lidi jsou tvůj kapitál', `Kamarádi, kolegové, sousedi, babičky na lavičce a lásky ze <b>Seznamky</b>. Piš jim, odpovídej hezky a hlavně <b>poslouchej</b>.<br><br>Nikde ti nikdo neřekne, co má kdo rád. Musíš si to vyčíst ze zpráv. Až se tě zeptá, jak se jmenuje její kočka, a ty napíšeš „Alík“, je zle. 🐈`],
   ['🤝', 'Nejdřív se sejděte', `Nikoho nepodvedeš přes displej. Nejdřív <b>Sejít se</b>: vyber rande, které mu nebo jí sedne, a důvěra vyskočí.<br><br>Flirtovat a strávit noc můžeš s tím, koho máš podle profilu {prád}. Pozor: kondomy nejsou jen ozdoba. Miminko stojí 10 000 Kč na kolébku a 500 Kč denně. 🍼`],
-  ['💍', 'Velký podvod', `Při vysoké důvěře a se správnou rekvizitou ze <b>zastavárny</b> (zásnubní prsten, falešný Rolex, notebook s „krypto grafem“…) přijde čas na velký podvod.<br><br>Čím víc vezmeš, tím víc to bolí. Podvedení tě zahrnou otázkami, kde jsou jejich peníze, a když jim dojde trpělivost, jdou na policii.`],
+  ['💍', 'Velký podvod', `Při vysoké důvěře a se správnou rekvizitou ze <b>zastavárny</b> (zásnubní prsten, falešný Rolex, notebook…) přijde čas na velký podvod.<br><br>Čím víc vezmeš, tím víc to bolí. Podvedení tě zahrnou otázkami, kde jsou jejich peníze, a když jim dojde trpělivost, jdou na policii.`],
   ['🚔', 'Policie nespí', `Sleduj <b>Pozornost policie</b> ve městě a <b>Hledanost</b> po celé republice. Na stovce tě zatknou.<br><br>Pomůže zmizet do jiného města, zalézt doma, dobrý advokát, nebo… obálka. Úplatek zabere, když nabídneš dost. Když málo, máš ještě jeden pokus. Pak už jen pouta.`],
   ['🎲', 'Rychlé (a riskantní) peníze', `🍺 <b>Hospoda</b>: prší, kostky, sudoku na čas. Štamgasti sázejí.<br>🃏 <b>Herna</b>: prší o bank a plátýnko.<br>🎰 <b>Kasino</b>: ruleta, blackjack, poker. Kasino vždycky vyhrává. Skoro.<br>🌿 <b>Park</b>: zboží má v každém městě jinou cenu. Na letišti je ale pes. Hodnej, ale čichá.`],
   ['💡', 'Pár rad na cestu', `• Kytka na rande dělá zázraky.<br>• Nábytek doma dává bonusy, ale v každém městě zvlášť.<br>• Pokeristé u stolu občas prodají letenku za pár stovek.<br>• Opilé páry v hospodě zaplatí za kondom celé jmění.<br>• V profilu najdeš <b>${Object.keys(ACH).length} úspěchů</b> a svoje statistiky.<br><br><b>Hodně štěstí. A v reálném životě babičky nepodváděj.</b> 👵`],
@@ -689,7 +689,7 @@ async function accDo(kind, fromEnd) {
   try { const tok = await rpc(kind === 'reg' ? 'gr_register' : 'gr_login', kind === 'reg' ? { p_name: n.trim(), p_pass: pw, p_email: mail } : { p_name: n.trim(), p_pass: pw });
     let nm = n.trim(); if (kind !== 'reg' && nm.includes('@')) { try { nm = await rpc('gr_whoami', { p_token: tok }); } catch (e) {} }
     setAcc({ name: nm, token: tok }); if (kind === 'reg' && PROF.name !== nm) { PROF.name = nm; saveProf(); } drawStats();
-    if (PAY && kind === 'reg') { const rf = localStorage.getItem(REFK); if (rf) { try { if (await rpc('gr_set_ref', { p_token: tok, p_ref: rf })) toast('🤝 Přišel jsi přes pozvánku. Tvůj kamarád dostane 2 hry navíc, až si zahraješ.'); } catch (e) {} localStorage.removeItem(REFK); } }
+    if (PAY && kind === 'reg') { const rf = localStorage.getItem(REFK); if (rf) { try { if (await rpc('gr_set_ref', { p_token: tok, p_ref: rf })) toast(pgx('🤝 Přišel{p} jsi přes pozvánku.')+' Tvůj kamarád dostane 2 hry navíc, až si zahraješ.'); } catch (e) {} localStorage.removeItem(REFK); } }
     if (fromEnd) { try { await submitScore(); } catch (e) {} return showEnd(); }
     if (homeOn()) { toast(kind === 'reg' ? `🎉 Účet ${nm} je založený!` : `👋 Vítej zpátky, ${nm}!`); return homeShow('main'); }
     if (PAY) { if (!PROF.name) { PROF.name = nm; saveProf(); drawStats(); } if (!PROF.setup) return profModal(true); return mainMenu(); }
@@ -1106,25 +1106,25 @@ const CONV = [
 ['F', 'Nevím, co dát mámě k narozeninám. Pomoz!', [['Výlet spolu, třeba do lázní. Na vzpomínky se nezapomíná.', 9], ['Kytku a hotovo.', 1], ['Nevím, nejsem tvoje máma.', -6]]],
 ['F', 'Kamarádka mě přemluvila na tetování. Teď se trochu bojím.', [['Půjdu s tebou a budu tě držet za ruku.', 9], ['Toho budeš litovat.', -6], ['Jaký motiv?', 4]]],
 ['F', 'Upřímně, kdy naposledy jsi někomu napsal{p} jen tak, že na něj myslíš?', [['Teď. Myslím na tebe.', 9], ['Nevím.', -2], ['To nedělám.', -5]]],
-['F', 'Mám pocit, že stárnu. Dneska mi v obchodě řekli „paní“.', [['Nesmysl, vypadáš skvěle.', 9], ['To je život.', -2], ['Mně říkají „pane“ už dlouho 😄', 4]]],
+['F', 'Mám pocit, že stárnu. Dneska mi v obchodě řekli „paní“.', [['Nesmysl, vypadáš skvěle.', 9], ['To je život.', -2], ['Mně tak říkají už dlouho 😄', 4]]],
 ['F', 'Holky chtějí jet do Chorvatska, ale já nemám dovolenou. Závidím jim.', [['Tak si uděláme výlet tady, jen ty a já.', 8], ['Smůla.', -1], ['Přemluv šéfa.', 4]]],
 ['F', 'Dívala jsem se na staré fotky ze školy. Vypadala jsem příšerně.', [['To určitě ne. Pošli, posoudím 😄', 6], ['Teď vypadáš líp?', -4], ['Všichni jsme vypadali hrozně.', 4]]],
 ['F', 'Snažím se jíst zdravě, ale v práci někdo zase přinesl koláče.', [['Jeden koláč tě nezabije. Užij si ho.', 7], ['Žádná vůle.', -5], ['Mně schovej jeden.', 3]]],
 ['F', 'Můj pes dneska utekl a hledala jsem ho hodinu. Seděl u řezníka.', [['Má dobrý čich 😄 Hlavně že se našel.', 8], ['Měla sis ho líp hlídat.', -5], ['Haha.', 3]]],
-['F', 'Proč jsou chlapi tak hrozní v odepisování?', [['Ne všichni. Já odepisuju hned 😉', 8], ['Proč jsou ženy tak náročné?', -8], ['Nevím, záleží na chlapovi.', 3]]],
+['FM', 'Proč jsou chlapi tak hrozní v odepisování?', [['Ne všichni. Já odepisuju hned 😉', 8], ['Proč jsou ženy tak náročné?', -8], ['Nevím, záleží na chlapovi.', 3]]],
 ['F', 'Mám dneska volno a nevím, jestli uklízet, nebo celý den ležet.', [['Ležet. Úklid neuteče.', 7], ['Ukliď, máš tam určitě bordel.', -5], ['Obojí, napůl.', 3]]],
 ['F', 'Na Instagramu jsem viděla, jak bývalá kamarádka žije. Neskutečný život.', [['Instagram není skutečnost. Tvůj život je hezčí.', 9], ['Závidíš?', -5], ['Nekoukej na to.', 3]]],
 ['F', 'Vyhrála jsem v kanceláři soutěž o nejlepší vánoční výzdobu!', [['Gratuluju! Ty máš na krásné věci talent.', 9], ['To je soutěž?', -4], ['Pěkný.', 2]]],
 ['F', 'Dneska jsem v tramvaji pustila sednout paní a ona mě seřvala, že není stará.', [['Haha, dobrý úmysl se počítá.', 7], ['Měla jsi sedět.', 0], ['Lidi jsou divný.', 3]]],
 ['F', 'Nechci znít divně, ale bylo by fajn, kdybys mi někdy zavolal. Psaní je málo.', [['Máš pravdu. Zavolám ti večer.', 10], ['Nemám {prád} telefonování.', -5], ['Uvidíme.', -1]]],
 ['F', 'Zkoušela jsem nový recept na lasagne. Nikdy víc. Kuchyně vypadá jak po válce.', [['Ale chutnaly? Příště ti pomůžu.', 8], ['Proto se kupujou hotový.', -3], ['Haha.', 2]]],
-['F', 'Kamarádka mi tvrdí, že by sis mě měl{p} hned vzít 😄', [['Tvoje kamarádka je chytrá ženská.', 8, 3], ['Ať se stará o sebe.', -6], ['Haha.', 2]]],
+['FM', 'Kamarádka mi tvrdí, že by sis mě měl{p} hned vzít 😄', [['Tvoje kamarádka je chytrá ženská.', 8, 3], ['Ať se stará o sebe.', -6], ['Haha.', 2]]],
 ['F', 'Musela jsem dneska zrušit oběd s mámou kvůli práci. Cítím se hrozně.', [['Zavolej jí a vezmi ji o víkendu na kafe.', 8], ['Máma to přežije.', -3], ['Práce je důležitá.', 0]]],
 ['F', 'Strávila jsem hodinu výběrem povlečení. Je to normální?', [['Úplně. Dobrý spánek je základ.', 6], ['Ne.', -4], ['Jaké sis vybrala?', 4]]],
 ['F', 'Jdu na pohovor. Mám si vzít sako, nebo šaty?', [['Sako. Budeš vypadat jako šéfová.', 8], ['Je to jedno.', -4], ['Šaty.', 2]]],
 ['F', 'Holky ze školy organizují sraz. Nechce se mi tam, všechny budou mít děti a vily.', [['Jdi. Ty máš co vyprávět víc než ony.', 8], ['Tak nechoď.', 0], ['Taky bych nešel{p}.', 1]]],
 ['F', 'Na trhu jsem koupila jahody a jsou úplně kyselé. Zklamání roku.', [['S cukrem a šlehačkou to spravíš 😄', 6], ['Kdo kupuje jahody v prosinci?', -3], ['Smůla.', 0]]],
-['F', 'Dneska jsem se cítila hrozně osamělá. Promiň, že to píšu.', [['Neomlouvej se. Jsem tady. Chceš, abych přijel?', 11], ['To přejde.', -3], ['Mně je taky smutno.', 2]]],
+['F', 'Dneska jsem se cítila hrozně osamělá. Promiň, že to píšu.', [['Neomlouvej se. Jsem tady. Chceš, abych přijel{p}?', 11], ['To přejde.', -3], ['Mně je taky smutno.', 2]]],
 ['F', 'Chystám překvapení pro kamarádku k třicetinám. Pomůžeš mi?', [['Jasně, s čím? Jsem v tom s tebou.', 9], ['Nemám čas.', -5], ['Co chystáš?', 4]]],
 ['F', 'Mám chuť si ostříhat ofinu. Zastav mě.', [['Neříkám ne, ofina ti bude slušet.', 7], ['Ne, to bude průšvih.', 2], ['Je mi to jedno.', -5]]],
 ['F', 'Proč je v obchodech od září všechno vánoční?', [['Aby sis mohla koupit dárek pro mě dřív 😄', 5], ['Protože lidi jsou ovce.', 1], ['Mně to nevadí.', 0]]],
@@ -1136,7 +1136,7 @@ const CONV = [
 ['F', 'Mamka chce, abych už měla rodinu. Prý jí utíká čas.', [['Všechno přijde ve správnou chvíli.', 8], ['Tak si pospěš.', -7], ['Mámy jsou takové.', 3]]],
 ['F', 'Ztratila jsem náušnici od babičky. Je mi to strašně líto.', [['Pomůžu ti ji hledat. Kde jsi byla?', 9], ['Kup si novou.', -7], ['To je smůla.', 1]]],
 ['F', 'Napiš mi něco hezkého, mám blbý den.', [['Jsi jeden z nejlepších lidí, co znám. A máš nejhezčí smích.', 10], ['Něco hezkého.', -6], ['Hlavu vzhůru.', 2]]],
-['F', 'Holky mi pořád dohazují kluky a mě to už nebaví.', [['Ať přestanou. Já už jsem tady 😉', 7, 2], ['Tak si nějakýho vyber.', -3], ['Chápu.', 2]]],
+['FM', 'Holky mi pořád dohazují kluky a mě to už nebaví.', [['Ať přestanou. Já už jsem tady 😉', 7, 2], ['Tak si nějakýho vyber.', -3], ['Chápu.', 2]]],
 ['F', 'Dívala jsem se na Pelíšky asi podesáté. Pořád brečím u konce.', [['Já taky. A to se nikomu nepřiznávám.', 8], ['Ten film je přeceňovaný.', -6], ['Klasika.', 3]]],
 ['F', 'Mám chuť na palačinky. S nutellou. Hned.', [['Dorazím s nutellou za půl hodiny.', 9], ['Tak si je udělej.', 0], ['Nutella je nezdravá.', -4]]],
 ['F', 'Zjistila jsem, že kamarádka o mně za zády mluví. Jsem zničená.', [['To si nezasloužíš. Jsem na tvé straně.', 10], ['Možná má důvod.', -9], ['Lidi jsou falešný.', 3]]],
@@ -1211,7 +1211,7 @@ const CONV = [
 ['F', 'Kupuju dárky na Vánoce už teď. Pro tebe taky mám nápad 😇', [['Nechám se překvapit. Já pro tebe taky něco mám.', 9], ['Nic nechci.', -5], ['Co to je?', 3]]],
 ['F', 'Poprvé jsem byla na otužování. Byla to nejhorší i nejlepší věc v životě.', [['Hrdinka! Příště jdu s tebou.', 8], ['Jsi blázen.', 0], ['Proč bys to dělala?', -3]]],
 ['F', 'Moje babička se naučila používat WhatsApp a posílá mi sto obrázků denně.', [['To je nejkrásnější problém na světě.', 8], ['Zablokuj ji.', -9], ['Haha.', 3]]],
-['F', 'Dneska jsem v práci dostala pochvalu před celým týmem!', [['Konečně si toho všimli. Jsem na tebe hrdý.', 10], ['Za co?', 1], ['Aha.', -4]]],
+['F', 'Dneska jsem v práci dostala pochvalu před celým týmem!', [['Konečně si toho všimli. Jsem na tebe hrd{py}.', 10], ['Za co?', 1], ['Aha.', -4]]],
 ['F', 'Uvažuju o tom, že si pořídím kočku. Nebo dvě.', [['Dvě! Budou si dělat společnost.', 8], ['Kočky jsou falešné.', -4], ['Jednu na zkoušku.', 3]]],
 ['F', 'Proč se ženy musí vždycky omlouvat, i když nic neudělaly?', [['Nemusíte. Neomlouvej se, když nemáš za co.', 8], ['To je ženská povaha.', -6], ['Nevím.', 0]]],
 ['F', 'V knihovně jsem potkala spolužačku ze základky. Má už tři děti!', [['A ty máš zase spoustu zážitků. Každý jinak.', 7], ['Měla by sis pospíšit.', -8], ['Tři? Wow.', 2]]],
@@ -1226,12 +1226,12 @@ const CONV = [
 ['F', 'Proč je tak těžké najít dobré džíny?', [['Protože žádné nejsou dost dobré pro tebe.', 7], ['Nevím, nosím jedny deset let.', 2], ['To je ženskej problém.', -5]]],
 ['F', 'Hrála jsem dneska s neteří na princezny. Byla jsem drak.', [['Nejlepší drak v republice!', 8], ['To musí být nuda.', -5], ['Haha.', 3]]],
 ['F', 'Dneska jsem zrušila všechny plány a jen ležela. Nestydím se.', [['Správně. Odpočinek je taky plán.', 8], ['Lenoška.', -3], ['Já taky.', 3]]],
-['F', 'Na prvním rande mi kdysi jeden kluk vyprávěl dvě hodiny o svém bývalém autě.', [['Slibuju, že o autech mluvit nebudu 😄', 8], ['Auta jsou zajímavý.', -3], ['Haha, chudák.', 3]]],
+['FM', 'Na prvním rande mi kdysi jeden kluk vyprávěl dvě hodiny o svém bývalém autě.', [['Slibuju, že o autech mluvit nebudu 😄', 8], ['Auta jsou zajímavý.', -3], ['Haha, chudák.', 3]]],
 ['F', 'Napiš mi nějaký vtip, potřebuju se zasmát.', [['Víš, proč krtek nemá internet? Nemá připojení, je pod zemí.', 6], ['Nejsem klaun.', -6], ['Nevím žádnej.', -2]]],
 ['F', 'V obchodě mi prodavačka řekla, že mám krásné oči. Udělala mi den.', [['Měla pravdu. Máš.', 9], ['Chtěla ti něco prodat.', -5], ['Hezký.', 3]]],
-['F', 'Plánuju výlet do Českého Krumlova. Byl{p} jsi tam?', [['Byl, je to pohádka. Vezmu tě tam, ukážu ti ty nejlepší místa.', 9], ['Turisti všude.', -3], ['Ne, jaký to je?', 2]]],
+['F', 'Plánuju výlet do Českého Krumlova. Byl{p} jsi tam?', [['Byl{p}, je to pohádka. Vezmu tě tam, ukážu ti ty nejlepší místa.', 9], ['Turisti všude.', -3], ['Ne, jaký to je?', 2]]],
 ['F', 'Kolegyně slaví a já nevím, jestli jí koupit kytku, nebo víno.', [['Obojí. Kytka pro radost, víno pro náladu.', 7], ['Nic.', -5], ['Víno.', 3]]],
-['F', 'Proč jsou kluci tak tajemní? Nikdy nevím, co si myslíte.', [['Tak se ptej. Tobě řeknu všechno.', 8, 3], ['Protože nic nemyslíme 😄', 4], ['Neřeknu.', -5]]],
+['FM', 'Proč jsou kluci tak tajemní? Nikdy nevím, co si myslíte.', [['Tak se ptej. Tobě řeknu všechno.', 8, 3], ['Protože nic nemyslíme 😄', 4], ['Neřeknu.', -5]]],
 ['F', 'Dneska je přesně rok, co jsem se přestěhovala do vlastního. Slavím!', [['Gratuluju! To je obrovská věc. Na zdraví!', 10], ['A co?', -6], ['Super.', 2]]],
 ['F', 'Dělám si dneska spa večer. Maska, vana, svíčky. Nerušit.', [['Užij si to. Zasloužíš si to.', 8], ['Pošli fotku 😏', -3], ['Dobře.', 1]]],
 ['F', 'Zase mi někdo v práci řekl, že se mám víc usmívat. Grrr.', [['Úsměv patří tobě, ne jim. Ignoruj to.', 9], ['Tak se usmívej.', -8], ['To je otravný.', 3]]],
@@ -1253,10 +1253,10 @@ const CONV = [
 ['F', 'Dneska jsem v práci řešila zákazníka, který na mě křičel půl hodiny.', [['To si nezasloužíš. Jsi neuvěřitelně trpělivá.', 9], ['Zákazník má vždycky pravdu.', -6], ['Hrozný.', 3]]],
 ['F', 'Naučila jsem se péct chleba. Kvásek se jmenuje Bohouš.', [['Pozdravuj Bohouše! A schovej mi krajíc.', 9], ['Chleba se dá koupit.', -4], ['Haha.', 3]]],
 ['F', 'Proč všichni na seznamce píšou jen „ahoj, jak se máš“?', [['Protože nemají fantazii. Já bych ti napsal{p} báseň.', 8], ['A co jinýho psát?', -2], ['Nevím.', 0]]],
-['F', 'Zrovna jsem dočetla Harryho Pottera popáté. Jsem Nebelvír!', [['Já jsem taky Nebelvír! Spřízněné duše.', 8], ['To je pro děti.', -6], ['Já ho nečetl.', -1]]],
+['F', 'Zrovna jsem dočetla Harryho Pottera popáté. Jsem Nebelvír!', [['Já jsem taky Nebelvír! Spřízněné duše.', 8], ['To je pro děti.', -6], ['Já ho nečetl{p}.', -1]]],
 ['F', 'Dneska bych potřebovala obejmout. Jen tak.', [['Dorazím a obejmu tě, jak dlouho budeš chtít.', 11], ['Obejmi polštář.', -7], ['Taky bych potřeboval{p}.', 3]]],
 ['F', 'Zkouším být méně na telefonu. Vydržela jsem hodinu.', [['Hodina je začátek! Zítra dvě.', 7], ['Hodina nic není.', -4], ['Píšeš mi z telefonu, haha.', 3]]],
-['F', 'Kdyby ses mohl{p} na den stát ženou, co bys udělal{p} jako první?', [['Pochopil{p} bych konečně, proč máte tolik kabelek 😄', 6], ['Nic.', -3], ['To nevím.', 0]]],
+['FM', 'Kdyby ses mohl{p} na den stát ženou, co bys udělal{p} jako první?', [['Pochopil{p} bych konečně, proč máte tolik kabelek 😄', 6], ['Nic.', -3], ['To nevím.', 0]]],
 ['M', 'Kluci, kdo má vozík na dřevo? Jdu do lesa pro palivo.', [['Mám, přijedu i s motorovkou.', 10], ['Kup si brikety.', -3], ['Kdy?', 2]]],
 ['M', 'Sledoval jsem včera box. Ten KO ve třetím kole!', [['To byla rána! Viděl{p} jsem to asi desetkrát.', 8], ['Box je brutální.', -4], ['Kdo vyhrál?', 1]]],
 ['M', 'Moje holka mě nutí chodit na tancování. Pomoc.', [['Jdi, zahřeje jí to srdce a tobě ego.', 7], ['Odmítni.', -2], ['Haha.', 3]]],
@@ -1357,7 +1357,7 @@ const CONV = [
 ['FR', 'Neděle u rodičů je pro mě svatá. Nevadí ti to?', [['Vůbec. Rodina je základ.', 9], ['Každou neděli? To je moc.', -5], ['Můžu někdy přijít taky?', 7]]],
 ['F', 'Ségra čeká miminko! Budu teta!', [['To je nádhera! Gratuluju, budeš skvělá teta.', 10], ['Další dítě na světě.', -6], ['Kdy má termín?', 5]]],
 ['F', 'Kamarádka se rozvádí. Je z toho úplně zničená a já nevím, jak jí pomoct.', [['Buď tam pro ni. Někdy stačí jen poslouchat.', 9], ['Ať si najde jinýho.', -4], ['Co se stalo?', 4]]],
-['F', 'Myslíš, že by se v domácnosti měli muž a žena dělit o práci napůl?', [['Jasně. Ty vaříš, já myju, nebo naopak 😊', 9], ['Domácnost je ženská věc.', -8], ['Podle toho, kdo co umí.', 3]]],
+['FM', 'Myslíš, že by se v domácnosti měli muž a žena dělit o práci napůl?', [['Jasně. Ty vaříš, já myju, nebo naopak 😊', 9], ['Domácnost je ženská věc.', -8], ['Podle toho, kdo co umí.', 3]]],
 ['F', 'Přemýšlím, že si dám od práce pauzu a půjdu studovat. Je to blbost?', [['Není. Na učení není nikdy pozdě. Podpořím tě.', 9], ['A z čeho budeš žít?', -2], ['Co bys studovala?', 6]]],
 ['F', 'Šla jsem dneska na preventivku. Všechno v pořádku. Takovou úlevu jsem dlouho necítila.', [['To je skvělá zpráva! Jsem {prád}, že na sebe dáváš pozor.', 9], ['Proč jsi tam vůbec šla?', -3], ['Paráda.', 4]]],
 ['F', 'Dneska jsem si koupila šaty na svatbu kamarádky. Jsou žluté. Je to odvaha?', [['Žlutá ti bude slušet. Pošli fotku!', 9], ['Žlutá? Hmm.', -3], ['Kdo se vdává?', 4]]],
@@ -1369,7 +1369,7 @@ const CONV = [
 ['F', 'Ségra se zase hádá s manželem kvůli penězům. Peníze jsou nejčastější důvod rozvodu, víš to?', [['Proto je důležité o nich mluvit. Otevřeně a včas.', 9], ['Ať si to vyřeší.', -3], ['To je smutné.', 4]]],
 ['FR', 'Přála bych si dům se zahradou. Rajčata, slepice, houpačka.', [['A já bych postavil{p} tu houpačku. Zní to jako sen.', 10], ['Slepice smrdí.', -5], ['Kde by to mělo být?', 5]]],
 ['F', 'Dneska byla ve školce besídka. Neteř zpívala nejhlasitěji ze všech.', [['To je ta naše krev 😄 Natočila jsi to?', 9], ['Besídky jsou nuda.', -5], ['Roztomilý.', 5]]],
-['FR', 'Tchýně kamarádky jí pořád radí, jak vychovávat děti. Ty bys mě před svou mámou bránil?', [['Vždycky. Vychovávat budeme my dva.', 10], ['Máma to myslí dobře.', -3], ['Záleží na situaci.', 1]]],
+['FR', 'Tchýně kamarádky jí pořád radí, jak vychovávat děti. Ty bys mě před svou mámou bránil{p}?', [['Vždycky. Vychovávat budeme my dva.', 10], ['Máma to myslí dobře.', -3], ['Záleží na situaci.', 1]]],
 ['FR', 'Upřímně, máš {prád} děti?', [['Mám. A ony mají rády mě, to je vzájemné.', 9], ['Ne moc.', -5], ['Jen když jsou hodné 😄', 3]]],
 ['F', 'Kamarádky mi říkají, že jsem moc hodná a lidi toho zneužívají. Myslíš si to taky?', [['Jsi hodná a to je dobře. Kdo to zneužívá, nezaslouží si tě.', 9], ['Trochu jo.', -2, 3], ['Kdo tě zneužívá?', 4]]],
 ['F', 'Dneska jsem si udělala den jen pro sebe. Vana, kniha, žádný telefon. Do teď.', [['Zasloužíš si to. Omlouvám se, že ruším 😊', 8], ['To je sobecký.', -5], ['Jakou knihu?', 5]]],
@@ -1385,8 +1385,8 @@ const CONV = [
 ['F', 'Kamarádka mi řekla tajemství a já ho nesmím nikomu říct. Ani tobě. Promiň.', [['To je v pořádku. Vážím si, že umíš držet slovo.', 9], ['No tak, řekni mi to.', -5], ['Je to něco vážného?', 1]]],
 ['F', 'Babička mi zavolala, že mi plete svetr. Je mi třicet a jsem šťastná jako dítě.', [['To je nejlepší dárek. Pošli fotku, až bude.', 9], ['Svetry od babičky jsou hrozné.', -5], ['Jakou barvu?', 5]]],
 ['FR', 'Upřímně: Vánoce u tvé rodiny, nebo u mé?', [['U tvé. A na Štěpána u mojí. Kompromis.', 9], ['Každý u svých.', -5], ['Hlavně spolu.', 7]]],
-['F', 'Co si myslíš o tom, když žena vydělává víc než muž?', [['Je to skvělé. Doma jsme tým, ne soupeři.', 10], ['To se mi nelíbí.', -7], ['Hlavně aby byli spokojení.', 5]]],
-['F', 'Dneska jsem v práci obhájila svůj projekt. Šéf mě poprvé pochválil.', [['Jsem na tebe pyšný! Musíme to oslavit.', 10], ['Konečně.', -3], ['O čem byl projekt?', 5]]],
+['FM', 'Co si myslíš o tom, když žena vydělává víc než muž?', [['Je to skvělé. Doma jsme tým, ne soupeři.', 10], ['To se mi nelíbí.', -7], ['Hlavně aby byli spokojení.', 5]]],
+['F', 'Dneska jsem v práci obhájila svůj projekt. Šéf mě poprvé pochválil.', [['Jsem na tebe pyšn{py}! Musíme to oslavit.', 10], ['Konečně.', -3], ['O čem byl projekt?', 5]]],
 ['F', 'Je mi líto, že se s bratrem už nebavím. Pohádali jsme se kvůli dědictví.', [['To je smutné. Možná se jednou usmíříte. Rodina je jen jedna.', 9], ['Peníze jsou peníze.', -4], ['Co se stalo?', 3, 2]]],
 ['F', 'Chodím teď s kamarádkou běhat. Zatím víc mluvíme než běháme 😄', [['To je ta nejlepší forma běhu.', 8], ['To pak není sport.', -3], ['Kolik uběhnete?', 3]]],
 ['F', 'Dneska jsem přesadila všechny kytky na balkoně. Mám teď džungli.', [['Pošli fotku zahradnice! 🌿', 8], ['Kytky umírají.', -4], ['Jaké kytky?', 4]]],
@@ -1470,6 +1470,130 @@ const CONV = [
 ['R', 'Moji rodiče se ptají, čím se vlastně živíš. Co jim mám říct?', [['Pravdu: že jsem {ppodnikatel}.', 3, 6], ['Ať se zeptají mě, přijdu na oběd.', 9, -3], ['Nic jim do toho není.', -7, 8]]],
 ['R', 'Usnul{a} jsem na gauči a zdálo se mi o tobě. Byl{p} jsi tam pilot letadla.', [['Tak to byl dobrý sen. Kam jsme letěli?', 9], ['To je divný sen.', -3], ['Pilot? To se mi líbí.', 6]]],
 ['R', 'Kdybychom vyhráli v loterii, co uděláme jako první?', [['Koupíme domek u moře a zmizíme.', 9], ['Já bych si nechal{p} peníze pro sebe.', -9], ['Splatíme všechny dluhy.', 4]]],
+// muž píše hráčce (žena): odpovědi z pohledu ženy
+['MW', 'Nesnáším vaření. Žiju z rohlíků a párků.', [['Já zase vařím moc ráda. Přijď na svíčkovou.', 11], ['To je smutný.', -2], ['Tak se to nauč.', -5]]],
+['MW', 'Viděla jsi včera hokej? Ten gól v prodloužení!', [['Viděla! Celou třetinu jsem nedýchala.', 9], ['Hokeji moc nerozumím, ale vysvětlíš mi ho?', 6], ['Sport nesleduju.', -3]]],
+['MW', 'Kupuju ojetou Octavii. Myslíš, že je to dobrej nápad?', [['Ty se v autech vyznáš líp než já. Věřím ti.', 9], ['Kup si radši něco novějšího.', -2], ['Auta mě nezajímají.', -4]]],
+['MW', 'V sobotu grilovačka u mě. Přijdeš?', [['Přijdu a přinesu domácí bramborový salát.', 11], ['Jsem vegetariánka.', 0], ['Nemám čas.', -5]]],
+['MW', 'Byl jsem ráno na rybách. Kapr osmdesát centimetrů!', [['Páni! Pošli fotku, chci vidět tebe i toho kapra 😄', 9], ['A pustil jsi ho?', 3], ['Ryby smrdí.', -6]]],
+['MW', 'Zase jsem rozbil sekačku. Asi to nespravím.', [['Ty to zvládneš, máš šikovný ruce. Já ti zatím uvařím kafe.', 9], ['Zavolej opraváře.', -2], ['Kup novou.', 0]]],
+['MW', '{team} hraje v neděli doma. Mám lístek navíc.', [['Půjdu s tebou! Vysvětlíš mi pravidla?', 9], ['Sport mě nebere.', -4], ['Kde sedíme?', 4]]],
+['MW', 'Byl jsem v posilovně. Bench 100 kilo!', [['To je síla! Je to na tobě vidět 😉', 10], ['Jen sto?', -5], ['To mě nezajímá.', -4]]],
+['MW', 'Večer hraju s klukama FIFU. Nevadí ti to?', [['Vůbec, užij si to. Já si udělám večer s knížkou.', 9], ['Zase ty hry?', -5], ['Můžu se dívat?', 5]]],
+['MW', 'Jedeme s klukama na chatu na Šumavu. Chceš jet taky?', [['Ráda! Napeču buchty na cestu.', 11], ['Chaty jsou pro důchodce.', -6], ['Kdy?', 2]]],
+['MW', 'Měl jsem v práci hádku se šéfem. Málem jsem mu jednu vrazil.', [['Dobře, žes to ustál. Přijď, uvařím čaj a vyslechnu tě.', 10], ['Měl jsi.', -2], ['Proč?', 1]]],
+['MW', 'Koupil jsem si novou vrtačku. Makita. Krása.', [['Tak to mi konečně pověsíš ty poličky? 😄', 9], ['Vrtačka je vrtačka.', -4], ['Kolik stála?', 1]]],
+['MW', 'Mám v garáži starou Jawu. Chci ji dát dohromady.', [['To bude krása. Pak mě svezeš?', 10], ['Prodej ji.', -3], ['To je hodně práce.', 1]]],
+['MW', 'Dneska jsem běžel půlmaraton. Nohy už necítím.', [['Jsem na tebe pyšná! Zasloužíš si masáž.', 10], ['Proč bys to dělal?', -4], ['Jaký čas?', 3]]],
+['MW', 'Táta chce, abych mu pomohl stavět pergolu. Celý víkend.', [['Jste šikovní. Přivezu vám oběd, ať máte sílu.', 11], ['Zase víkend bez tebe.', -4], ['Tak hodně štěstí.', 2]]],
+['MW', 'Mám kocovinu po svatbě bratrance. Už nikdy slivovici.', [['Chudáčku. Uvařím ti vývar, ten postaví na nohy každého.', 10], ['Vlastní vina.', -5], ['To říkáš pokaždý 😄', 3]]],
+['MW', 'Zase jsme prohráli. {team}, já už fakt nemůžu.', [['Příště to vyjde. Pojď, zlepším ti náladu.', 9], ['Proč tomu vůbec fandíš?', -6], ['Smůla.', 0]]],
+['MW', 'Dneska jsem vařil doma pivo. Za měsíc ochutnávka!', [['Ty jsi talent! Já k tomu udělám tlačenku a chleba.', 9], ['Domácí pivo je vždycky hnusný.', -6], ['Jaký styl?', 3]]],
+['MW', 'Skládám nový počítač. Grafika stojí víc než moje auto.', [['Vůbec tomu nerozumím, ale zníš u toho fakt chytře 😄', 8], ['Na co ti to je?', -4], ['Šílenství.', 1]]],
+['MW', 'Koupil jsem Bitcoin na vrcholu. Teď je o třetinu dole. Jsem idiot.', [['Nejsi idiot. Každý se někdy splete, ty to dáš.', 9], ['Jo, jsi.', -6], ['Kolik jsi tam dal?', 2, 3]]],
+['MW', 'Zítra jdu poprvé trénovat dětskej fotbal.', [['Z tebe bude skvělej trenér. Děti tě budou zbožňovat.', 10], ['Děti jsou noční můra.', -5], ['Hodně štěstí.', 3]]],
+['MW', 'Rozbil jsem si koleno při hokejbalu. Jsem starej.', [['Nejsi starej. Přijedu tě ošetřit 😉', 10], ['Měl jsi zůstat na gauči.', -4], ['Au.', 1]]],
+['MW', 'Chci si udělat řidičák na motorku.', [['Super! Já budu ta, co sedí vzadu a drží se tě.', 10], ['Motorky jsou nebezpečný.', -3], ['Proč ne.', 2]]],
+['MW', 'Soused mi zase zaparkoval před garáží. Asi mu propíchnu gumy.', [['Nedělej to, nestojí ti za průšvih. Promluv s ním v klidu.', 7, -3], ['Udělej to.', -2, 5], ['Zavolej odtahovku.', 3]]],
+['MW', 'Táta slaví šedesát. Co mám koupit chlapovi, co má všechno?', [['Vezmi ho na ryby. A já vám upeču dort.', 10], ['Ponožky.', -3], ['Láhev whisky.', 4]]],
+['MW', 'Opravil jsem si sám pračku. YouTube je nejlepší škola.', [['Ty jsi šikula! Mám doma kapající kohoutek… 😇', 10], ['Snad tě nezabije proud.', -2], ['Paráda.', 3]]],
+['MW', 'Moje Fabie zase nenastartovala.', [['Ty ji určitě rozchodíš. A kdyby ne, svezu tě já.', 8], ['Kup si novou.', 0], ['Fabie je smetí.', -3]]],
+['MW', 'Stavím pro synovce domek na stromě.', [['To je tak hezký. Pošli fotku, až to bude hotový!', 9], ['To spadne.', -5], ['Máš na to čas?', 0]]],
+['MW', 'Kluci mě přemluvili na paintball. Mám modřiny všude.', [['Chudáček můj bojovník 😄 Kde to bolí?', 9], ['To je hra pro děti.', -4], ['Kdo vyhrál?', 3]]],
+['MW', 'Jedu na hory na lyže. Vím, že se rozbiju, ale jedu.', [['Hlavně helmu! A večer tě zahřeju čajem s medem.', 9], ['Proč to děláš?', -3], ['Kam jedeš?', 3]]],
+['MW', 'Na chalupě nám vyhořela udírna. Zase.', [['Hlavně že se nikomu nic nestalo. Postavíš lepší.', 8], ['Kdo nechal oheň bez dozoru?', -2], ['Haha, klasika.', 3]]],
+['MW', 'Sledoval jsem dokument o druhé světové. Už nespím.', [['Ty máš rád historii? To se mi líbí. Pustíš mi ho taky?', 8], ['Historie je nuda.', -5], ['Taky to mám ráda.', 4]]],
+['MW', 'Dneska jsem na brigádě naložil dvacet tun cementu. Jsem mrtvej.', [['Ty makáš jak kůň. Večer ti udělám řízek.', 11], ['Vybral sis to.', -4], ['To je hodně.', 2]]],
+['MW', 'Mám rád holky, co se nebojí ušpinit. Pojedeš se mnou na ryby?', [['Jasně! Červa si na háček nasadím sama 😄', 10], ['Fuj, ryby.', -6], ['Jen když chytíš něco velkýho.', 4]]],
+['MW', 'Mám v bytě bordel jak po výbuchu. Neumím uklízet.', [['To spolu zvládneme. Já ráda dělám pořádek.', 10], ['To je hnus.', -5], ['Zavolej uklízečku.', 0]]],
+['MW', 'Žehlit košile mi fakt nejde. Vždycky je spálím.', [['Přines je ke mně, vyžehlím ti je.', 11], ['Nos trička.', 1], ['Tak se to nauč.', -4]]],
+['MW', 'Máma říká, že bych si měl konečně najít hodnou holku.', [['Máma má pravdu. Třeba už ji hledat nemusíš 😉', 11, 2], ['Mámy se vždycky starají.', 2], ['Hodný holky nudí.', -4]]],
+['MW', 'Upekl jsem poprvé chleba. Vypadá jako cihla.', [['Určitě chutná líp, než vypadá. Příště spolu, já peču ráda.', 10], ['Kup si v pekárně.', -3], ['Haha, ukaž.', 3]]],
+['MW', 'Dneska jsem v práci zachránil celou zakázku. Šéf mě pochválil.', [['Já věděla, že jsi nejlepší. Jsem na tebe pyšná.', 11], ['A přidal ti?', 0, 2], ['Konečně.', -3]]],
+['MW', 'Nevím, kam s holkou na rande. Co máš ráda ty?', [['Procházku, dobré jídlo a kluka, co umí poslouchat.', 10], ['Drahé restaurace.', -3, 3], ['Překvap mě.', 4]]],
+['MW', 'Myslíš, že by mi slušely vousy?', [['Určitě. Chlap s vousama je chlap 😉', 9], ['Ne, vypadal bys starší.', -3], ['Zkus to.', 3]]],
+['MW', 'Nesnáším nákupy. Do obchoďáku chodím jen pod nátlakem.', [['Nevadí, nakoupím já a ty poneseš tašky 😄', 9], ['To jsi jak můj táta.', 0], ['Nuda.', -4]]],
+['MW', 'Večer hraje {team}. Přijdeš se ke mně dívat?', [['Přijdu a udělám chlebíčky.', 11], ['Sport mě nebere.', -4], ['Možná.', 0]]],
+['MW', 'Kamarádi říkají, že jsem moc tichej.', [['Mně se tiší kluci líbí. Víc přemýšlí, než mluví.', 10], ['Trochu jo.', -2], ['Tak mluv víc.', -3]]],
+['MW', 'Upadl mi knoflík u košile a nemám ho kdo přišít.', [['Dej mi ji, přišiju ti ho.', 10], ['To je ostuda.', -4], ['Kup novou.', -1]]],
+['MW', 'Koupil jsem si nový parfém. Poznáš to, až se uvidíme?', [['Už teď se těším, až k tobě přičichnu 😉', 10], ['Kolik stál?', -2], ['Doufám, že není moc silný.', 2]]],
+['MW', 'Proč se holky urazí, když řeknu „to je jedno“?', [['Protože chceme vědět, že ti na nás záleží. Ale ty se učíš 😊', 9], ['Protože jsi necita.', -4], ['To je ženský tajemství.', 3]]],
+['MW', 'Mám hlad jak vlk, ale lednička je prázdná.', [['Přijď ke mně, zbyl mi guláš. Udělala jsem ho moc.', 11], ['Objednej si.', 0], ['To je tvůj problém.', -6]]],
+['MW', 'Brácha si koupil Harleye. Krize středního věku je tady.', [['A ty by sis koupil jakou? Já bych jela s tebou.', 8], ['Vyhozený prachy.', -3], ['Haha.', 2]]],
+['MW', 'Táta mi dal staré hodinky Prim. Prý je mám ctít.', [['To je krásné. Chlap s hodinkama po tátovi, to se mi líbí.', 9], ['Prodej je, Prim je retro, dostaneš za ně dost.', 0, 3], ['Hezký.', 2]]],
+['MW', 'Rozvádím se. Asi budu potřebovat někde přespat.', [['U mě je místo na gauči. A teplá večeře.', 12, 2], ['To je drsný.', 1], ['Hotel je naproti.', -8]]],
+['MW', 'Dneska jsem potkal holku, co vypadala jako ty. Celej den na tebe myslím.', [['Tak to se musíme vidět, ať nemyslíš jen na kopii 😉', 11], ['Jak víš, že to nebyla já?', 4], ['Divný.', -4]]],
+['MW', 'Myslíš, že doma má vařit ženská a vydělávat chlap?', [['Já vařím ráda. A kdo mi to ocení, ten mě má 😊', 10], ['Ne, to je středověk.', -3], ['Záleží na páru.', 3]]],
+['MW', 'Pořád nevím, jestli si mám pořídit psa.', [['Pořiď! Budu s vámi chodit na procházky.', 9], ['Psi jsou otrava.', -5], ['Jakého?', 3]]],
+['MW', 'Vyhrál jsem v práci poukaz na wellness pro dva.', [['Pro dva? Já mám zrovna volný víkend 😇', 11], ['Prodej ho.', -4], ['Gratuluju.', 3]]],
+['MW', 'Neumím tancovat. Na svatbách stojím u baru.', [['Naučím tě. Stačí mě pevně držet.', 10], ['To je škoda.', -1], ['Tak tam stůj.', -5]]],
+['MW', 'Kamarád má narozeniny a já nevím, co mu dát.', [['Dej mu zážitek, třeba jízdu v závodním autě. Kluci to milujou.', 8], ['Peníze.', 0], ['Nevím, nejsem jeho holka.', -3]]],
+['MW', 'Já jsem prostě chlap, co nemluví o pocitech.', [['Nemusíš. Já poznám, co cítíš, i bez slov.', 11], ['To je škoda.', -2], ['Tak se to nauč.', -5]]],
+['MW', 'Dneska jsem natíral plot. Mám barvu i ve vlasech.', [['To chci vidět! Pak ti pomůžu ji vymýt 😄', 9], ['Měl sis vzít čepici.', -1], ['Haha.', 3]]],
+['MW', 'Zkusil jsem uvařit svíčkovou podle videa. Je z toho polívka.', [['Příště ji uvaříme spolu. Recept mám po babičce.', 11], ['Tak to nejez.', -4], ['Haha, to se stává.', 3]]],
+// muž se ptá hráčky (žena) na ni samotnou – témata: den a práce, rodina, koníčky, jídlo, cestování, filmy a hudba, zvířata, vzhled, sny, vztahy, kamarádky, víkend, bydlení, rady, pomoc, nálada
+['MW', 'Jak ses dneska měla? Ale fakt, ne jen „dobrý“.', [['Upřímně? Dlouhý den, ale teď, když píšeš, je lepší.', 10], ['Dobrý.', -2], ['Proč tě to zajímá?', -5]]],
+['MW', 'Co vlastně děláš za práci? Baví tě to?', [['Baví, hlavně lidi kolem. Povím ti víc u kafe.', 9], ['Práce je práce.', 0], ['To je na dlouho.', -3]]],
+['MW', 'Kdo tě v práci nejvíc štve? Potřebuju drby.', [['Kolegyně, co mikrovlnkou ohřívá rybu. Každý den.', 9], ['Nikdo, jsem v pohodě.', 2], ['Drby nesnáším.', -4]]],
+['MW', 'Jsi spíš ranní ptáče, nebo noční sova?', [['Sova. Ráno beze mě nemluv, dokud nedopiju kafe 😄', 9], ['Jak kdy.', 1], ['Proč?', -3]]],
+['MW', 'Máš sourozence? Jsi ta starší, nebo ta mladší?', [['Mladší ségra. Takže jsem byla vždycky ta rozumná 😄', 9], ['Mám, no.', 0], ['Nechci o rodině.', -4]]],
+['MW', 'Jaká je tvoje máma? Jsi po ní?', [['Prý jsem po ní tvrdohlavá. A taky umím její buchty.', 10], ['Trochu.', 1], ['To je osobní.', -3]]],
+['MW', 'S kým trávíš Vánoce? U vašich?', [['U našich. Máma peče deset druhů cukroví a já pomáhám.', 9], ['Ještě nevím.', 1], ['Vánoce nesnáším.', -4]]],
+['MW', 'Co děláš, když máš volný den? Jen pro sebe.', [['Dlouhá snídaně, procházka a večer dobrý film.', 9], ['Spím.', 1], ['Nemám volný dny.', -3]]],
+['MW', 'Máš nějaký koníček, o kterým nikdo neví?', [['Maluju. Hrozně, ale ráda. Tobě to ukážu jako prvnímu.', 11], ['Ne, nemám.', -2], ['Kdybych ti to řekla, už by o něm někdo věděl 😏', 5]]],
+['MW', 'Sportuješ? Nebo jsi spíš gaučový typ jako já?', [['Jóga a procházky. Ale gauč s tebou zní taky dobře 😄', 10], ['Gauč.', 2], ['Sport je pro šílence.', -3]]],
+['MW', 'Umíš lyžovat? Chci letos na hory.', [['Umím! A můžu tě učit, jestli budeš hodnej.', 10], ['Ne, bojím se.', 2], ['Hory mě nelákají.', -4]]],
+['MW', 'Co ráda vaříš? Mám pocit, že vaříš líp než já.', [['Svíčkovou podle babičky a italské těstoviny. Ochutnáš?', 11], ['Nevařím moc.', 0], ['To není těžké, ty nevaříš vůbec 😄', 3]]],
+['MW', 'Jaké je tvoje oblíbené jídlo? Chci tě jednou pozvat.', [['Sushi. A pak dobrý dezert.', 9], ['Cokoli, co neuvařím já 😄', 5], ['Je mi to jedno.', -3]]],
+['MW', 'Sladké, nebo slané?', [['Sladké. Za čokoládový dort udělám cokoli.', 8], ['Slané.', 3], ['Ani jedno, držím dietu.', -2]]],
+['MW', 'Kde se ti nejvíc líbilo na dovolené?', [['V Chorvatsku na ostrově. Moře, kamínky, klid.', 9], ['Nikde jsem nebyla.', -1], ['Doma je nejlíp.', 2]]],
+['MW', 'Kam bys chtěla jednou odjet, kdyby peníze nehrály roli?', [['Na Island. Polární záře a horký prameny. Pojedeš?', 11], ['Nevím.', -2], ['Na Maledivy, kam jinam.', 4]]],
+['MW', 'Moře, nebo hory?', [['Hory přes den a večer víno u krbu.', 8], ['Moře.', 3], ['Ani jedno.', -4]]],
+['MW', 'Jaký film tě naposledy dostal?', [['Pelíšky. Pořád brečím u konce, nesměj se.', 9], ['Žádný.', -2], ['Nemám čas na filmy.', -3]]],
+['MW', 'Co teď posloucháš? Pošli mi písničku.', [['Posílám. Je to moje písnička na ranní tramvaj.', 10], ['Rádio.', 0], ['Mám divnej vkus, nechceš to vědět.', 3]]],
+['MW', 'Jdeš ráda tancovat, nebo radši sedíš u stolu a koukáš?', [['Tančím do rána. Zvládneš držet tempo?', 10], ['Sedím a koukám.', 2], ['Nesnáším diskotéky.', -3]]],
+['MW', 'Pes, nebo kočka?', [['Kočka doma, ale každýho psa na ulici pohladím.', 8], ['Ani jedno.', -3], ['Pes.', 4]]],
+['MW', 'Měla jsi jako malá nějaký zvíře?', [['Morče Pepíka. Byl to můj nejlepší kamarád.', 9], ['Ne.', -1], ['Nepamatuju se.', -2]]],
+['MW', 'Ty máš ale hezký oči. To ti říkají často?', [['Ne tak často, jak bych chtěla. Díky 😊', 10], ['Jo, pořád.', -2], ['To říkáš každé.', -3, 3]]],
+['MW', 'Sluší ti to na té fotce. Kde jsi to fotila?', [['Na Petříně. Kamarádka mě fotila půl hodiny, než se povedla.', 9], ['Už nevím.', -1], ['Proč koukáš na moje fotky?', -4]]],
+['MW', 'Jakou máš ráda barvu? Ptám se kvůli něčemu 😇', [['Zelenou. A teď jsem fakt zvědavá.', 9], ['Černou.', 2], ['Nemám ráda překvapení.', -4]]],
+['MW', 'Kde se vidíš za pět let?', [['Ve vlastním bytě s balkonem plným kytek. A s někým, kdo mě rozesměje.', 11], ['Nevím, nežiju budoucností.', 0], ['Tady určitě ne.', -2]]],
+['MW', 'Chtěla bys jednou rodinu? Klidně neodpovídej.', [['Chtěla. Velký stůl, neděle u oběda, hluk. Ale všechno ve správnou chvíli.', 11], ['Na to je brzo.', 1], ['Takovou otázku nepokládej.', -6]]],
+['MW', 'Jaký sen sis ještě nesplnila?', [['Chci si otevřít malou kavárnu. Jednou.', 10], ['Spoustu.', 1], ['Sny jsou pro děti.', -5]]],
+['MW', 'Co musí mít chlap, aby tě zaujal?', [['Smysl pro humor a aby dodržel, co slíbí.', 10], ['Peníze.', -5, 4], ['Nevím, poznám to.', 4]]],
+['MW', 'Jaký bylo tvoje nejhorší rande? Musím vědět, co nedělat 😄', [['Celý večer mluvil o své bývalé. Tak to nedělej 😄', 9], ['Nechci o tom mluvit.', -2], ['Všechny byly hrozný.', -3]]],
+['MW', 'Proč jsi ještě sama? Nechápu to.', [['Asi jsem čekala na někoho, kdo se zeptá takhle hezky.', 11], ['Je to složitý.', 1], ['Do toho ti nic není.', -6]]],
+['MW', 'Věříš na lásku na první pohled?', [['Věřím na zájem na první pohled. Láska chce čas.', 9], ['Ne.', -3], ['Možná. Uvidíme 😏', 6]]],
+['MW', 'Máš nejlepší kamarádku? Co by o mně řekla?', [['Mám. Řekla by, že se usmívám nad telefonem víc než dřív.', 11], ['Asi nic.', -2], ['Ta tě ještě musí schválit.', 4]]],
+['MW', 'Co děláte, když se sejdete s holkama?', [['Víno, drby a smích do půlnoci. Holky jsou terapie.', 9], ['Nic zvláštního.', 0], ['To je tajemství.', 2]]],
+['MW', 'Co děláš tenhle víkend? Ptám se jen tak. Asi.', [['Zatím nic. Ale můžu mít plány, jestli mi nějaký nabídneš 😉', 11], ['Mám plno.', -3], ['Uklízím.', 1]]],
+['MW', 'Kdybys měla zítra volno, kam bys šla?', [['Do zoo. A pak na langoš. Nesmíš se smát.', 9], ['Spát.', 1], ['Nikam.', -3]]],
+['MW', 'Jak bydlíš? Spíš minimalismus, nebo všude polštářky?', [['Polštářky, svíčky a moc kytek. Je to útulný.', 9], ['Normálně.', 0], ['Proč? Chceš přijít? 😏', 5]]],
+['MW', 'Bydlíš sama, nebo se spolubydlící?', [['Sama, s kytkama. Ty mě aspoň neruší.', 8], ['Proč to chceš vědět?', -4, 3], ['Se spolubydlící.', 2]]],
+['MW', 'Potřebuju radu. Mám kamarádovi říct, že ho holka podvádí?', [['Řekni mu to. Kamarád si zaslouží pravdu, i když bolí.', 9], ['Nestarej se.', -2], ['Záleží, jak dobře ho znáš.', 4]]],
+['MW', 'Mámě se blíží narozeniny a já nevím, co jí dát. Poradíš?', [['Zážitek. Vezmi ji na večeři a pak do divadla. Mámy to milujou.', 10], ['Kytku.', 2], ['To je tvoje máma.', -4]]],
+['MW', 'Jak se ti líbí tahle košile? Posílám fotku.', [['Moc ti sluší. Ta modrá ti jde k očím.', 10], ['Ujde.', -1], ['Je to košile.', -3]]],
+['MW', 'Jestli potřebuješ s něčím pomoct, třeba něco přenést nebo opravit, napiš.', [['To je od tebe moc hezký. Mám rozbitou poličku… 😇', 10], ['Zvládnu to sama.', -1], ['Díky.', 3]]],
+['MW', 'Dojel ti už ten servis s autem? Můžu se na to podívat.', [['Byl bys zlatej. Nerozumím tomu ani trochu.', 10], ['Už to mám vyřešený.', 1], ['Nepotřebuju pomoc.', -4]]],
+['MW', 'Doprovodím tě večer domů? Je tma.', [['Ráda. S tebou se cítím bezpečně.', 11], ['Dojdu sama.', -2], ['Nejsem malá.', -4]]],
+['MW', 'Vypadáš dneska nějak smutně. Co se děje?', [['Jen špatný den. Ale je hezký, že sis všiml.', 10], ['Nic.', -3], ['Nevypadám.', -4]]],
+['MW', 'Co ti vždycky zlepší náladu?', [['Horká čokoláda, deka a někdo, kdo mi napíše „jak se máš“.', 10], ['Spánek.', 2], ['Nic.', -4]]],
+['MW', 'Spala jsi dobře? Já skoro vůbec.', [['Jo, ale zdálo se mi o něčem zvláštním. Povím ti osobně 😏', 10], ['Jo.', 0], ['Tvůj problém.', -6]]],
+['MW', 'Jaký je tvůj nejhorší zlozvyk?', [['Nakupuju boty, které nepotřebuju. Ale jsou hezký!', 9], ['Žádný nemám.', -3], ['To ti neřeknu.', 1]]],
+['MW', 'Čeho se nejvíc bojíš?', [['Pavouků. A že promarním život nudou.', 9], ['Ničeho.', -2], ['To je moc osobní.', -1]]],
+['MW', 'Jaká jsi byla jako malá holka?', [['Lezla jsem po stromech a chodila domů s odřenými koleny.', 9], ['Normální.', 0], ['Nevzpomínám si.', -2]]],
+['MW', 'Kdo tě naučil vařit? Máma, nebo babička?', [['Babička. Pořád slyším „trochu víc másla, holka“.', 10], ['YouTube.', 3], ['Nikdo, nevařím.', -2]]],
+['MW', 'Jakou knížku bys mi doporučila?', [['Saturnina. Budeš se smát nahlas a pak mi poděkuješ.', 9], ['Nečtu.', -2], ['Ty čteš?', -3]]],
+['MW', 'Kafe, nebo čaj? Chci tě na něco pozvat.', [['Kafe s mlíkem. A kousek dortu, když už zveš 😊', 10], ['Čaj.', 3], ['Nemám čas.', -5]]],
+['MW', 'Řekni mi o sobě něco, co bych nečekal.', [['Umím pískat na prsty. Hlasitě. Na fotbale jsem nebezpečná.', 10], ['Nic zajímavého.', -3], ['Musíš si to zasloužit 😏', 5]]],
+['MW', 'Co tě na chlapech nejvíc štve?', [['Když neodepisují a pak se diví. Ty jsi výjimka 😉', 9], ['Všechno.', -5], ['Nic, jsou fajn.', 2]]],
+['MW', 'Jsi spíš romantička, nebo realistka?', [['Romantička, která to skrývá. Takže realistka 😄', 9], ['Realistka.', 2], ['Romantika je kýč.', -4]]],
+['MW', 'Pamatuješ si, jak jsme se poprvé viděli?', [['Jasně. Byl jsi nervózní a hrozně roztomilej.', 11], ['Asi jo.', -2], ['Ne.', -6]]],
+['MW', 'Napíšeš mi, až dojedeš domů? Ať vím, že jsi v pořádku.', [['Napíšu. To je od tebe hezký.', 10], ['Nemusíš se bát.', 1], ['Nejsi můj táta.', -6]]],
+['MW', 'Máš ráda kytky? Které nejvíc?', [['Pivoňky. A pak všechny, co mi někdo přinese 😊', 10], ['Ani ne.', -3], ['Růže, klasika.', 4]]],
+['MW', 'Co bys chtěla k narozeninám? Mám ještě čas se připravit.', [['Stačí mi hezký den s někým, kdo si na mě udělá čas.', 11], ['Peníze.', -4, 3], ['Překvap mě.', 5]]],
+['MW', 'Jaký je tvůj nejhezčí zážitek z dětství?', [['Léta u babičky na chalupě. Borůvky, koupání a táboráky.', 10], ['Nevím.', -2], ['Nechci vzpomínat.', -4]]],
+['MW', 'Ve čtvrtek je v kině nový film. Nechceš jít se mnou?', [['Ráda. Ty kupuješ lístky, já popcorn 😊', 11], ['Možná.', 1], ['Do kina nechodím.', -4]]],
 ];
 const CWK = { K: 'office', S: 'warehouse', G: 'restaurant', T: 'factory' };
 const convTagOk = (tg, n) => {
@@ -1481,8 +1605,10 @@ const convTagOk = (tg, n) => {
   if (tg[0] === 'C') return n.role === 'colleague' && !n.boss && (!tg[1] || n.work === CWK[tg[1]]);
   if (tg[0] === 'P') return n.role === 'pensioner';
   if (tg[0] === 'N') return n.role === 'neighbor' || n.role === 'pensioner';
+  if (tg === 'MW') return !n.f && PF() && n.role !== 'pensioner';
   if (tg === 'MR') return !n.f && rom;
-  if (tg[0] === 'M') return !n.f && n.role !== 'pensioner' && (!rom || n.trust >= 50);
+  if (tg[0] === 'M') return !n.f && !PF() && n.role !== 'pensioner' && (!rom || n.trust >= 50);
+  if (tg === 'FM') return n.f && !PF() && n.role !== 'pensioner';
   if (tg === 'FR') return n.f && rom;
   if (tg[0] === 'F') return n.f && n.role !== 'pensioner';
   return true;
@@ -1671,38 +1797,57 @@ const RX = {
   meh: ['Hm, dobře.', 'Jo, asi jo.', 'No… jo.', 'Aha.'],
   cool: ['Aha. No nic.', 'Hm, tak jo.', 'Čekal{a} jsem jinou odpověď.', 'Aha 😕', 'Dobře no.'],
   sad: ['Díky. Fakt mi to pomohlo.', 'Jsi hodn{pej}, že se ptáš.', 'Už je mi trochu líp.', '❤'],
+  acceptInv: ['Jasně! Domluvíme se 😊', 'To zní skvěle, beru.', 'S tebou kdykoli.', 'Platí! Napíšu ti kdy.', 'Tak to se těším 😊'],
+  sure: ['Jasně, budu rád{a} 😊', 'Klidně, aspoň to bude veselejší.', 'Jasně, čím víc, tím líp.', 'Proč ne 😊'],
+  open: ['Je to na delší povídání. Večer ti zavolám, jo?', 'Díky, že se ptáš. Povím ti to, až se uvidíme.', 'Jo… možná jo. Napíšu ti večer.'],
+  back: ['Já? To ti povím, až se uvidíme 😊', 'U mě nic zajímavého. Ale díky, že se ptáš.', 'Haha, to je tajemství 😄'],
+  intoHer: ['To se mi líbí 😊', 'S tebou se tak dobře povídá.', 'Ty jsi fakt pohodová.', 'Čím dál víc se těším, až se uvidíme.', 'Ty mi vždycky zlepšíš den 😊'],
 };
 function reactTo(n, c, r, d) {
   if (r.re) return r.re;
   const a = r.t.toLowerCase().trim(), q = c.t, P = arr => pgx(pickNot(arr, n.lastRe)).replace(/šl\{a\}/g, n.f ? 'šla' : 'šel').replace(/\{a\}/g, sx(n));
-  const M = n.f || isRom(n) || n.role === 'pensioner' ? {} : RXM, X = k => M[k] || RX[k];
-  const yesRe = /^(já!|za pivo|jasně|beru|jdu|jedu|dohoda|přijdu|platí|jsem tam|jsem na cestě|jsem k dispozici|zvu se|ochutnám|připrav|já půjdu|já jdu|půjdu|jdeme|jedeme|klidně)|jdu!|jedu!|jdu\.|jedu\.|těším/;
-  if (/pošli fot|chci vidět|musím to vidět|pochlub/.test(a) && d >= 3) return P(X('photo'));
-  if (d >= 3 && yesRe.test(a)) return P(X('yes'));
+  const M = n.f || isRom(n) || n.role === 'pensioner' || PF() ? {} : RXM, X = k => M[k] || RX[k], him = PF() && !n.f;
+  const ql = q.toLowerCase(), invite = /(jdeš|půjdeš|přijdeš|přijedeš|jedeš|jedeme|jdeme|dáme|pojď|nechceš|chceš jít|chceš jet|zvu|přidáš|pomůžeš|pomoz|mohl.{0,4} byste|mohl.{0,4} by|nezaléval|nešel|nešla|lístk|chybí|kdy přijdeš|kdy mi|ukážeš|víkend na|grilovačk|sraz|zahrát|se mnou|přijdete|jde se|jede se|nezajdeme|na pivo|na kafe|pozvat|zvát|jdu na|jedu na|budeme|kdo jede|kdo jde|nechcete|potřebuju pomoct|půjčíš|opravíme)/.test(ql);
+  const yesRe = /^(já!|za pivo|jasně|ráda|rád|přijdu|beru|jdu|jedu|dohoda|přijdu|platí|jsem tam|jsem na cestě|jsem k dispozici|zvu se|ochutnám|připrav|já půjdu|já jdu|půjdu|jdeme|jedeme|klidně)|jdu!|jedu!|jdu\.|jedu\.|těším/;
+  if (/pošli fot|chci vidět|musím to vidět|^pochlub/.test(a) && d >= 3) return P(X('photo'));
+  if (d >= 3 && invite && yesRe.test(a)) return P(X('yes'));
   if (/\?\s*[😄😊😏]*$/.test(r.t)) {
-    if (d > 0 && (/^(chceš|nechceš|mám ti|můžu ti|můžu|mám přijet|mám přijít|potřebuješ)/.test(a) || /(mám ti|můžu ti|mám přijet|mám přijít|chceš, abych|mám za tebou)/.test(a))) return P(X('help'));
-    if (/^(a )?(kdy|v kolik|kdy to)/.test(a)) return P(RX.when);
-    if (/^(a )?kolik/.test(a)) return P(RX.howmuch);
-    if (/^(a )?(kde|kam)/.test(a)) return P(RX.where);
-    if (/^(a )?kdo/.test(a)) return P(n.f ? RX.who.f : RX.who.m);
-    if (/^(a )?proč/.test(a)) return P(d < 0 ? RX.whyBad : RX.why);
+    const L = a.split(/(?<=[.!…])\s+/).pop();
+    if (/mluvit|popovídat|co se stalo|co se děje|jak to dopadlo|co se ti/.test(a) && d > 0) return P(RX.open);
+    if (/^(a )?ty\?|^a ty|^a vy\?/.test(L) && d > 0) return P(RX.back);
+    if (d > 0 && (/^(chceš, abych|nechceš, abych|mám ti|můžu ti|mám přijet|mám přijít|potřebuješ)/.test(L) || /(mám ti|můžu ti|mám přijet|mám přijít|chceš, abych|mám za tebou)/.test(a))) return P(X('help'));
+    if (/^(a )?(kdy|v kolik|kdy to)/.test(L)) return P(RX.when);
+    if (/^(a )?kolik/.test(L)) return P(RX.howmuch);
+    if (/^(a )?(kde|kam)/.test(L)) return P(RX.where);
+    if (/^(a )?kdo/.test(L)) return P(n.f ? RX.who.f : RX.who.m);
+    if (/^(a )?proč/.test(L)) return P(d < 0 ? RX.whyBad : RX.why);
     if (d <= -3) return P(RX.hurt);
+    if (d <= 0) return P(RX.cool);
+    if (/😄|😂|haha/.test(a)) return P(X('laugh'));
+    if (/^(mám (dorazit|přijet|přijít|přinést|zavolat|tě|ti|jim|jít))/.test(L)) return P(X('help'));
+    if (/mluvit|popovídat|co se stalo|co se děje|jak to dopadlo|co se ti/.test(a)) return P(RX.open);
+    if (d >= 5 && /(ochutnáš|pojedeš|půjdeme|půjdeš|uvaříš|přijdeš|dáme|pivo|spolu|se mnou|dneska večer|zítra|vezmeš|svezeš|ukážeš|pustíš|kolaudace|kde se dívám|po šichtě|na koncert|pojedem|zvu|jdeme|jedeme)/.test(a)) return P(RX.acceptInv);
+    if (/^(můžu|můžeme|smím)/.test(L)) return P(RX.sure);
+    if (d >= 6 && !/^(a )?(jak|jakou|jakej|co|kdo|koho|proč|kde|kam|kdy|kolik|za kolik|jaký|jaká|jaké|který|která|které|čí|o čem|na koho|za co|v čem|fakt|opravdu|vážně)(?![\p{L}])/u.test(L)) return P(RX.acceptInv);
+    if (d >= 5 && him) return P(RX.intoHer);
+    if (d >= 8) return P(n.f || isRom(n) ? RX.aff : X('light'));
     return P(RX.tell);
   }
   if (d >= 3) {
     if (/haha|😄|😂|vtip/.test(a)) return P(X('laugh'));
-    if (/smutn|líto|bojím|brečím|nemocn|hádk|rozvád|osamě|zničen|nemocnic|strach|krize/i.test(q)) return P(X('sad'));
-    if (/pomůžu|přijedu|půjčím|pomoc|kdybys|zavolej|odvézt|budu venčit|rozešlu|u mě je/.test(a)) return P(X('help'));
+    if (/smutn|líto|bojím|brečím|nemocn|hádal|rozvádím|osamě|zničen|nemocnic|strach|stresu|zlomen/i.test(q) && !/vypadáš|^(ve |v )?zpráv|šéf se|politi|pelíšk|film|smíchy|u konce/i.test(q) && a.length > 12) return P(X('sad'));
+    if (/pomůžu|přijedu|půjčím|pomoc|kdybys|zavolej mi|kdyžtak zavolej|odvézt|budu venčit|rozešlu|u mě je/.test(a)) return P(X('help'));
     if (/^(souhlas|přesně|úplně|taky|mě taky|je to|hrůza|je to šílen|rozumím)/.test(a)) return P(X('agree'));
-    if (/^(zkus|kup|hlavně|nedělej|opatrně|buď|jdi|vezmi|dej|nech|kompromis|hodně cibule|tvař|nos|drž|kryj|poslechni|řekni|zateplen|proto )/.test(a)) return P(X('advice'));
-    if (/gratul|pyšn|zvládneš|zasloužíš|skvěl|krásn|sluš|respekt|hrdin|šikula|zlat|stroj|pecka|borec|legenda|závidím|hezk|nádher/.test(a)) return P(X('thanks'));
-    if ((n.f || isRom(n)) && d >= 5 && /\b(tě|tebe|tebou|tvoje|tvůj|tvý|ty jsi|tobě|ti)\b/.test(a)) return P(RX.aff);
+    if (/^(zkus|kup|hlavně|nedělej|opatrně|buď|jdi|vezmi|dej|nech|kompromis|hodně cibule|tvař|nos|drž|kryj|poslechni|řekni|zateplen|proto |zavolej|pořiď|přines)/.test(a)) return P(X('advice'));
+    if (!/^(on|ona|oni|to je|ten|ta)\b/.test(a) && /gratul|pyšn|zvládneš|zasloužíš|skvěl|krásn|sluš|respekt|hrdin|šikula|zlat|stroj|pecka|borec|legenda|závidím|hezk|nádher/.test(a)) return P(X('thanks'));
+    if ((n.f || isRom(n) || him) && d >= 5 && /(^|[^\p{L}])(tě|tebe|tebou|tvoje|tvůj|tvý|ty jsi|tobě|ti|s tebou)([^\p{L}]|$)/u.test(a)) return P(RX.aff);
+    if (him && d >= 5) return P(RX.intoHer);
     if (d <= 4) return P(X('light'));
-    return P(n.f || isRom(n) ? ['To je od tebe hezký.', 'Tak to mě potěšilo.', '😊', 'S tebou se tak dobře píše.', 'Díky, vážím si toho.', 'Jsi zlat{pej}.'] : RXM.good);
+    return P(n.f || isRom(n) || him ? ['To je od tebe hezký.', 'Tak to mě potěšilo.', '😊', 'S tebou se tak dobře píše.', 'Díky, vážím si toho.', 'Jsi zlat{pej}.'] : RXM.good);
   }
   if (d <= -3) {
     const invQ = /přijdeš|jdeš|půjdeš|pojď|nechceš|přidáš|kdy máš čas|nepomohl|jedeš|jedeme|jdeme|dáme|zahrát|nešel bys|šel bys|nešla bys|přijedeš|chceš jít|mám lístky|zvu|grilovačk|\?$/.test(q.toLowerCase()) && /pojď|přijď|přijdeš|jdeš|jedeš|jdeme|jedeme|přidáš|dáme|šel bys|přijedeš|lístk|nepomohl|nechceš/.test(q.toLowerCase());
-    if (invQ && (/nemám čas|radši ne|ani náhodou|mám jiný|já radši|už ne/.test(a) || /^(já |už |to )?ne[a-zá-ž]*(u|m|i|ím|ám|eju|iju)\b/.test(a))) return P(RX.decline);
+    if ((invQ || invite) && (/nemám čas|radši ne|ani náhodou|mám jiný|já radši|už ne|dneska ne|nechodím|nejdu|nejedu|nemůžu|jindy|nikam|nemám náladu/.test(a) || /^(já |už |to )?ne[a-zá-ž]*(u|m|i|ím|ám|eju|iju)\b/.test(a))) return P(RX.decline);
     if (d <= -5 || /fuj|divn|nuda|nudn|trapn|blb|idiot|hnus|smrd|k čemu|proč bys|nezajímá|jedno|jen sto|pro hippies|pro děti|pro dědky|pro důchodce|tvoje věc|zasloužíš|slaboch|magor|prášky|ty bys|hlup|kýč|přežitek|smetí|šrot|ostud|horší|otroctví|vyhozen|ztráta/.test(a)) return P(RX.hurt);
     return P(RX.cool);
   }
@@ -1763,7 +1908,7 @@ const EV = {
     () => ({ t: 'Hospodský kvíz', d: 'Tři důchodci shánějí čtvrtého do kvízu. „{pMladý muži}! Víte něco o sedmdesátkách?“', c: [
       ['Přidat se k nim', () => { const n = newContact('pensioner', 30); if (good()) { S.money += 1500; tr(n, 10); return `Vyhráváte! Tvůj podíl: 1 500 Kč. ${n.name} tě zbožňuje.`; } return `Skončíte poslední, ale ${n.name} ti dá číslo „na kafe“.`; }],
       ['Zdvořile odmítnout', () => 'Najdou si někoho jiného.']] }),
-    () => S.wanted > 15 ? ({ t: 'Známá tvář?', d: 'Chlap na tebe mžourá: „Nebyl jste v novinách?“', c: [
+    () => S.wanted > 15 ? ({ t: 'Známá tvář?', d: 'Chlap na tebe mžourá: „Nebyl{p} jste v novinách?“', c: [
       ['Zasmát se tomu', () => { if (good()) return 'Pokrčí rameny. Krize zažehnána.'; addH(S.city, 12); return 'Vyfotí si tě „pro manželku“. Pozornost policie +12.'; }],
       ['Zaplatit mu rundu (−400 Kč)', () => { S.money -= 400; return 'Je zvláštní, jak rychle zapomíná tváře.'; }],
       ['Hned odejít', () => { S.ap = Math.max(0, S.ap - 1); return 'Vyklouzneš zadem. Ztracený čas.'; }]] }) : null],
@@ -1778,7 +1923,7 @@ const EV = {
       ['Hodit to na kolegu', () => { const c = colleagues()[0]; if (good()) { if (c) { tr(c, -30); c.sus = cl(c.sus + 30, 0, 100); } return `Šéf to spolkl{bA}.${c ? ` ${first(c)} ale ví, že to byl tvůj nápad. Důvěra −30.` : ''}`; } S.money -= 5000; return fireOr(.35, 'Kamery ukázaly pravdu. Zaplatíš chybějící zboží (−5 000 Kč) a letíš.', 'Kamery ukázaly pravdu. Zaplatíš chybějící zboží (−5 000 Kč).'); }],
       ['Přiznat se a zaplatit (−5 000 Kč)', () => { S.money -= 5000; return 'Šéf ocení upřímnost. Zůstáváš.'; }]] } : null,
     () => S.job && S.job.place === 'warehouse' ? { t: 'Padlo to z náklaďáku', d: 'Při vykládce zbyla krabice notebooků, která není v žádném dokladu.', c: [
-      ['Odnést si ji domů', () => { if (good()) { giveItem('laptop'); S.money += 8000; return 'Jeden notebook si necháš, ostatní prodáš: +8 000 Kč a Notebook s falešným krypto grafem (po troše úprav).'; } addH(S.city, 15); return fireOr(.4, 'Ochranka tě zastaví u brány. Vyhazov a pozornost policie +15.', 'Ochranka tě zastaví u brány a krabici ti vezme. Pozornost policie +15.'); }],
+      ['Odnést si ji domů', () => { if (good()) { giveItem('laptop'); S.money += 8000; return 'Jeden notebook si necháš, ostatní prodáš: +8 000 Kč a Notebook.'; } addH(S.city, 15); return fireOr(.4, 'Ochranka tě zastaví u brány. Vyhazov a pozornost policie +15.', 'Ochranka tě zastaví u brány a krabici ti vezme. Pozornost policie +15.'); }],
       ['Nahlásit to vedoucímu', () => { S.money += 1000; for (const n of colleagues()) tr(n, 4); return 'Odměna za poctivost 1 000 Kč. Kolegové +4 důvěry.'; }]] } : null,
     () => S.job && S.job.place === 'restaurant' ? { t: 'VIP host', d: 'Do restaurace přijde známý podnikatel a chce, abys ho celý večer obsluhoval jen ty.', c: [
       ['Postarat se o něj jako o krále', () => { if (good()) { const tip = RI(5, 15) * 1000; S.money += tip; const n = npc('friend', 30, { f: false, job: ['vlastní obchod', 8e5, 3e6] }); return `Dýško ${fmt(tip)} a vizitka: ${n.name}. Bohatý kontakt.`; } if (chance(.2)) { S.job = null; return 'Vylil{p} jsi mu červené víno na bílý oblek. Šéf tě vyhodí na místě.'; } S.money -= 2000; return 'Vylil{p} jsi mu červené víno na bílý oblek. Šéf ti čistírnu strhne z výplaty: −2 000 Kč.'; }],
@@ -1922,7 +2067,7 @@ const EV = {
     () => ({ t: 'Hodinky za žetony', d: 'Mladík v obleku zoufale nabízí: „Moje hodinky za 3 000 v žetonech. Skutečný Rolex, dárek od táty.“', c: [
       ['Vzít to (−3 000 Kč)', () => { if (S.money < 3000) return 'Nemáš dost.'; S.money -= 3000; if (good()) { S.money += 6000; return 'Zlatník je opravdu ocení: prodáno za 6 000 Kč. Tátovi to radši neříkej.'; } giveItem('watch'); return 'Na zadní straně stojí „Made in China“. Máš Falešný Rolex.'; }],
       ['Poradit mu, ať jde domů', () => { const n = npc('friend', 35, { f: false, job: ['IT', 3e5, 1.2e6] }); return `Zastydí se a poslechne tě. ${n.name} ti později napíše a poděkuje. Bohatý nový kontakt.`; }]] }),
-    () => ({ t: 'Velký hráč', d: 'Opilý velký hráč po tobě hodí žeton za 1 000 Kč. „Pro štěstí, mladej.“', c: [
+    () => ({ t: 'Velký hráč', d: `Opilý velký hráč po tobě hodí žeton za 1 000 Kč. „Pro štěstí, ${PF() ? 'kočko' : 'mladej'}.“`, c: [
       ['Strčit si ho do kapsy', () => { S.money += 1000; return '+1 000 Kč.'; }],
       ['S úsměvem ho vrátit', () => { const n = newContact('friend', 40, { f: false, job: ['vlastní obchod', 6e5, 2.5e6] }); return `${n.name} je ohromen tvými způsoby. Nový bohatý kontakt.`; }]] }),
     () => ({ t: 'Tip zevnitř', d: 'Krupiérka ti pošeptá, že umí ovlivnit ruletu za 30% podíl. Vložíš 10 000 Kč.', c: [
@@ -1946,7 +2091,7 @@ const EV = {
       ['Utéct', () => { if (good()) { addH(S.city, 8); return 'Ztratíš je mezi stromy.'; } S.drugs = {}; addH(S.city, 30); wanted(6); return 'Složí tě na zem. Seberou všechno. Pozornost policie +30.'; }],
       ['Hodit zboží do koše', () => { S.drugs = {}; return 'Odcházíš čistý a chudší.'; }]] }) : null,
     () => inv('boxer') ? ({ t: 'Válka o rajón', d: 'Týpek v teplákách se k tobě sebevědomě blíží: „Tohle je můj park. Dej…“ Pak uvidí, jak si na prsty navlékáš boxer.', c: [
-      ['Usmát se a zaťukat boxerem o lavičku', () => { if (good()) { giveDrug('weed', 3); return 'Couvne tak rychle, že mu z kapsy vypadnou 3 sáčky trávy. Jsou tvoje.'; } return '„V pohodě, šéfe, v pohodě.“ Zmizí mezi stromy.'; }],
+      ['Usmát se a zaťukat boxerem o lavičku', () => { if (good()) { giveDrug('weed', 3); return 'Couvne tak rychle, že mu z kapsy vypadnou 3 sáčky trávy. Jsou tvoje.'; } return `„V pohodě, ${PF() ? 'šéfová' : 'šéfe'}, v pohodě.“ Zmizí mezi stromy.`; }],
       ['Nechat ho odejít', () => 'Zvedne ruce, zamumlá omluvu a jde otravovat někoho jiného.']] }) : ({ t: 'Válka o rajón', d: 'Týpek v teplákách: „Tohle je můj park. Dej litr, nebo vypadni.“', c: [
       ['Zaplatit 1 000 Kč', () => { S.money -= 1000; return 'Poplácá tě po tváři.'; }],
       ['Nedat se', () => { if (good()) { giveDrug('weed', 5); return 'Couvne a ještě upustí 5 sáčků trávy.'; } S.ap = 0; return 'Probudíš se večer na lavičce. Den je pryč.'; }],
@@ -2232,7 +2377,7 @@ function scam(n) {
         n.conned = t; ach('firstcon'); n.connedDay = S.day; n.owed += t; tr(n, -25); n.sus = cl(n.sus + 15, 0, 100);
         log(`Velký podvod: ${n.name} ti svěřil${sx(n)} ${fmt(t)} – ${pitch}. Zatím ti věří, že to vrátíš.${blocked ? ' Banka ale většinu převodu zablokovala.' : ''}`, 'good');
         S.th[n.id].msgs.push({ w: 'sys', t: `Převedl${sx(n)} ti ${fmt(t)}. Čeká, že je dostane zpátky.` });
-        return notice('Peníze jsou tvoje', `${n.name} ti převedl${sx(n)} ${fmt(t)}.${blocked ? ' Banka ale většinu převodu zastavila.' : ''} Zatím nic netuší a čeká, že ${n.f ? 'jí' : 'mu'} peníze brzy vrátíš. Každý den, kdy nic nevrátíš, ${n.f ? 'jí' : 'mu'} klesá důvěra a roste podezření. Můžeš se vymlouvat, vracet po částech, nebo ${n.f ? 'ji' : 'ho'} zablokovat. Když jí dojde trpělivost, půjde na policii.`);
+        return notice('Peníze jsou tvoje', `${n.name} ti převedl${sx(n)} ${fmt(t)}.${blocked ? ' Banka ale většinu převodu zastavila.' : ''} Zatím nic netuší a čeká, že ${n.f ? 'jí' : 'mu'} peníze brzy vrátíš. Každý den, kdy nic nevrátíš, ${n.f ? 'jí' : 'mu'} klesá důvěra a roste podezření. Můžeš se vymlouvat, vracet po částech, nebo ${n.f ? 'ji' : 'ho'} zablokovat. Když ${n.f ? 'jí' : 'mu'} dojde trpělivost, půjde na policii.`);
       }
       ach('firstcon'); log(`Velký podvod: ${n.name} uvěřil${sx(n)} – ${pitch}. +${fmt(t)}.${blocked ? ' Banka většinu převodu zablokovala jako podezřelou.' : ''}`, 'good');
       let cons = '';
@@ -2384,7 +2529,7 @@ function end(kind) {
     ach('first'); if (kind === 'timeout') { ach('survive'); if (S.score >= 1e6) ach('million'); if (S.score >= 5e6) ach('five'); if (!S.scams) ach('clean'); if (S.wanted < 10) ach('ghost'); } if (kind === 'arrest') ach('jail'); if (kind === 'broke') ach('broke'); if (PROF.games >= 10) ach('veteran'); }
   save(); draw(); showEnd(); }
 function showEnd() {
-  const k = S.over, t = { arrest: ['Zatčen', `Policie (${cn(S.city)}) tě dostala ${S.day}. den. Všechno, co jsi vzal{p}, je teď důkaz.${S.log[0] && /úplatek/.test(S.log[0].m) ? ' A k tomu pokus o podplacení veřejného činitele.' : ''}`], broke: ['Na mizině', 'Dluhy tě dohnaly dřív než policie.'], timeout: ['Měsíc je za tebou', `Přežil{p} jsi ${DAYS} dní, aniž by tě dostali. Hotovost ${fmt(S.money)}${S.loan ? `, mínus nesplacený úvěr ${fmt(S.loan.amt)}` : ''}${S.assets && S.assets.flats ? `, plus byty ${fmt(S.assets.flats)}` : ''}${S.assets && S.assets.furn ? `, plus nábytek ${fmt(S.assets.furn)}` : ''}${S.assets && S.assets.items ? `, plus věci za výkupní cenu zastavárny ${fmt(S.assets.items)}` : ''}.`], border: ['Chycen na hranici', `Tvůj falešný pas celníka nepřesvědčil. Cíl: ${S.dest}.`], escape: ['Útěk se povedl', `Proklouzl{p} jsi do zahraničí (${S.dest}) s ${fmt(S.money)}. Jsi voln{py}.`] }[k];
+  const k = S.over, t = { arrest: ['Zatčen{p}', `Policie (${cn(S.city)}) tě dostala ${S.day}. den. Všechno, co jsi vzal{p}, je teď důkaz.${S.log[0] && /úplatek/.test(S.log[0].m) ? ' A k tomu pokus o podplacení veřejného činitele.' : ''}`], broke: ['Na mizině', 'Dluhy tě dohnaly dřív než policie.'], timeout: ['Měsíc je za tebou', `Přežil{p} jsi ${DAYS} dní, aniž by tě dostali. Hotovost ${fmt(S.money)}${S.loan ? `, mínus nesplacený úvěr ${fmt(S.loan.amt)}` : ''}${S.assets && S.assets.flats ? `, plus byty ${fmt(S.assets.flats)}` : ''}${S.assets && S.assets.furn ? `, plus nábytek ${fmt(S.assets.furn)}` : ''}${S.assets && S.assets.items ? `, plus věci za výkupní cenu zastavárny ${fmt(S.assets.items)}` : ''}.`], border: ['Chycen na hranici', `Tvůj falešný pas celníka nepřesvědčil. Cíl: ${S.dest}.`], escape: ['Útěk se povedl', `Proklouzl{p} jsi do zahraničí (${S.dest}) s ${fmt(S.money)}. Jsi voln{py}.`] }[k];
   const sc = scores(), rank = sc.findIndex(x => x.v === S.score) + 1;
   modal(`<h2>${t[0]}</h2><p>${t[1]}</p><p style="font-size:22px"><b>Skóre: ${fmt(S.score || 0)}</b>${S.score && rank === 1 ? ' – nový rekord!' : ''}</p>${S.over !== 'timeout' ? '<p class="mute">Skóre se počítá jen tomu, kdo vydrží celý měsíc na svobodě. Ve vězení ti peníze nepomůžou.</p>' : ''}
   ${ONLINE ? `<h3>Světový žebříček</h3><p id="wsub" class="mute"></p>${lbBox()}` : ''}<h3>${ONLINE ? 'Tvoje nejlepší hry na tomhle zařízení' : 'Žebříček'}</h3><ol>${sc.slice(0, 5).map(x => `<li>${fmt(x.v)} <span class="mute">(${x.d}. den, ${x.t})</span></li>`).join('')}</ol><p class="mute">Dní: ${S.day} · Velkých podvodů: ${S.scams} · Ukradeno: ${fmt(S.stolen)} · Kasino celkem: ${fmt(S.casinoNet)}</p><div class="acts"><button class="main" data-new="1">Nová hra</button><button data-close="1">Rozhlédnout se</button></div>`);
@@ -2404,7 +2549,7 @@ const DOPP = 2000000;
 function doppel(ok) {
   if (S.dopUsed) return notice('Už ne', 'Dvojník už jednou seděl za tebe. Podruhé to policie nespolkne.');
   if (S.money < DOPP) return notice('Málo peněz', `Dvojník chce ${fmt(DOPP)} předem. Máš ${fmt(S.money)}.`);
-  if (!ok) return modal(`<h2>🎭 Hodit všechno na dvojníka?</h2><p>Zaplatíš ${fmt(DOPP)} a chlap, co vypadá úplně jako ty, se na policii přizná ke všemu, co jsi dosud provedl{p}.</p><p>Zmizí všechna předvolání (${S.sum.length}), hledanost i pozornost policie ve všech městech. Lidé, které jsi podvedl{p}, budou hledat jeho, ne tebe. Nové zločiny se počítají znovu od nuly.</p><p class="mute">Jde to jen jednou za celou hru. Zabere jeden úsek dne.</p><div class="acts"><button class="main" data-doppok="1">Zaplatit ${fmt(DOPP)}</button><button data-close="1">Ještě ne</button></div>`);
+  if (!ok) return modal(`<h2>🎭 Hodit všechno na dvojníka?</h2><p>Zaplatíš ${fmt(DOPP)} a ${PF() ? 'žena, která vypadá' : 'chlap, co vypadá'} úplně jako ty, se na policii přizná ke všemu, co jsi dosud provedl{p}.</p><p>Zmizí všechna předvolání (${S.sum.length}), hledanost i pozornost policie ve všech městech. Lidé, které jsi podvedl{p}, budou hledat ${PF() ? 'ji' : 'jeho'}, ne tebe. Nové zločiny se počítají znovu od nuly.</p><p class="mute">Jde to jen jednou za celou hru. Zabere jeden úsek dne.</p><div class="acts"><button class="main" data-doppok="1">Zaplatit ${fmt(DOPP)}</button><button data-close="1">Ještě ne</button></div>`);
   if (!spend()) return;
   const n0 = S.sum.length; S.money -= DOPP; S.dopUsed = S.day; S.sum = []; S.wanted = 0; for (const k in S.heat) S.heat[k] = 0;
   let v = 0; for (const n of S.npcs) { if (n.conned) { n.conned = 0; n.sus = Math.min(n.sus, 10); v++; } else if (n.owed > 0) n.sus = Math.min(n.sus, 20); }
@@ -2428,22 +2573,22 @@ function interrogate(x) {
   const n = npcById(x.npc) || { name: x.name, f: false, role: 'friend' }, rom = n.role === 'partner' || n.role === 'date';
   const alibi = here().some(p => p.role === 'partner' && p.trust >= 60 && p.id !== n.id), suit = (inv('suit') ? 1 : 0) + (own('aquarium') ? 1 : 0);
   const qs = [];
-  qs.push({ t: `Kde jste byl ve chvíli, kdy podle oznámení k věci došlo?`, c: [
+  qs.push({ t: `Kde jste byl{p} ve chvíli, kdy podle oznámení k věci došlo?`, c: [
     ['V práci. Můžete si to ověřit.', () => S.job ? [2, 'Zaměstnavatel to potvrdí.'] : [-2, 'Žádnou práci nemáš. Detektiv si to poznamená.']],
-    [`${partnerF() ? 'S přítelkyní' : 'S přítelem'}. Potvrdí vám to.`, () => alibi ? [2, 'Přítelkyně ti po telefonu dá alibi.'] : [-2, 'Nikdo takový to nepotvrdí.']],
+    [`${partnerF() ? 'S přítelkyní' : 'S přítelem'}. Potvrdí vám to.`, () => alibi ? [2, `${partnerF() ? 'Přítelkyně' : 'Přítel'} ti po telefonu dá alibi.`] : [-2, 'Nikdo takový to nepotvrdí.']],
     ['Doma, {psám}.', () => [0, 'Detektiv neutrálně kývne.']],
     ['To si nepamatuju.', () => [-1, 'Detektiv se ušklíbne.']]] });
-  if (x.kind === 'debt') qs.push({ t: `${n.name} tvrdí, že jste si půjčil ${fmt(x.amt)} a nevrátil to.`, c: [
+  if (x.kind === 'debt') qs.push({ t: `${n.name} tvrdí, že jste si půjčil{p} ${fmt(x.amt)} a nevrátil{p} to.`, c: [
     [`Vrátím to hned teď (−${fmt(x.amt)})`, () => { if (S.money < x.amt) return [-1, 'Nemáš dost peněz. Prázdné sliby nepomohly.']; S.money -= x.amt; if (n.owed) { n.wealth += n.owed; n.owed = 0; } return [4, 'Peníze předáš přes policii. Oznamovatel stahuje stížnost.']; }],
     ['Byl to dar, ne půjčka.', () => chance(.5) ? [1, 'Bez smlouvy to nikdo nedokáže.'] : [-2, 'Detektiv ti ukáže zprávy, kde slibuješ vrácení.']],
-    ['Nikdy jsem si nic nepůjčil.', () => chance(.3) ? [1, 'Tvrzení proti tvrzení.'] : [-2, 'Existuje svědek. Lež tě potopila.']],
+    ['Nikdy jsem si nic nepůjčil{p}.', () => chance(.3) ? [1, 'Tvrzení proti tvrzení.'] : [-2, 'Existuje svědek. Lež tě potopila.']],
     ['Je to nedorozumění, mám splátkový kalendář.', () => [1, 'Detektiv to bere na vědomí.']]] });
   else qs.push({ t: `${n.name} vám předal${sx(n)} ${fmt(x.amt)}. Vysvětlete, kde ty peníze jsou.`, c: [
     ['Investice do kryptoměn. Jen to chvíli trvá.', () => chance(.45) ? [2, 'Detektiv krypto nechápe a nechce to přiznat.'] : [-2, 'Policejní IT tým ten fond nenašel.']],
     [rom ? 'Byl to dar. Milovali jsme se.' : 'Byl to dar.', () => chance(rom ? .6 : .35) ? [2, 'Dar není trestný čin.'] : [-2, 'Ve zprávách je jasně napsáno „půjčka“.']],
     ['Nemám s tím nic společného.', () => chance(.3) ? [1, 'Nedostatek důkazů.'] : [-3, 'Převod jde přímo na tvůj účet.']],
     ['Bez advokáta nic neřeknu (−15 000 Kč)', () => { if (S.money < 15000) return [-1, 'Na advokáta nemáš. Dostaneš obhájce ex offo, který usíná.']; S.money -= 15000; return chance(.8) ? [3, 'Advokát rozebere oznámení na kousky.'] : [0, 'Advokát moc nepomohl.']; }]] });
-  if (n.blocked) qs.push({ t: `Proč jste si ${n.f ? 'ji' : 'ho'} zablokoval?`, c: [
+  if (n.blocked) qs.push({ t: `Proč jste si ${n.f ? 'ji' : 'ho'} zablokoval{p}?`, c: [
     [`${n.f ? 'Obtěžovala' : 'Obtěžoval'} mě. Bál{p} jsem se.`, () => chance(.5) ? [1, 'Detektiv to připustí.'] : [-1, 'Ve zprávách žádné obtěžování nevidí.']],
     ['Omylem. Hned odblokuju.', () => { n.blocked = false; return [1, 'Odblokuješ přímo před ním. Působí to upřímně.']; }],
     ['To je moje věc.', () => [-2, 'Detektiv si poznamená: „nespolupracuje“.']]] });
@@ -2451,7 +2596,7 @@ function interrogate(x) {
     ['Mlčet taky a vydržet pohled.', () => chance(.6) ? [2, 'Sklopí oči první.'] : [-1, 'Zamrkáš. Všiml si toho.']],
     ['Začít vysvětlovat věci, na které se neptal.', () => [-2, 'Řekl{p} jsi víc, než jsi chtěl{p}.']],
     ['„Jsme hotovi? Mám schůzku.“', () => chance(.5) ? [1, 'Sebevědomí zabralo.'] : [-1, 'Arogance nepomohla.']]] });
-  qs.push({ t: 'Ještě něco, co byste chtěl dodat?', c: [
+  qs.push({ t: 'Ještě něco, co byste chtěl{p} dodat?', c: [
     ['Ne. Řekl{p} jsem všechno.', () => [0, 'Detektiv zavírá spis.']],
     ['Nabídnout „sponzorský dar“ na policejní ples (−20 000 Kč)', () => { if (S.money < 20000) return [-1, 'Nemáš dost. Trapné ticho.']; S.money -= 20000; return chance(.5) ? [3, 'Obálka zmizí v šuplíku. Spis taky.'] : (addH(S.city, 15), [-4, 'Pokus o úplatek! Pozornost policie +15.']); }],
     ['Pochválit mu kravatu.', () => chance(.3) ? [1, 'Usměje se. Je to dárek od dcery.'] : [0, 'Ignoruje to.']]] });
@@ -2470,7 +2615,7 @@ function answerQ(i) {
   let t, out;
   if (score >= 4) { addH(S.city, -20); wanted(-5); t = 'Nevinen'; out = 'Detektiv zavírá spis: „Nemáme na vás nic. Můžete jít.“ Pozornost policie −20, hledanost −5.'; log('Výslech: obvinění se nepotvrdilo. Jsi voln{py}.', 'good'); }
   else if (score >= 1) { addH(S.city, -5); t = 'Nedostatek důkazů'; out = '„Zatím vás pustíme. Ale budeme vás sledovat.“ Pozornost policie −5.'; log('Výslech: pro nedostatek důkazů propuštěn.'); }
-  else { const big = x.amt >= 3e5, fine = big ? Math.round(x.amt * .5 / 1000) * 1000 : 10000; addH(S.city, big ? 60 : 35); wanted(big ? 20 : 10); S.money -= fine; t = 'Obviněn'; out = `${big ? 'Soud ti zmrazil účty a zabavil ' + fmt(fine) + '.' : 'Dostáváš pokutu 10 000 Kč.'} Spis jde na státní zastupitelství. Pozornost policie +${big ? 60 : 35}, hledanost +${big ? 20 : 10}.`; log('Výslech dopadl špatně: pokuta a obvinění.', 'bad'); }
+  else { const big = x.amt >= 3e5, fine = big ? Math.round(x.amt * .5 / 1000) * 1000 : 10000; addH(S.city, big ? 60 : 35); wanted(big ? 20 : 10); S.money -= fine; t = 'Obviněn{p}'; out = `${big ? 'Soud ti zmrazil účty a zabavil ' + fmt(fine) + '.' : 'Dostáváš pokutu 10 000 Kč.'} Spis jde na státní zastupitelství. Pozornost policie +${big ? 60 : 35}, hledanost +${big ? 20 : 10}.`; log('Výslech dopadl špatně: pokuta a obvinění.', 'bad'); }
   modal(`<h2>${t}</h2><p>${out}</p><details><summary class="mute">Průběh výslechu (skóre ${score})</summary><ul>${notes.map(z => `<li>${z}</li>`).join('')}</ul></details><div class="acts"><button class="main" data-close="1">Odejít ze stanice</button></div>`);
   checkHeat(); save(); draw();
 }
@@ -2683,7 +2828,7 @@ function drawPlace() {
     ${drugLoad() ? '<p class="up"><b>Máš u sebe drogy.</b> S tím dovnitř nemůžeš. Schovej je nejdřív doma.</p>' : ''}
     ${mine.length ? mine.map(x => `<div class="offer"><span><b>Předvolání: ${x.name}</b><span class="tag">${x.kind === 'debt' ? `Nevrácená půjčka ${fmt(x.amt)}` : `Podvod, ${fmt(x.amt)}`} · dostav se do ${x.due}. dne</span></span><button class="sm main" data-int="${x.id}" ${dis}>Jít k výslechu</button></div>`).join('') : '<p class="mute">Tady na tebe zrovna nic nemají. Zatím.</p>'}
     ${other.length ? `<p class="mute">Další předvolání čekají jinde: ${other.map(x => `${cn(x.city)} (do ${x.due}. dne)`).join(', ')}.</p>` : ''}
-    <h3 style="margin-top:12px">Dvojník</h3>${S.dopUsed ? '<p class="mute">Tvůj dvojník už sedí. Podruhé to nepůjde.</p>' : `<div class="offer"><span><b>🎭 Hodit všechno na dvojníka</b><span class="tag">Známý známého zná chlapa, který vypadá úplně jako ty a za peníze přizná cokoli. Smaže všechny tvoje dosavadní zločiny: předvolání, hledanost i pozornost policie ve všech městech a oběti tvých podvodů přestanou hledat tebe. Jen jednou za hru.</span></span><button class="sm main" data-dopp="1" ${dis} ${S.money < DOPP ? 'disabled' : ''}>${fmt(DOPP)}</button></div>`}
+    <h3 style="margin-top:12px">Dvojník</h3>${S.dopUsed ? '<p class="mute">Tvůj dvojník už sedí. Podruhé to nepůjde.</p>' : `<div class="offer"><span><b>🎭 Hodit všechno na dvojníka</b><span class="tag">Známý známého zná ${PF() ? 'ženu, která vypadá' : 'chlapa, který vypadá'} úplně jako ty a za peníze přizná cokoli. Smaže všechny tvoje dosavadní zločiny: předvolání, hledanost i pozornost policie ve všech městech a oběti tvých podvodů přestanou hledat tebe. Jen jednou za hru.</span></span><button class="sm main" data-dopp="1" ${dis} ${S.money < DOPP ? 'disabled' : ''}>${fmt(DOPP)}</button></div>`}
     <h3 style="margin-top:12px">Advokáti</h3><p class="mute">Dobrý advokát umí „vyřídit“ věci s policií. Jednou denně. Na 7 dní ti taky pomůže u výslechu.${lawBonus() ? ` Teď tě zastupuje: ${S.lawyer.name} (+${lawBonus()} u výslechu do ${S.lawyer.until}. dne).` : ''}</p>
     ${LAWYERS.map((l, i) => `<div class="offer"><span><b>${l[0]}</b><span class="tag">Pozornost policie tady −${l[2]}${l[3] ? `, hledanost −${l[3]}` : ''}${l[4] ? `, ve všech ostatních městech −${l[4]}` : ''} · u výslechu +${l[5]} na 7 dní</span></span><button class="sm" data-law="${i}" ${S.money < l[1] || S.lawDay === S.day || S.over ? 'disabled' : ''}>${fmt(l[1])}</button></div>`).join('')}
     ${S.lawDay === S.day ? '<p class="mute">Dnes už jsi u advokáta byl{p}.</p>' : ''}
