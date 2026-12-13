@@ -48,6 +48,7 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 .pw{position:relative;display:block}.pw input{width:100%;box-sizing:border-box;padding-right:46px}.pw input[type=password]{letter-spacing:.18em}.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;min-height:0;padding:0;border:0;background:none;color:var(--mute);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:none}.pweye:hover{color:var(--ink)}
 #home .hwrap:has(.adm){max-width:1100px}#home .admsum{grid-template-columns:repeat(4,minmax(0,1fr))!important}@media(max-width:560px){#home .admsum{grid-template-columns:repeat(2,minmax(0,1fr))!important}}#home .admsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0 14px}#home .admsum span{background:var(--line);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mute)}#home .admsum b{display:block;font-size:22px;color:var(--ink)}#home .admtw{overflow-x:auto}#home .admt{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}#home .admt th,#home .admt td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}#home .admt .n{text-align:right}#home .admt th{color:var(--mute);font-weight:600}
 .cprof{position:sticky;top:-10px;z-index:3;box-shadow:0 6px 12px -6px #0006}
+.runs{display:grid;gap:8px}.run{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.run .rh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}.ra{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;font-size:13px}.ra .ri{font-size:12px;background:var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}.ra.big .ri{font-size:14px;padding:4px 10px}td .ra{justify-content:flex-end}td .ra .ri{font-size:11px}
 </style></head><body>
 <style>
 header{padding:14px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
@@ -305,11 +306,50 @@ const ACH = {
   dopp: ['🎭', 'Dvojník', 'Hoď všechno na svého dvojníka.'],
   veteran: ['🎖️', 'Veterán', 'Odehraj 10 her.'],
   vip: ['👑', 'VIP', 'Pořiď si předplatné Hráč nebo Bez limitu.'],
+  loanmax: ['🏦', 'Na dluh', 'Vezmi si v bance nejvyšší úvěr, jaký ti dají.'],
+  collat: ['🏘️', 'Zástava', 'Získej vyšší úvěr díky bytu nebo autu.'],
+  repaid: ['🧾', 'Čistý stůl', 'Splať bance celý úvěr.'],
+  silent: ['🤐', 'Mlčení je zlato', 'Projdi výslechem bez obvinění.'],
+  lawyer: ['⚖️', 'Advokát', 'Najmi si advokáta.'],
+  bribe3: ['💼', 'Pravidelný dárce', 'Úspěšně podplať policii třikrát v jedné hře.'],
+  halfcar: ['🔑', 'Za půlku', 'Kup v kasinu auto za polovic.'],
+  hotcar: ['🚨', 'Kradené zboží', 'Kup v kasinu auto, které se ukáže jako kradené.'],
+  prsi: ['🃏', 'Karetní žralok', 'Vyhraj v herně bank aspoň 50 000 Kč.'],
+  double: ['🎲', 'Dvojnásob', 'Odejdi od kasinového stolu s dvojnásobkem vkladu.'],
+  promo: ['📈', 'Kariérista', 'Získej v práci povýšení.'],
+  emp: ['🏅', 'Zaměstnanec měsíce', 'Odpracuj 15 směn bez jediné výstrahy.'],
+  edge: ['⚠️', 'Na hraně', 'Dostaň v práci výstrahu a stejně práci udrž až do konce měsíce.'],
+  fired: ['📦', 'Vyhazov', 'Nech se vyhodit z práce.'],
+  pubking: ['🎯', 'Král hospody', 'Vyhraj tři hospodské výzvy v jednom dni.'],
+  pubfirst: ['🍻', 'Nováček u baru', 'Získej v hospodě první nový kontakt.'],
+  collector: ['🗃️', 'Sběratel', 'Měj v jedné hře všechny věci ze zastavárny najednou.'],
+  bodyguard: ['🥊', 'Bodyguard', 'Zažeň boxerem týpka v parku.'],
+  cozy: ['🛋️', 'Útulno', 'Zařiď byt v jednom městě vším nábytkem.'],
+  mogul: ['🏙️', 'Realitní magnát', 'Vlastni byt ve třech městech.'],
+  homebody: ['🛏️', 'Doma je doma', 'Vyspi se 10 nocí ve vlastním bytě.'],
+  dealer: ['🌿', 'Rajón', 'Vydělej na drogách v jedné hře čistých 100 000 Kč.'],
+  turf: ['🥷', 'Válka o rajón', 'Ubraň si park před týpkem v teplákách.'],
+  porsche: ['🏎️', 'Garáž snů', 'Kup si Porsche Cayenne.'],
+  escape: ['💨', 'Ujel jsem jim', 'Ujeď policii autem.'],
+  flipper: ['🔁', 'Překupník', 'Vyměň v jedné hře auto třikrát.'],
+  allcz: ['🇨🇿', 'Celá republika', 'Navštiv všech 13 měst (počítají se všechny hry).'],
+  fullboot: ['🧳', 'Kufr plný', 'Vyraz na cestu s plně naloženým kufrem.'],
+  variety: ['🎭', 'Pro každého něco', 'Proveď velký podvod na pět různých typů lidí.'],
+  loyal: ['💍', 'Věrný', 'Dožij měsíc s jediným partnerem nebo partnerkou.'],
+  blocked: ['📵', 'Nebezpečné známosti', 'Nech se zablokovat někým, koho jsi podvedl{p}.'],
+  charm: ['✨', 'Kouzlo osobnosti', 'Získej u někoho důvěru 100.'],
+  parent: ['👶', 'Budoucí rodič', 'Dožij měsíc s miminkem na cestě.'],
+  nojob: ['🏖️', 'Bez práce', 'Skonči měsíc se skóre aspoň 1 000 000 Kč, aniž bys kdy pracoval{p}.'],
+  honest: ['🙏', 'Poctivák', 'Skonči měsíc v plusu bez podvodů a bez drog.'],
+  sleeper: ['😴', 'Spáč', 'Jdi spát a nevyužij z celého dne ani jeden úsek.'],
+  lastday: ['⏰', 'Na poslední chvíli', 'Poslední den splať všechny dluhy.'],
 };
+const NOCOLLECT = ['condom', 'copnum', 'flowers'];
+const debtFree = () => !S.loan && !S.npcs.some(n => n.owed > 0 && !n.burned);
 const TQ = [];
 function toast(t) { TQ.push(t); if (TQ.length === 1) toastNext(); }
 function toastNext() { if (!TQ.length) return; let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); } el.textContent = pgx(TQ[0]); el.classList.add('on'); setTimeout(() => { el.classList.remove('on'); setTimeout(() => { TQ.shift(); toastNext(); }, 400); }, 2600); }
-function ach(id) { if (!ACH[id] || PROF.ach[id]) return; PROF.ach[id] = Date.now(); saveProf(); toast(`🏆 Úspěch odemčen: ${ACH[id][1]}`); }
+function ach(id) { if (!ACH[id]) return; if (typeof S !== 'undefined' && S) { S.runAch = S.runAch || []; if (!S.runAch.includes(id)) S.runAch.push(id); } if (PROF.ach[id]) return; PROF.ach[id] = Date.now(); saveProf(); toast(`🏆 Úspěch odemčen: ${ACH[id][1]}`); }
 const PERS_F = { romantik: 'Romantička', sportovec: 'Sportovkyně', podnikatel: 'Úspěšná podnikatelka', dobrodruh: 'Dobrodružka', vtipalek: 'Vtipálka', intelektual: 'Intelektuálka' };
 const persN = k => (S && S.pg === 'f' && PERS_F[k]) || PERS[k][0];
 const fresh = () => ({ pg: PROF.g, po: PROF.o, gid: Math.random().toString(36).slice(2, 12) + Date.now().toString(36), lang: 'cs', day: 1, ap: 4, money: 15000, city: 'praha', place: 'flat', view: 'city', job: null, heat: {}, wanted: 0, npcs: [], log: [], inv: {}, drugs: {}, prices: {}, loan: null, th: {}, board: {}, deck: null, deckDay: 0, table: null, over: null, stolen: 0, scams: 0, casinoNet: 0, nid: 1, ptab: 'chats', pchat: null, sum: [], stash: {}, home: {}, flats: { praha: true } });
@@ -515,7 +555,7 @@ async function hlbLoad() {
   const el = $('hlbList'), my = $('hmy'), a = acc(); if (!el) return;
   const table = (rows, me) => rows.length ? `<table class="mk lbl"><tr><th></th><th>Hráč</th><th class="n">Skóre</th></tr>${rows.map((r, i) => `<tr${me && r.name && me.toLowerCase() === String(r.name).toLowerCase() ? ' class="me"' : ''}><td>${medal(i)}</td><td>${esc(r.name)}</td><td class="n"><b>${fmt(r.score)}</b></td></tr>`).join('')}</table>` : '<p class="mute">Zatím tu nikdo není. Buď první!</p>';
   const tab = ONLINE ? homeLb : 'device';
-  if (tab === 'device') { const sc = scores(); if (my) my.innerHTML = ''; el.innerHTML = sc.length ? `<table class="mk lbl"><tr><th></th><th>Hráč</th><th class="n">Skóre</th><th>Datum</th></tr>${sc.slice(0, 10).map((x, i) => `<tr><td>${medal(i)}</td><td>${esc(x.n || PROF.name || 'Ty')}</td><td class="n"><b>${fmt(x.v)}</b></td><td class="mute">${x.t || ''}</td></tr>`).join('')}</table>` : '<p class="mute">Na tomhle zařízení zatím žádná dohraná hra.</p>'; return; }
+  if (tab === 'device') { const sc = scores(); if (my) my.innerHTML = ''; el.innerHTML = sc.length ? `<table class="mk lbl"><tr><th></th><th>Hráč</th><th class="n">Skóre</th><th>Datum</th></tr>${sc.slice(0, 10).map((x, i) => `<tr><td>${medal(i)}</td><td>${esc(x.n || PROF.name || 'Ty')}</td><td class="n"><b>${fmt(x.v)}</b>${x.a && x.a.length ? `<div class="ra">${achIcons(x.a)}</div>` : ''}</td><td class="mute">${x.t || ''}</td></tr>`).join('')}</table>` : '<p class="mute">Na tomhle zařízení zatím žádná dohraná hra.</p>'; return; }
   if (my) { if (!a) my.innerHTML = '<p class="mute">Přihlas se a uvidíš své pořadí.</p>'; else rpc('gr_rank', { p_token: a.token }).then(r => { r = (r || [])[0] || {}; my.innerHTML = `<div class="hmyrank">Tvoje pořadí: <b>${r.all_rank ? `#${r.all_rank} z ${r.all_players}` : 'zatím bez skóre'}</b>${r.all_best ? ` · rekord <b>${fmt(r.all_best)}</b>` : ''}</div>`; }).catch(() => { my.innerHTML = ''; }); }
   try {
     if (tab === 'all') el.innerHTML = table(await rpc('gr_top', { p_limit: 100 }) || [], a && a.name);
@@ -663,7 +703,7 @@ function profModal(first) {
     <div class="acts"><button class="main" data-pfsave="${first ? 2 : 1}">${first ? 'Začít hrát' : 'Uložit'}</button>${first ? '' : '<button data-close="1">Zavřít</button>'}</div>
     ${first ? '' : `<h3>Statistiky</h3><div class="pfgrid">${st('odehraných her', P.games)}${st('přežito 30 dní', P.done)}${st('zatčení', P.arrested)}${st('průměrné skóre', fmt(avg))}${st('nejlepší skóre', fmt(P.best))}${st('výher v hospodě', P.pubWins)}</div>
     ${PAY && acc() ? `<h3>Předplatné</h3><div id="subbox"><p class="mute">Načítám…</p></div>` : ''}${ONLINE ? `<h3>Světový žebříček</h3>${lbBox()}` : ''}
-    <h3>Úspěchy (${nA}/${nT})</h3><div class="achgrid">${Object.entries(ACH).map(([k, a]) => `<div class="ach ${P.ach[k] ? 'on' : ''}"><span class="ai">${P.ach[k] ? a[0] : '🔒'}</span><span><b>${a[1]}</b><small>${a[2]}${P.ach[k] ? ` · ${new Date(P.ach[k]).toLocaleDateString('cs-CZ')}` : ''}</small></span></div>`).join('')}</div>`}`);
+    <h3>Úspěchy (${nA}/${nT})</h3><div class="achgrid">${Object.entries(ACH).map(([k, a]) => `<div class="ach ${P.ach[k] ? 'on' : ''}"><span class="ai">${P.ach[k] ? a[0] : '🔒'}</span><span><b>${a[1]}</b><small>${a[2]}${P.ach[k] ? ` · ${new Date(P.ach[k]).toLocaleDateString('cs-CZ')}` : ''}</small></span></div>`).join('')}</div>${runsHtml()}`}`);
 }
 const await0 = () => setTimeout(() => { if (!document.querySelector('#modal.on')) gate(); }, 0);
 function profSave(first) {
@@ -718,7 +758,12 @@ async function accDo(kind, fromEnd) {
   } catch (e) { if (er) er.textContent = e.message; }
 }
 const scores = () => { try { return JSON.parse(localStorage.getItem(HSK)) || []; } catch (e) { return []; } };
-const addScore = v => { const l = scores(); l.push({ v, n: PROF.name, d: S.day, t: new Date().toLocaleDateString('cs-CZ') }); l.sort((a, b) => b.v - a.v); try { localStorage.setItem(HSK, JSON.stringify(l.slice(0, 10))); } catch (e) {} };
+const RUNK = 'grifterCZ2_runs', runs = () => { try { return JSON.parse(localStorage.getItem(RUNK)) || []; } catch (e) { return []; } };
+const addRun = kind => { const l = runs(); l.unshift({ k: kind, v: S.score || 0, d: S.day, c: S.city, t: new Date().toLocaleDateString('cs-CZ'), a: (S.runAch || []).slice() }); try { localStorage.setItem(RUNK, JSON.stringify(l.slice(0, 30))); } catch (e) {} };
+const RUNLBL = { timeout: ['🗓️', 'Přežil{p} měsíc'], arrest: ['🚔', 'Zatčen{p}'], broke: ['🕳️', 'Na mizině'] };
+const runsHtml = () => { const l = runs(); return `<h3>Předchozí hry</h3>${l.length ? `<div class="runs">${l.slice(0, 20).map(r => `<div class="run"><div class="rh"><span>${(RUNLBL[r.k] || ['🎮', r.k])[0]} <b>${(RUNLBL[r.k] || ['', r.k])[1]}</b> · ${r.d}. den · ${cn(r.c)}</span><span><b>${fmt(r.v)}</b> <span class="mute">${r.t}</span></span></div><div class="ra">${r.a && r.a.length ? achIcons(r.a) + `<span class="mute"> ${r.a.length} ${r.a.length === 1 ? 'úspěch' : r.a.length < 5 ? 'úspěchy' : 'úspěchů'}</span>` : '<span class="mute">Bez úspěchů</span>'}</div></div>`).join('')}</div>` : '<p class="mute">Zatím žádná dohraná hra. Úspěchy z každé hry se ukážou tady.</p>'}`; };
+const achIcons = a => (a || []).filter(k => ACH[k]).map(k => `<span class="ri" title="${ACH[k][2]}">${ACH[k][0]} ${ACH[k][1]}</span>`).join('');
+const addScore = v => { const l = scores(); l.push({ v, n: PROF.name, d: S.day, t: new Date().toLocaleDateString('cs-CZ'), a: (S.runAch || []).slice() }); l.sort((a, b) => b.v - a.v); try { localStorage.setItem(HSK, JSON.stringify(l.slice(0, 10))); } catch (e) {} };
 let statsQ = 0;
 const syncStats = () => { if (statsQ) return; statsQ = 1; setTimeout(() => { statsQ = 0; try { if (document.getElementById('stats')) drawStats(); } catch (e) {} }, 0); };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} syncStats(); };
@@ -829,7 +874,7 @@ const bgEvent = e => e && Object.assign({}, e, { t: bgx(e.t), d: bgx(e.d), c: e.
 function fireOr(p, fired, warned, extra) {
   const bs = bossOf(); if (bs) tr(bs, -15);
   if (!S.job) return fired;
-  if (S.job.warn || chance(p)) { S.job = null; return fired; }
+  if (S.job.warn || chance(p)) { S.job = null; ach('fired'); return fired; }
   if (extra) extra();
   S.job.warn = 1; S.job.pay = Math.max(500, Math.round(S.job.pay * .9 / 100) * 100);
   return `${warned} Místo vyhazovu dostáváš písemné varování a plat ti klesá na ${fmt(S.job.pay)} za směnu. Příště letíš. Šéf −15.`;
@@ -838,7 +883,8 @@ const bossOf = () => S.job && S.npcs.find(n => n.boss && n.work === S.job.place 
 const bossT = () => { const b = bossOf(); return b ? b.trust : 30; };
 const JOB_W = [3, 4, 3, 3, 1.2, .3, .3, .8, 3];
 const pickJob = () => { let r = Math.random() * JOB_W.reduce((a, b) => a + b, 0); for (let i = 0; i < JOBS.length; i++) { r -= JOB_W[i]; if (r <= 0) return JOBS[i]; } return JOBS[0]; };
-const tr = (n, d) => { n.trust = cl(n.trust + d, 0, 100); };
+const tr = (n, d) => { n.trust = cl(n.trust + d, 0, 100); if (n.trust >= 100 && !n.burned) ach('charm'); };
+const scamRole = n => { S.scamR = S.scamR || []; if (!S.scamR.includes(n.role)) S.scamR.push(n.role); if (S.scamR.length >= 5) ach('variety'); };
 const becomePartner = n => { n.role = 'partner'; log(`${n.name} a ty jste teď pár.`, 'good'); if (S.npcs.filter(x => x.role === 'partner' && !x.burned).length >= 3) ach('heart'); };
 
 /* ---------- den ---------- */
@@ -856,9 +902,9 @@ function endDay(plane) {
   if (S.over) return;
   S.day++; S.ap = 4; S.place = plane ? 'airport' : 'flat';
   if (S.day > DAYS) { S.day = DAYS; return end('timeout'); }
-  const hf = hasFlat(), rent = hf ? (S.city === 'praha' ? 900 : 300) : plane ? 150 : hotelPrice(S.city); S.money -= rent;
+  const hf = hasFlat(); if (hf && (S.homeN = (S.homeN || 0) + 1) >= 10) ach('homebody'); const rent = hf ? (S.city === 'praha' ? 900 : 300) : plane ? 150 : hotelPrice(S.city); S.money -= rent;
   const kids = S.npcs.filter(n => n.baby).length; if (kids) { S.money -= kids * 500; log(`Výživné a plenky: −${fmt(kids * 500)} (dětí: ${kids}).`, 'bad'); }
-  if (S.job && S.job.city !== S.city) { log(`Už několik dní ses neukázal{p} v práci (${S.job.name}). Vyhazov.`, 'bad'); S.job = null; }
+  if (S.job && S.job.city !== S.city) { log(`Už několik dní ses neukázal{p} v práci (${S.job.name}). Vyhazov.`, 'bad'); S.job = null; ach('fired'); }
   for (const n of S.npcs) if (!n.burned && n.conned) { n.sus = cl(n.sus + RI(6, 10), 0, 100); tr(n, -4); if (n.sus >= 100 || n.trust <= 0) connedReport(n); }
   for (const n of S.npcs) if (!n.burned && !n.conned && n.owed > 0) { n.sus += RI(3, 7); if (n.sus >= 100) { n.burned = true; addH(n.city, 15); wanted(4); log(`${n.name} už nechtěl${sx(n)} čekat na svých ${fmt(n.owed)} a podal${sx(n)} trestní oznámení (${cn(n.city)}).`, 'bad'); summon(n, 'debt', n.owed); } }
   for (const k in S.heat) S.heat[k] = cl(S.heat[k] - 3, 0, 100); wanted(-.5);
@@ -1938,7 +1984,7 @@ const EV = {
       ['Vzít to a zazářit', () => { if (chance(.4 + luckB() + bossT() / 300)) { const b = RI(8, 20) * 1000; S.money += b; for (const n of colleagues()) tr(n, 5); return `Klient podepsal! Prémie +${fmt(b)}, kolegové tě obdivují (+5).`; } if (chance(.2)) { const w = S.job.name; S.job = null; return `Klient odešel naštvaný a šéf zuří. Z práce (${w}) letíš na hodinu.`; } const bs = bossOf(); if (bs) tr(bs, -10); return 'Klient nepodepsal. Šéf je zklamaný a příště to dá někomu jinému. Šéf −10.'; }],
       ['Slušně odmítnout', () => 'Šéf to dá někomu jinému. Bezpečné.']] } : null,
     () => S.job ? { t: 'Šance na povýšení', d: 'Uvolnilo se místo vedoucího. Šéf chce, aby ses přihlásil{p}, ale čeká tě tvrdá zkouška před vedením.' + (bossT() >= 60 ? ' Šéf ti drží palce, to pomůže.' : ''), c: [
-      ['Jít do toho', () => { if (chance(.35 + luckB() + bossT() / 200)) { const bs = bossOf(); if (bs) tr(bs, 8); S.job.pay = Math.round(S.job.pay * 1.5 / 100) * 100; S.job.lead = (S.job.lead || 0) + 1; return `Povýšen{p}! Nový plat ${fmt(S.job.pay)} za směnu.`; } if (chance(.15)) { S.job = null; return 'Pohořel{p} jsi tak, že tě vedení rovnou propustilo. „Takové lidi tu nepotřebujeme.“'; } const bs = bossOf(); if (bs) tr(bs, -5); return 'Místo dostal někdo jiný. Šéf tě poplácá po rameni: „Příště.“ Šéf −5.'; }],
+      ['Jít do toho', () => { if (chance(.35 + luckB() + bossT() / 200)) { const bs = bossOf(); if (bs) tr(bs, 8); S.job.pay = Math.round(S.job.pay * 1.5 / 100) * 100; S.job.lead = (S.job.lead || 0) + 1; ach('promo'); return `Povýšen{p}! Nový plat ${fmt(S.job.pay)} za směnu.`; } if (chance(.15)) { S.job = null; ach('fired'); return 'Pohořel{p} jsi tak, že tě vedení rovnou propustilo. „Takové lidi tu nepotřebujeme.“'; } const bs = bossOf(); if (bs) tr(bs, -5); return 'Místo dostal někdo jiný. Šéf tě poplácá po rameni: „Příště.“ Šéf −5.'; }],
       ['Nechat to být', () => 'Zůstáváš, kde jsi.']] } : null,
     () => S.job && S.job.place === 'warehouse' ? { t: 'Inventura', d: 'Při inventuře chybí zboží za 15 000 Kč. Šéf hledá viníka a dívá se na tebe.', c: [
       ['Hodit to na kolegu', () => { const c = colleagues()[0]; if (good()) { if (c) { tr(c, -30); c.sus = cl(c.sus + 30, 0, 100); } return `Šéf to spolkl{bA}.${c ? ` ${first(c)} ale ví, že to byl tvůj nápad. Důvěra −30.` : ''}`; } S.money -= 5000; return fireOr(.35, 'Kamery ukázaly pravdu. Zaplatíš chybějící zboží (−5 000 Kč) a letíš.', 'Kamery ukázaly pravdu. Zaplatíš chybějící zboží (−5 000 Kč).'); }],
@@ -2052,8 +2098,8 @@ const EV = {
           if (S.money + back < pr) return `Na to nemáš. Potřebuješ ${fmt(pr - back)} a máš ${fmt(S.money)}. Chlap si najde jiného kupce.`;
           if (mc) { S.inv[mc] = 0; S.money += back; }
           S.money -= pr;
-          if (chance(.15)) { addH(S.city, 12); S.carPaid = 0; return `Za dva dny tě zastaví policie: auto bylo kradené. Zabavili ho a ty jsi bez peněz${mc ? ' i bez starého auta' : ''}. Pozornost policie +12.`; }
-          giveItem(k); S.carPaid = c[1]; log(`Koupil{p} jsi v kasinu ${c[0]} za ${fmt(pr)} (běžně ${fmt(c[1])}).`, 'good');
+          if (chance(.15)) { addH(S.city, 12); S.carPaid = 0; ach('hotcar'); return `Za dva dny tě zastaví policie: auto bylo kradené. Zabavili ho a ty jsi bez peněz${mc ? ' i bez starého auta' : ''}. Pozornost policie +12.`; }
+          giveItem(k); S.carPaid = c[1]; ach('halfcar'); if (mc) S.carTrades = (S.carTrades || 0) + 1, S.carTrades >= 3 && ach('flipper'); log(`Koupil{p} jsi v kasinu ${c[0]} za ${fmt(pr)} (běžně ${fmt(c[1])}).`, 'good');
           return `Klíčky jsou tvoje. ${c[0]} za polovic, kufr +${c[2]} kusů. V autosalonu by ti ho vykoupili za ${fmt(carBack(k))}.`; }],
         ['Usmlouvat ještě víc', () => { if (good()) { const p2 = Math.round(pr * .8 / 1000) * 1000; if (S.money + back < p2) return 'Slevil by, ale ani na to nemáš.'; if (mc) { S.inv[mc] = 0; S.money += back; } S.money -= p2; if (chance(.15)) { addH(S.city, 12); S.carPaid = 0; return `Slevil na ${fmt(p2)}… protože bylo kradené. Policie ho zabavila, pozornost +12.`; } giveItem(k); S.carPaid = c[1]; return `Slevil na ${fmt(p2)}! ${c[0]} je tvoje.`; } return 'Chlap se urazí a prodá ho někomu jinému.'; }],
         ['Nechat ho být', () => 'Chlap sbírá zbytky odvahy a jde to zkusit u dalšího stolu.']] };
@@ -2112,10 +2158,10 @@ const EV = {
       ['Utéct', () => { if (good()) { addH(S.city, 8); return 'Ztratíš je mezi stromy.'; } S.drugs = {}; addH(S.city, 30); wanted(6); return 'Složí tě na zem. Seberou všechno. Pozornost policie +30.'; }],
       ['Hodit zboží do koše', () => { S.drugs = {}; return 'Odcházíš čistý a chudší.'; }]] }) : null,
     () => inv('boxer') ? ({ t: 'Válka o rajón', d: 'Týpek v teplákách se k tobě sebevědomě blíží: „Tohle je můj park. Dej…“ Pak uvidí, jak si na prsty navlékáš boxer.', c: [
-      ['Usmát se a zaťukat boxerem o lavičku', () => { if (good()) { giveDrug('weed', 3); return 'Couvne tak rychle, že mu z kapsy vypadnou 3 sáčky trávy. Jsou tvoje.'; } return `„V pohodě, ${PF() ? 'šéfová' : 'šéfe'}, v pohodě.“ Zmizí mezi stromy.`; }],
+      ['Usmát se a zaťukat boxerem o lavičku', () => { ach('bodyguard'); ach('turf'); if (good()) { giveDrug('weed', 3); return 'Couvne tak rychle, že mu z kapsy vypadnou 3 sáčky trávy. Jsou tvoje.'; } return `„V pohodě, ${PF() ? 'šéfová' : 'šéfe'}, v pohodě.“ Zmizí mezi stromy.`; }],
       ['Nechat ho odejít', () => 'Zvedne ruce, zamumlá omluvu a jde otravovat někoho jiného.']] }) : ({ t: 'Válka o rajón', d: 'Týpek v teplákách: „Tohle je můj park. Dej litr, nebo vypadni.“', c: [
       ['Zaplatit 1 000 Kč', () => { S.money -= 1000; return 'Poplácá tě po tváři.'; }],
-      ['Nedat se', () => { if (good()) { giveDrug('weed', 5); return 'Couvne a ještě upustí 5 sáčků trávy.'; } S.ap = 0; return 'Probudíš se večer na lavičce. Den je pryč.'; }],
+      ['Nedat se', () => { if (good()) { giveDrug('weed', 5); ach('turf'); return 'Couvne a ještě upustí 5 sáčků trávy.'; } S.ap = 0; return 'Probudíš se večer na lavičce. Den je pryč.'; }],
       ['Odejít', () => 'Jdeš jinam.']] })],
   street: [
     () => ({ t: 'Ztracená peněženka', d: 'Na chodníku leží tlustá peněženka. Uvnitř je občanka.', c: [
@@ -2157,7 +2203,7 @@ const EV = {
   road: [
     () => drugLoad() ? ({ t: 'Silniční kontrola', d: 'Policie mává plácačkou: „Silniční kontrola. Doklady a otevřete kufr.“', c: [
       ['Zůstat v klidu a otevřít', () => good() ? 'Podívají se jen na lékárničku. Jedeš dál.' : (S.drugs = {}, addH(S.travelTo, 25), wanted(5), 'Najdou zboží. Všechno zabaveno, pozornost policie v cíli +25.')],
-      [`Šlápnout na plyn (šance ujet ${Math.round(escapeP() * 100)} %${['carF', 'carX'].includes(myCar()) ? ', máš rychlé auto' : CAR_ESC[myCar()] < 0 ? ', těžké auto' : ''})`, () => chance(escapeP()) ? (addH(S.travelTo, 10), ['carF', 'carX'].includes(myCar()) ? 'Šest set koní udělá své. Policejní Octavie mizí v zrcátku. Pozornost +10.' : 'Ujedeš jim po polních cestách. Pozornost +10.') : (S.drugs = {}, addH(S.travelTo, 35), wanted(8), CAR_ESC[myCar()] < 0 ? 'S takhle těžkým autem nemáš šanci. Zastaví tě za vesnicí. Zabaveno, pozornost +35, hledanost +8.' : 'Zastaví tě za vesnicí. Zabaveno, pozornost +35, hledanost +8.')]] }) : ({ t: 'Silniční kontrola', d: 'Policie tě zastaví na rutinní kontrolu.', c: [
+      [`Šlápnout na plyn (šance ujet ${Math.round(escapeP() * 100)} %${['carF', 'carX'].includes(myCar()) ? ', máš rychlé auto' : CAR_ESC[myCar()] < 0 ? ', těžké auto' : ''})`, () => chance(escapeP()) ? (addH(S.travelTo, 10), ach('escape'), ['carF', 'carX'].includes(myCar()) ? 'Šest set koní udělá své. Policejní Octavie mizí v zrcátku. Pozornost +10.' : 'Ujedeš jim po polních cestách. Pozornost +10.') : (S.drugs = {}, addH(S.travelTo, 35), wanted(8), CAR_ESC[myCar()] < 0 ? 'S takhle těžkým autem nemáš šanci. Zastaví tě za vesnicí. Zabaveno, pozornost +35, hledanost +8.' : 'Zastaví tě za vesnicí. Zabaveno, pozornost +35, hledanost +8.')]] }) : ({ t: 'Silniční kontrola', d: 'Policie tě zastaví na rutinní kontrolu.', c: [
       ['Usmát se a ukázat papíry', () => S.wanted > 20 && bad() ? (addH(S.travelTo, 10), 'Policista si tě dlouho prohlíží a něco si zapíše. Pozornost +10.') : 'Pustí tě dál.'],
       ['Nabídnout „pokutu na místě“ (−1 000 Kč)', () => { S.money -= 1000; return 'Bankovka zmizí. Jedeš dál.'; }]] }),
     () => ({ t: 'Stopařka', d: 'U benzinky stojí stopařka s cedulí s názvem města, kam jedeš.', c: [
@@ -2211,7 +2257,7 @@ const EV = {
     ['Otevřít a nechat je hledat', () => { const st = S.stash[S.city] || {}, q = Object.values(st).reduce((a, b) => a + b, 0); if (own('safe')) return 'Prohledají celý byt. Trezor je zazděný za skříní a nenajdou ho. Odcházejí s prázdnou.'; let out = ''; if (q) { S.stash[S.city] = {}; addH(S.city, 25); wanted(6); out += `Najdou skrýš (${q} ks). Pozornost policie +25. `; } const cash = Math.round(Math.max(0, S.money) * .3); if (cash) { S.money -= cash; out += `Zabaví hotovost „k prověření původu“: −${fmt(cash)}.`; } return out || 'Nic nenajdou. Měl{p} jsi štěstí.'; }],
     ['Utéct oknem', () => { if (good()) { addH(S.city, 10); return 'Seskočíš z prvního patra a zmizíš. Pozornost policie +10.'; } addH(S.city, 30); wanted(8); return 'Chytí tě na dvoře. Pozornost policie +30, hledanost +8.'; }]] }),
   collectors: () => ({ t: 'Vymahači', d: `Před bytem čekají dva velcí chlapi. Banka prodala tvůj úvěr po splatnosti (${fmt(S.loan.amt)}).`, c: [
-    ['Zaplatit, kolik můžeš', () => { const p = Math.min(Math.max(0, S.money), S.loan.amt); S.money -= p; S.loan.amt -= p; if (S.loan.amt <= 0) { S.loan = null; return 'Dluh je splacen.'; } return `Zaplaceno ${fmt(p)}. Pořád dlužíš ${fmt(S.loan.amt)}.`; }],
+    ['Zaplatit, kolik můžeš', () => { const p = Math.min(Math.max(0, S.money), S.loan.amt); S.money -= p; S.loan.amt -= p; if (S.loan.amt <= 0) { S.loan = null; ach('repaid'); return 'Dluh je splacen.'; } return `Zaplaceno ${fmt(p)}. Pořád dlužíš ${fmt(S.loan.amt)}.`; }],
     ['Utéct', () => { S.ap = Math.max(0, S.ap - 2); return 'Půl dne se schováváš.'; }],
     ['Dát jim hodinky', () => { if (inv('watch')) { giveItem('watch', -1); S.loan.amt = Math.round(S.loan.amt * .9); return 'Falešnému Rolexu se vysmějí, ale strhnou 10 %.'; } S.ap = 0; return 'Žádné nemáš. Místo toho ti vezmou zbytek dne.'; }]] })
 };
@@ -2292,7 +2338,7 @@ function connedReport(n) {
   const t = n.conned, sz = t / 1e5, h = Math.round(22 + Math.min(60, sz * 7)), w = Math.round(6 + Math.min(45, sz * 4));
   n.burned = true; n.conned = 0; addH(n.city, h); wanted(w); summon(n, 'scam', t);
   for (const x of S.npcs) if (x.city === n.city && x !== n && !x.burned) { tr(x, -RI(5, 15)); x.sus = cl(x.sus + 10, 0, 100); }
-  S.th[n.id].pending = null; S.th[n.id].msgs.push({ w: 'them', t: 'Došlo mi to. Byl to podvod od začátku. Jdu na policii.' }); S.th[n.id].msgs.push({ w: 'sys', t: 'Tento kontakt si tě zablokoval.' });
+  S.th[n.id].pending = null; S.th[n.id].msgs.push({ w: 'them', t: 'Došlo mi to. Byl to podvod od začátku. Jdu na policii.' }); ach('blocked'); S.th[n.id].msgs.push({ w: 'sys', t: 'Tento kontakt si tě zablokoval.' });
   log(`${n.name} pochopil${sx(n)}, že ${fmt(t)} už neuvidí, a ${n.f ? 'šla' : 'šel'} na policii (${cn(n.city)}). Pozornost +${h}, hledanost +${w}.`, 'bad');
 }
 /* ---------- akce ---------- */
@@ -2379,7 +2425,7 @@ function borrow(n) { if (!n.met) return notice('Neznáte se', 'O peníze nemůž
   const amt = Math.max(1000, Math.round(n.wealth * R(.08, .18) / 100) * 100);
   if (chance(n.trust / 100 + .15)) { S.money += amt; n.wealth -= amt; n.owed += amt; tr(n, -5); log(`${n.name} ti půjčil${sx(n)} ${fmt(amt)} „do pátku“.`, 'good'); }
   else { tr(n, -12); n.sus = cl(n.sus + 15, 0, 100); log(`${n.name} ti odmítl${sx(n)} půjčit a divně se na tebe podíval${sx(n)}.`, 'bad'); } }); }
-function repay(n) { if (S.money < n.owed) return notice('Málo peněz', 'Potřebuješ ' + fmt(n.owed)); S.money -= n.owed; n.wealth += n.owed; if (n.conned) { n.conned = 0; n.sus = cl(n.sus - 40, 0, 100); } log(`Dluh vrácen (${n.name}): ${fmt(n.owed)}. Důvěra letí nahoru.`, 'good'); n.owed = 0; tr(n, 12); n.sus = cl(n.sus - 30, 0, 100); save(); draw(); }
+function repay(n) { if (S.money < n.owed) return notice('Málo peněz', 'Potřebuješ ' + fmt(n.owed)); S.money -= n.owed; n.wealth += n.owed; if (n.conned) { n.conned = 0; n.sus = cl(n.sus - 40, 0, 100); } log(`Dluh vrácen (${n.name}): ${fmt(n.owed)}. Důvěra letí nahoru.`, 'good'); n.owed = 0; tr(n, 12); n.sus = cl(n.sus - 30, 0, 100); if (S.day >= DAYS && debtFree()) ach('lastday'); save(); draw(); }
 // riziko roste s velikostí lupu: bohatí mají advokáty, banky hlídají velké převody, policie zakládá zvláštní tým
 const scamOdds = n => { const est = n.wealth * .67, sz = est / 1e5;
   return { est, sz, kid: !!n.baby, win: cl(.35 + n.trust / 190 - Math.min(.35, n.wealth / 4e6) + (n.baby ? .2 : 0), .12, n.baby ? .95 : .85), rep: Math.min(.97, (n.role === 'partner' ? .6 : .78) + sz * .03), block: est > 3e5 ? Math.min(.5, .15 + sz * .02) : 0 }; };
@@ -2395,12 +2441,12 @@ function scam(n) {
       if (chance(o.block)) { blocked = true; t = Math.round(t * .3 / 1000) * 1000; }
       S.money += t; S.stolen += t; n.wealth -= t; const sz = t / 1e5;
       if (stays) {
-        n.conned = t; ach('firstcon'); n.connedDay = S.day; n.owed += t; tr(n, -25); n.sus = cl(n.sus + 15, 0, 100);
+        n.conned = t; ach('firstcon'); scamRole(n); n.connedDay = S.day; n.owed += t; tr(n, -25); n.sus = cl(n.sus + 15, 0, 100);
         log(`Velký podvod: ${n.name} ti svěřil${sx(n)} ${fmt(t)} – ${pitch}. Zatím ti věří, že to vrátíš.${blocked ? ' Banka ale většinu převodu zablokovala.' : ''}`, 'good');
         S.th[n.id].msgs.push({ w: 'sys', t: `Převedl${sx(n)} ti ${fmt(t)}. Čeká, že je dostane zpátky.` });
         return notice('Peníze jsou tvoje', `${n.name} ti převedl${sx(n)} ${fmt(t)}.${blocked ? ' Banka ale většinu převodu zastavila.' : ''} Zatím nic netuší a čeká, že ${n.f ? 'jí' : 'mu'} peníze brzy vrátíš. Každý den, kdy nic nevrátíš, ${n.f ? 'jí' : 'mu'} klesá důvěra a roste podezření. Můžeš se vymlouvat, vracet po částech, nebo ${n.f ? 'ji' : 'ho'} zablokovat. Když ${n.f ? 'jí' : 'mu'} dojde trpělivost, půjde na policii.`);
       }
-      ach('firstcon'); log(`Velký podvod: ${n.name} uvěřil${sx(n)} – ${pitch}. +${fmt(t)}.${blocked ? ' Banka většinu převodu zablokovala jako podezřelou.' : ''}`, 'good');
+      ach('firstcon'); scamRole(n); log(`Velký podvod: ${n.name} uvěřil${sx(n)} – ${pitch}. +${fmt(t)}.${blocked ? ' Banka většinu převodu zablokovala jako podezřelou.' : ''}`, 'good');
       let cons = '';
       if (chance(o.rep)) {
         const h = Math.round(22 + Math.min(60, sz * 7)), w = Math.round(6 + Math.min(45, sz * 4));
@@ -2421,13 +2467,13 @@ function scam(n) {
 }
 function work() {
   const w = S.job; if (!w || w.place !== S.place || w.city !== S.city) return;
-  act(() => { let p = w.pay; if (w.place === 'restaurant') p += RI(0, 12) * 100; S.money += p; w.shifts = (w.shifts || 0) + 1; for (const n of colleagues()) if (n.work === w.place) tr(n, RI(2, 5)); const bs = bossOf(); if (bs) tr(bs, 1); log(`Odpracoval{p} jsi směnu (${w.name}): +${fmt(p)}.`, 'good'); });
+  act(() => { let p = w.pay; if (w.place === 'restaurant') p += RI(0, 12) * 100; S.money += p; w.shifts = (w.shifts || 0) + 1; if (w.shifts >= 15 && !w.warn) ach('emp'); for (const n of colleagues()) if (n.work === w.place) tr(n, RI(2, 5)); const bs = bossOf(); if (bs) tr(bs, 1); log(`Odpracoval{p} jsi směnu (${w.name}): +${fmt(p)}.`, 'good'); });
   if (!S.over && S.job && S.wevDay !== S.day) { S.wev = S.wev || []; const all = EV.work.map(f => f()).filter(Boolean), pool = all.filter(e => !S.wev.includes(e.t)), e = pick(pool.length ? pool : all); if (e) { S.wevDay = S.day; S.wev.push(e.t); if (S.wev.length > 6) S.wev.shift(); const be = bgEvent(e); event(() => be); } }
 }
 function apply(k) {
   if (H(S.city) > 50) return notice('Bez nabídky', 'Vygooglovali si tvoje jméno. Práci nedostaneš.');
   if (k === 'office' && !inv('suit')) return notice('Dress code', 'Do kanceláře tě bez pořádného obleku nevezmou. Zastavárna nějaký má.');
-  act(() => { const ci = cityInfo(S.city); S.job = { city: S.city, place: k, name: ci.pl[k].name, pay: WORK[k][2], since: S.day, shifts: 0 };
+  act(() => { const ci = cityInfo(S.city); S.everJob = true; S.job = { city: S.city, place: k, name: ci.pl[k].name, pay: WORK[k][2], since: S.day, shifts: 0 };
     for (let i = 0; i < 3; i++) { const c = npc('colleague', RI(15, 28) + (inv('suit') ? 6 : 0), { work: k }); colJob(c, k); }
     const bs = S.npcs.find(n => n.boss && n.work === k && n.city === S.city && !n.burned) || makeBoss(k, S.city);
     log(`Bereš práci (${WORK[k][1]}, ${ci.pl[k].name}). V telefonu máš tři nové kolegy a číslo na ${bs.f ? 'šéfovou' : 'šéfa'}. ${bs.f ? 'Šéfová' : 'Šéf'} ${first(bs)} je v balíku, ale zatím tě sotva zná. Získej si ${bs.f ? 'ji' : 'ho'} a povýšení půjde snáz.`, 'good'); });
@@ -2448,13 +2494,13 @@ function trade(k, n) {
     if (drugLoad() + n > capacity()) { const free = capacity() - drugLoad(); return notice('Nevejde se to', free > 0 ? `Uneseš už jen ${free} kusů (máš ${drugLoad()}/${capacity()}). Víc unese velký batoh, bunda s tajnými kapsami nebo větší auto z autosalonu.` : `Jsi plně naložen${S.pg === 'f' ? 'á' : 'ý'} (${drugLoad()}/${capacity()}). Něco prodej nebo schovej doma.`); }
     if (S.money < pr * n) { const m = Math.floor(S.money / pr); return notice('Málo peněz', `${n}× ${DRUGS[k][0].toLowerCase()} stojí ${fmt(pr * n)}, máš ${fmt(S.money)}.${m ? ` Stačí ti na ${m} kusů.` : ''}`); }
     S.dAvg = S.dAvg || {}; const h = dHave(k); S.dAvg[k] = Math.round((dAvg(k) * h + pr * n) / (h + n));
-    S.money -= pr * n; giveDrug(k, n);
+    S.money -= pr * n; giveDrug(k, n); S.dEver = true;
     log(`Koupeno ${n}× ${DRUGS[k][0].toLowerCase()} za ${fmt(pr * n)} (${fmt(pr)}/ks).`);
   } else {
     const q = Math.min(-n, dHave(k)); if (!q) return notice('Nemáš co prodat', `Nemáš u sebe žádnou ${DRUGS[k][0].toLowerCase()}.${(S.stash[S.city] || {})[k] ? ' Něco máš schované doma.' : ''}`);
     const sp = dSellU(k, q), got = sp * q, avg = dAvg(k), prof = avg ? got - avg * q : null, ht = dHeat(q);
     S.money += got; giveDrug(k, -q); if (!dHave(k) && S.dAvg) delete S.dAvg[k]; if (ht) addH(S.city, ht);
-    S.dProfit = (S.dProfit || 0) + (prof || 0);
+    S.dProfit = (S.dProfit || 0) + (prof || 0); if (S.dProfit >= 1e5) ach('dealer');
     log(`Prodáno ${q}× ${DRUGS[k][0].toLowerCase()} za ${fmt(got)}${prof != null ? ` (${prof >= 0 ? 'zisk' : 'ztráta'} ${fmt(Math.abs(prof))})` : ''}.${ht ? ` Velký prodej: pozornost policie +${ht}.` : ''}`, prof == null || prof >= 0 ? 'good' : 'bad');
   }
   DQ[k] = Math.max(1, Math.min(DQ[k] || 5, Math.max(dMaxBuy(k), dHave(k), 1)));
@@ -2494,12 +2540,12 @@ function travel(to, byCar) {
   const cost = byCar ? carCost(to) : trainCost(to);
   if (S.money < cost) return notice(byCar ? 'Benzín' : 'Jízdenka', byCar ? 'Nemáš ani na benzín.' : 'Nemáš na jízdenku.');
   if (S.ap < 1) return notice('Pozdě', byCar ? 'Jsi moc unaven{py} na řízení. Nejdřív se vyspi.' : 'Poslední vlak už odjel. Nejdřív se vyspi.');
-  S.money -= cost; S.travelTo = to; closeModal();
+  S.money -= cost; S.travelTo = to; closeModal(); if (byCar && drugLoad() >= capacity()) ach('fullboot');
   log(`${byCar ? 'Autem' : 'Vlakem'} do města ${cn(to)} (−${fmt(cost)}${byCar ? ' za benzín' : ''}).`);
   const arrive = () => { visit(to); S.city = to; S.place = byCar ? 'flat' : 'station'; S.view = 'city'; S.ap = Math.max(0, S.ap - (byCar ? carTrip() : TRIP_AP)); S.heat[to] = Math.max(H(to), Math.round(S.wanted * .5)); delete S.travelTo; save(); draw(); checkHeat(); };
   if (rnd(.65)) event(byCar ? EV.road : EV.travel, arrive); else arrive();
 }
-function visit(c) { S.visited = S.visited || ['praha']; if (!S.visited.includes(c)) S.visited.push(c); if (S.visited.length >= 8) ach('tourist'); }
+function visit(c) { S.visited = S.visited || ['praha']; if (!S.visited.includes(c)) S.visited.push(c); if (S.visited.length >= 8) ach('tourist'); PROF.cities = PROF.cities || ['praha']; if (!PROF.cities.includes(c)) { PROF.cities.push(c); saveProf(); } if (PROF.cities.length >= C.length) ach('allcz'); }
 function fly(to) {
   const tk = (S.tickets || 0) > 0, cost = tk ? 0 : flyCost(to);
   if (S.money < cost) return notice('Letenka', 'Na letenku nemáš.');
@@ -2540,19 +2586,21 @@ function bribeTry(v) {
   const b = S.bribe; if (!b) return; v = Math.round(v);
   if (!(v > b.last) || v < 1000 || v > S.money) return;
   const r = v / b.T, p = r < .5 ? 0 : Math.min(.95, .1 + (r - .5) / .5 * .85);
-  if (chance(p)) { ach('bribe'); S.money -= v; S.bribes = (S.bribes || 0) + 1; S.heat[S.city] = Math.min(H(S.city), 40); wanted(-10); S.bribe = null; log(`Úplatek ${fmt(v)} zabral. Policisté tě pustili a „ztratili“ papíry. Pozornost policie klesla, hledanost −10.`, 'good'); save(); draw(); return notice('Volný', `Policista bankovky bez řečí strčí do kapsy: „Nikdy jsme se neviděli.“ −${fmt(v)}.`); }
+  if (chance(p)) { ach('bribe'); S.money -= v; S.bribes = (S.bribes || 0) + 1; if (S.bribes >= 3) ach('bribe3'); S.heat[S.city] = Math.min(H(S.city), 40); wanted(-10); S.bribe = null; log(`Úplatek ${fmt(v)} zabral. Policisté tě pustili a „ztratili“ papíry. Pozornost policie klesla, hledanost −10.`, 'good'); save(); draw(); return notice('Volný', `Policista bankovky bez řečí strčí do kapsy: „Nikdy jsme se neviděli.“ −${fmt(v)}.`); }
   if (!b.tries && r >= .75) { b.tries = 1; b.last = v; save(); return bribeModal(`Policista se ušklíbne a zavrtí hlavou: „${fmt(v)}? To je trochu málo, nemyslíš? Zkus to ještě jednou. Ale pořádně.“`); }
   S.bribe = null; S.stolen = (S.stolen || 0); log(`Pokus o úplatek (${fmt(v)}) nevyšel. Přibyl ti další paragraf.`, 'bad'); S.arrestFinal = true; end('arrest');
 }
 function end(kind) {
-  if (kind === 'arrest' && !S.arrestFinal && !S.over) { if (!S.bribe) bribeStart(); else bribeModal(''); return; } S.over = kind; S.ap = 0; S.assets = { flats: flatsVal(), furn: furnVal(), items: itemsVal() }; S.score = kind === 'timeout' ? Math.max(0, Math.round(S.money - (S.loan ? S.loan.amt : 0) + S.assets.flats + S.assets.furn + S.assets.items)) : 0; addScore(S.score);
+  if (kind === 'arrest' && !S.arrestFinal && !S.over) { if (!S.bribe) bribeStart(); else bribeModal(''); return; } S.over = kind; S.ap = 0; S.assets = { flats: flatsVal(), furn: furnVal(), items: itemsVal() }; S.score = kind === 'timeout' ? Math.max(0, Math.round(S.money - (S.loan ? S.loan.amt : 0) + S.assets.flats + S.assets.furn + S.assets.items)) : 0; const firstEnd = !S.counted;
   if (!S.counted) { S.counted = true; PROF.games++; if (kind === 'timeout') PROF.done++; if (kind === 'arrest') PROF.arrested++; if (kind === 'broke') PROF.broke++; PROF.sum += S.score; PROF.best = Math.max(PROF.best, S.score); saveProf();
-    ach('first'); if (kind === 'timeout') { ach('survive'); if (S.score >= 1e6) ach('million'); if (S.score >= 5e6) ach('five'); if (!S.scams) ach('clean'); if (S.wanted < 10) ach('ghost'); } if (kind === 'arrest') ach('jail'); if (kind === 'broke') ach('broke'); if (PROF.games >= 10) ach('veteran'); }
+    ach('first'); if (kind === 'timeout') { ach('survive'); if (S.score >= 1e6) ach('million'); if (S.score >= 5e6) ach('five'); if (!S.scams) ach('clean'); if (S.wanted < 10) ach('ghost'); } if (kind === 'arrest') ach('jail'); if (kind === 'broke') ach('broke'); if (PROF.games >= 10) ach('veteran');
+    if (kind === 'timeout') { if (S.job && S.job.warn) ach('edge'); if (S.npcs.filter(n => n.role === 'partner').length === 1) ach('loyal'); if (S.npcs.some(n => n.baby && !n.burned)) ach('parent'); if (S.score >= 1e6 && !S.everJob) ach('nojob'); if (S.score > 15000 && !S.scams && !S.dEver) ach('honest'); } }
+  if (firstEnd) { addScore(S.score); addRun(kind); }
   save(); draw(); showEnd(); }
 function showEnd() {
   const k = S.over, t = { arrest: ['Zatčen{p}', `Policie (${cn(S.city)}) tě dostala ${S.day}. den. Všechno, co jsi vzal{p}, je teď důkaz.${S.log[0] && /úplatek/.test(S.log[0].m) ? ' A k tomu pokus o podplacení veřejného činitele.' : ''}`], broke: ['Na mizině', 'Dluhy tě dohnaly dřív než policie.'], timeout: ['Měsíc je za tebou', `Přežil{p} jsi ${DAYS} dní, aniž by tě dostali. Hotovost ${fmt(S.money)}${S.loan ? `, mínus nesplacený úvěr ${fmt(S.loan.amt)}` : ''}${S.assets && S.assets.flats ? `, plus byty ${fmt(S.assets.flats)}` : ''}${S.assets && S.assets.furn ? `, plus nábytek ${fmt(S.assets.furn)}` : ''}${S.assets && S.assets.items ? `, plus věci za výkupní cenu zastavárny ${fmt(S.assets.items)}` : ''}.`], border: ['Chycen na hranici', `Tvůj falešný pas celníka nepřesvědčil. Cíl: ${S.dest}.`], escape: ['Útěk se povedl', `Proklouzl{p} jsi do zahraničí (${S.dest}) s ${fmt(S.money)}. Jsi voln{py}.`] }[k];
   const sc = scores(), rank = sc.findIndex(x => x.v === S.score) + 1;
-  modal(`<h2>${t[0]}</h2><p>${t[1]}</p><p style="font-size:22px"><b>Skóre: ${fmt(S.score || 0)}</b>${S.score && rank === 1 ? ' – nový rekord!' : ''}</p>${S.over !== 'timeout' ? '<p class="mute">Skóre se počítá jen tomu, kdo vydrží celý měsíc na svobodě. Ve vězení ti peníze nepomůžou.</p>' : ''}
+  modal(`<h2>${t[0]}</h2><p>${t[1]}</p><p style="font-size:22px"><b>Skóre: ${fmt(S.score || 0)}</b>${S.score && rank === 1 ? ' – nový rekord!' : ''}</p>${S.runAch && S.runAch.length ? `<h3>Úspěchy v této hře (${S.runAch.length})</h3><div class="ra big">${achIcons(S.runAch)}</div>` : ''}${S.over !== 'timeout' ? '<p class="mute">Skóre se počítá jen tomu, kdo vydrží celý měsíc na svobodě. Ve vězení ti peníze nepomůžou.</p>' : ''}
   ${ONLINE ? `<h3>Světový žebříček</h3><p id="wsub" class="mute"></p>${lbBox()}` : ''}<h3>${ONLINE ? 'Tvoje nejlepší hry na tomhle zařízení' : 'Žebříček'}</h3><ol>${sc.slice(0, 5).map(x => `<li>${fmt(x.v)} <span class="mute">(${x.d}. den, ${x.t})</span></li>`).join('')}</ol><p class="mute">Dní: ${S.day} · Velkých podvodů: ${S.scams} · Ukradeno: ${fmt(S.stolen)} · Kasino celkem: ${fmt(S.casinoNet)}</p><div class="acts"><button class="main" data-new="1">Nová hra</button><button data-close="1">Rozhlédnout se</button></div>`);
   if (ONLINE) (async () => {
     const ws = $('wsub'), a = acc(), ok = S.over === 'timeout' && S.score > 0;
@@ -2634,8 +2682,8 @@ function answerQ(i) {
   if (IQ.i < IQ.qs.length) { modal(`<h2>Výslech</h2><p>${txt}</p><p class="mute">Skóre: ${IQ.score}</p><div class="acts"><button class="main" data-iqnext="1">Další otázka</button></div>`); return; }
   const { x, score, notes } = IQ; IQ = null; S.sum = S.sum.filter(y => y !== x);
   let t, out;
-  if (score >= 4) { addH(S.city, -20); wanted(-5); t = 'Nevinen'; out = 'Detektiv zavírá spis: „Nemáme na vás nic. Můžete jít.“ Pozornost policie −20, hledanost −5.'; log('Výslech: obvinění se nepotvrdilo. Jsi voln{py}.', 'good'); }
-  else if (score >= 1) { addH(S.city, -5); t = 'Nedostatek důkazů'; out = '„Zatím vás pustíme. Ale budeme vás sledovat.“ Pozornost policie −5.'; log('Výslech: pro nedostatek důkazů propuštěn.'); }
+  if (score >= 4) { addH(S.city, -20); wanted(-5); t = 'Nevinen'; ach('silent'); out = 'Detektiv zavírá spis: „Nemáme na vás nic. Můžete jít.“ Pozornost policie −20, hledanost −5.'; log('Výslech: obvinění se nepotvrdilo. Jsi voln{py}.', 'good'); }
+  else if (score >= 1) { addH(S.city, -5); t = 'Nedostatek důkazů'; ach('silent'); out = '„Zatím vás pustíme. Ale budeme vás sledovat.“ Pozornost policie −5.'; log('Výslech: pro nedostatek důkazů propuštěn.'); }
   else { const big = x.amt >= 3e5, fine = big ? Math.round(x.amt * .5 / 1000) * 1000 : 10000; addH(S.city, big ? 60 : 35); wanted(big ? 20 : 10); S.money -= fine; t = 'Obviněn{p}'; out = `${big ? 'Soud ti zmrazil účty a zabavil ' + fmt(fine) + '.' : 'Dostáváš pokutu 10 000 Kč.'} Spis jde na státní zastupitelství. Pozornost policie +${big ? 60 : 35}, hledanost +${big ? 20 : 10}.`; log('Výslech dopadl špatně: pokuta a obvinění.', 'bad'); }
   modal(`<h2>${t}</h2><p>${out}</p><details><summary class="mute">Průběh výslechu (skóre ${score})</summary><ul>${notes.map(z => `<li>${z}</li>`).join('')}</ul></details><div class="acts"><button class="main" data-close="1">Odejít ze stanice</button></div>`);
   checkHeat(); save(); draw();
@@ -2671,7 +2719,7 @@ addEventListener('message', e => {
   const d = e.data; if (!d || !d.grifterTable || !tcfg) return;
   if (d.type === 'result' && S.table && S.table.kind === 'herna' && !S.table.done) {
     const t = S.table; t.done = true; const pot = Math.round(t.stake * t.n * .9 / 100) * 100;
-    if (d.win) { S.money += pot; log(`Prší v herně: vyhráváš bank ${fmt(pot)} (čistě +${fmt(pot - t.stake)}, herna si vzala 10 %).`, 'good'); }
+    if (d.win) { S.money += pot; if (pot >= 5e4) ach('prsi'); log(`Prší v herně: vyhráváš bank ${fmt(pot)} (čistě +${fmt(pot - t.stake)}, herna si vzala 10 %).`, 'good'); }
     else log(`Prší v herně: prohra, sázka ${fmt(t.stake)} je pryč.`, 'bad');
     save(); drawStats();
   }
@@ -2680,13 +2728,13 @@ addEventListener('message', e => {
   if (d.type === 'more') { const ok = S.ap >= 1 && !S.over; if (ok) { S.ap--; save(); drawStats(); } $('tf').contentWindow.postMessage({ grifterMore: ok }, '*'); }
   if (d.type === 'result' && S.table && S.table.kind === 'pub' && !S.table.done) {
     const o = S.table.o; S.table.done = true;
-    let n = S.npcs.find(x => x.name === o.opp && x.city === S.city); if (!n) n = npc('friend', 22, { name: o.opp, f: o.f });
-    if (d.win) { PROF.pubWins++; saveProf(); if (PROF.pubWins >= 10) ach('pub10'); if (o.kind === 'puzzle' && o.diff === 'expert') ach('expert'); S.money += o.stake * 2; tr(n, 8); log(`Výhra (${o.title}), soupeř: ${o.opp}. +${fmt(o.stake)}. ${first(n)} tě teď respektuje.`, 'good'); }
+    let n = S.npcs.find(x => x.name === o.opp && x.city === S.city); if (!n) { n = npc('friend', 22, { name: o.opp, f: o.f }); ach('pubfirst'); }
+    if (d.win) { PROF.pubWins++; saveProf(); if (S.pubDay !== S.day) { S.pubDay = S.day; S.pubN = 0; } if (++S.pubN >= 3) ach('pubking'); if (PROF.pubWins >= 10) ach('pub10'); if (o.kind === 'puzzle' && o.diff === 'expert') ach('expert'); S.money += o.stake * 2; tr(n, 8); log(`Výhra (${o.title}), soupeř: ${o.opp}. +${fmt(o.stake)}. ${first(n)} tě teď respektuje.`, 'good'); }
     else { tr(n, 12); log(`Prohra (${o.title}), soupeř: ${o.opp}. −${fmt(o.stake)}. ${first(n)} má z tebe skvělou náladu.`, 'bad'); }
     save(); drawStats();
   }
   if (d.type === 'leave') {
-    if (S.table && S.table.kind === 'casino') { const back = Math.round((d.chips != null ? d.chips : S.table.chips) * RATE); S.money += back; if (back - S.table.buy >= 1e5) ach('jackpot'); S.casinoNet += back - S.table.buy; log(`Vyplaceno u stolu ${(TABLES.find(t => t[0] === S.table.game) || [0, S.table.game === 'platynko' ? 'Plátýnko' : S.table.game])[1]}: ${fmt(back)} (${back >= S.table.buy ? '+' : '−'}${fmt(Math.abs(back - S.table.buy))}).`, back >= S.table.buy ? 'good' : 'bad'); }
+    if (S.table && S.table.kind === 'casino') { const back = Math.round((d.chips != null ? d.chips : S.table.chips) * RATE); S.money += back; if (back - S.table.buy >= 1e5) ach('jackpot'); if (S.table.buy >= 1000 && back >= S.table.buy * 2) ach('double'); S.casinoNet += back - S.table.buy; log(`Vyplaceno u stolu ${(TABLES.find(t => t[0] === S.table.game) || [0, S.table.game === 'platynko' ? 'Plátýnko' : S.table.game])[1]}: ${fmt(back)} (${back >= S.table.buy ? '+' : '−'}${fmt(Math.abs(back - S.table.buy))}).`, back >= S.table.buy ? 'good' : 'bad'); }
     S.table = null; closeTable(); save(); draw(); if (S.place === 'cardroom') maybe([TICKET_EV], .2); else maybe(S.place === 'casino' ? EV.casino : EV.pub, S.place === 'casino' ? .4 : .25);
   }
 });
@@ -2938,7 +2986,7 @@ document.addEventListener('click', e => {
   if (d.csend) return contactSend();
   if (d.sleepask) { if (S.over || S.bribe) return; const n = S.ap, u = n === 1 ? 'úsek' : n < 5 ? 'úseky' : 'úseků', cost = hasFlat() ? '' : ` Tady nemáš byt, takže přespíš v hotelu za ${fmt(hotelPrice(S.city))}.`;
     return modal(`<h2>🌙 Jít spát?</h2><p>Ještě ti dnes ${n === 1 ? 'zbývá' : 'zbývají'} <b>${n} ${u}</b> času. Když půjdeš spát teď, propadnou a začne den ${Math.min(S.day + 1, DAYS)}.${cost}</p><div class="acts"><button class="main" data-sleepok="1">Ano, jít spát</button><button data-close="1">Ještě ne</button></div>`); }
-  if (d.sleepok) { closeModal(); if (S.over || S.bribe) return; log(`Jdeš spát dřív, ${S.ap === 1 ? 'zbýval ti 1 úsek' : S.ap < 5 ? `zbývaly ti ${S.ap} úseky` : `zbývalo ti ${S.ap} úseků`} dne.`); return endDay(); }
+  if (d.sleepok) { closeModal(); if (S.over || S.bribe) return; if (S.ap >= 4) ach('sleeper'); log(`Jdeš spát dřív, ${S.ap === 1 ? 'zbýval ti 1 úsek' : S.ap < 5 ? `zbývaly ti ${S.ap} úseky` : `zbývalo ti ${S.ap} úseků`} dne.`); return endDay(); }
   if (d.menu) return mainMenu();
   if (d.menuplay) { closeModal(); return gate(); }
   if (d.menuend) return showEnd();
@@ -2967,12 +3015,12 @@ document.addEventListener('click', e => {
   if (d.phonebuy) { const i = +d.phonebuy, ph = PHONES[i]; if (S.money < ph[1] || i <= (S.phoneLvl || 0)) return; S.money -= ph[1]; const used = msgMax() - msgLeft(); S.phoneLvl = i; if (S.msgDay === S.day) S.msgLeft = Math.max(0, msgMax() - used); log(`Nový telefon: ${ph[0]} (${ph[2]} zpráv denně).`, 'good'); save(); return draw(); }
   if (d.hi) { const n = npcById(+d.hi); if (!useMsg()) return notice('Žádné zprávy', `Na dnešek ti došly zprávy (${msgMax()}/${msgMax()}).`); S.th[n.id].msgs.push({ w: 'me', t: pgx(pick(['ahoj :)', 'čau, co děláš?', 'hej, myslel{p} jsem na tebe', 'jak se máš?'])) }); text(n); save(); return draw(); }
   if (d.meet) return meetup(npcById(+d.meet));
-  if (d.furn) { const f = FURN[d.furn]; if (S.money < f[1] || own(d.furn)) return; S.money -= f[1]; (S.home[S.city] = S.home[S.city] || {})[d.furn] = true; log(`Koupeno do bytu: ${f[0]} (−${fmt(f[1])}).`, 'good'); save(); return draw(); }
+  if (d.furn) { const f = FURN[d.furn]; if (S.money < f[1] || own(d.furn)) return; S.money -= f[1]; (S.home[S.city] = S.home[S.city] || {})[d.furn] = true; if (Object.keys(FURN).every(f => S.home[S.city][f])) ach('cozy'); log(`Koupeno do bytu: ${f[0]} (−${fmt(f[1])}).`, 'good'); save(); return draw(); }
   if (d.block) { const n = npcById(+d.block); n.blocked = true; n.blockedDay = S.day; n.blockWait = RI(2, 4); S.th[n.id].pending = null; S.th[n.id].msgs.push({ w: 'sys', t: 'Zablokoval{p} jsi tento kontakt.' }); log(`Zablokoval{p} jsi: ${n.name}.${n.owed ? ` Dlužíš ${fmt(n.owed)}. Až se ti nedovolá, půjde na policii.` : ''}`, n.owed ? 'bad' : ''); save(); return draw(); }
   if (d.unblock) { const n = npcById(+d.unblock); n.blocked = false; tr(n, -10); S.th[n.id].msgs.push({ w: 'sys', t: 'Odblokováno.' }); text(n); save(); return draw(); }
   if (d.dopp) return doppel(false);
   if (d.doppok) { closeModal(); return doppel(true); }
-  if (d.law != null) { const l = LAWYERS[+d.law]; if (S.money < l[1] || S.lawDay === S.day) return; S.money -= l[1]; S.lawDay = S.day; addH(S.city, -l[2]); wanted(-l[3]); if (l[4]) for (const c of C) if (c[0] !== S.city) addH(c[0], -l[4]); S.lawyer = { name: l[0], b: l[5], until: S.day + 7 }; log(`${l[0]} (−${fmt(l[1])}) zatahal za nitky: pozornost policie −${l[2]}${l[3] ? `, hledanost −${l[3]}` : ''}${l[4] ? `, ostatní města −${l[4]}` : ''}.`, 'good'); save(); return draw(); }
+  if (d.law != null) { const l = LAWYERS[+d.law]; if (S.money < l[1] || S.lawDay === S.day) return; S.money -= l[1]; ach('lawyer'); S.lawDay = S.day; addH(S.city, -l[2]); wanted(-l[3]); if (l[4]) for (const c of C) if (c[0] !== S.city) addH(c[0], -l[4]); S.lawyer = { name: l[0], b: l[5], until: S.day + 7 }; log(`${l[0]} (−${fmt(l[1])}) zatahal za nitky: pozornost policie −${l[2]}${l[3] ? `, hledanost −${l[3]}` : ''}${l[4] ? `, ostatní města −${l[4]}` : ''}.`, 'good'); save(); return draw(); }
   if (d.int) { const x = S.sum.find(y => y.id === +d.int); if (x) interrogate(x); return; }
   if (d.iq != null) return answerQ(+d.iq);
   if (d.iqnext) return askQ();
@@ -3001,18 +3049,18 @@ document.addEventListener('click', e => {
   if (d.sit) return sitCasino(d.sit, Math.floor(S.money));
   if (d.prsi) return playPrsi(+d.prsi);
   if (d.buycar) { const k = d.buycar, mc = myCar(), pay = CARS[k][1] - (mc ? carTrade(mc) : 0); if (S.money < pay) return notice('Málo peněz', `Na ${CARS[k][0]} potřebuješ ${fmt(pay)}.`);
-    S.money -= pay; if (mc) S.inv[mc] = 0; giveItem(k); S.carPaid = CARS[k][1]; log(mc ? `Vyměnil{p} jsi ${CARS[mc][0]} za ${CARS[k][0]} (${pay >= 0 ? 'doplatek ' + fmt(pay) : 'dostal{p} jsi ' + fmt(-pay)}).` : `Koupil{p} sis ${CARS[k][0]} za ${fmt(pay)}.`, 'good'); if (drugLoad() > capacity()) log('Pozor: všechno zboží se ti do nového auta nevejde.', 'bad'); save(); draw(); return; }
+    S.money -= pay; if (mc) S.inv[mc] = 0; giveItem(k); S.carPaid = CARS[k][1]; if (k === 'carX') ach('porsche'); if (mc && (S.carTrades = (S.carTrades || 0) + 1) >= 3) ach('flipper'); log(mc ? `Vyměnil{p} jsi ${CARS[mc][0]} za ${CARS[k][0]} (${pay >= 0 ? 'doplatek ' + fmt(pay) : 'dostal{p} jsi ' + fmt(-pay)}).` : `Koupil{p} sis ${CARS[k][0]} za ${fmt(pay)}.`, 'good'); if (drugLoad() > capacity()) log('Pozor: všechno zboží se ti do nového auta nevejde.', 'bad'); save(); draw(); return; }
   if (d.sellcar) { const k = d.sellcar; if (!inv(k)) return; const v = carBack(k); S.inv[k] = 0; S.carPaid = 0; S.money += v; log(`Prodal{p} jsi ${CARS[k][0]} za ${fmt(v)}.`); save(); draw(); return; }
-  if (d.buy) { const it = ITEMS[d.buy]; if (S.money < it[1]) return notice('Málo peněz', 'Na to nemáš.'); S.money -= it[1]; giveItem(d.buy); if (d.buy === 'goldwatch') ach('watch'); log(`Koupeno: ${it[0]} za ${fmt(it[1])}.`); save(); draw(); return maybe(EV.pawn, .12); }
+  if (d.buy) { const it = ITEMS[d.buy]; if (S.money < it[1]) return notice('Málo peněz', 'Na to nemáš.'); S.money -= it[1]; giveItem(d.buy); if (d.buy === 'goldwatch') ach('watch'); if (Object.keys(ITEMS).filter(k => !NOCOLLECT.includes(k)).every(k => inv(k))) ach('collector'); log(`Koupeno: ${it[0]} za ${fmt(it[1])}.`); save(); draw(); return maybe(EV.pawn, .12); }
   if (d.sell) { const it = ITEMS[d.sell]; giveItem(d.sell, -1); S.money += Math.round(it[1] * .45); log(`Prodáno: ${it[0]} za ${fmt(it[1] * .45)}.`); save(); return draw(); }
   if (d.tr) { const [k, n] = d.tr.split(':'); return trade(k, +n); }
   if (d.tq) { const [k, v] = d.tq.split(':'); DQ[k] = Math.max(1, v === 'max' ? dMaxBuy(k) || 1 : v === 'all' ? dHave(k) || 1 : (DQ[k] || 5) + +v); const inp = document.querySelector(`[data-tqi="${k}"]`); if (inp) inp.value = DQ[k]; return dLabels(k); }
   if (d.tb) return trade(d.tb, Math.max(1, DQ[d.tb] || 5));
   if (d.ts) return trade(d.ts, -Math.max(1, Math.min(DQ[d.ts] || 5, dHave(d.ts)) || 1));
-  if (d.loan) { if (!spend(1)) return; const a = +d.loan; S.money += a; S.loan = { amt: Math.round(a * 1.15), due: S.day + 7 }; log(`Bankovní úvěr: +${fmt(a)}. Do ${S.day + 7}. dne vracíš ${fmt(a * 1.15)}.`); save(); draw(); return maybe(EV.bank, .3); }
+  if (d.loan) { if (!spend(1)) return; const a = +d.loan, cr0 = credit(); if (a >= cr0.cap) ach('loanmax'); if (cr0.parts.some(x => /zástav|auto/i.test(x[0]))) ach('collat'); S.money += a; S.loan = { amt: Math.round(a * 1.15), due: S.day + 7 }; log(`Bankovní úvěr: +${fmt(a)}. Do ${S.day + 7}. dne vracíš ${fmt(a * 1.15)}.`); save(); draw(); return maybe(EV.bank, .3); }
   const a = d.a;
   if (a === 'sleep') { closeModal(); return endDay(); }
-  if (a === 'buyflat') { const pr = flatPrice(S.city); if (S.money < pr || hasFlat()) return; S.money -= pr; S.flats[S.city] = true; log(`Koupil{p} jsi byt (${cn(S.city)}) za ${fmt(pr)}. Konec hotelů.`, 'good'); save(); return draw(); }
+  if (a === 'buyflat') { const pr = flatPrice(S.city); if (S.money < pr || hasFlat()) return; S.money -= pr; S.flats[S.city] = true; if (Object.keys(S.flats).filter(c => S.flats[c]).length >= 3) ach('mogul'); log(`Koupil{p} jsi byt (${cn(S.city)}) za ${fmt(pr)}. Konec hotelů.`, 'good'); save(); return draw(); }
   if (a === 'stash') { if (!hasFlat()) return; const st = S.stash[S.city] = S.stash[S.city] || {}; for (const k in S.drugs) st[k] = (st[k] || 0) + S.drugs[k]; S.drugs = {}; log('Zboží jsi schoval{p} doma pod podlahou.'); save(); return draw(); }
   if (a === 'unstash') { const st = S.stash[S.city] || {}; for (const k in st) giveDrug(k, st[k]); S.stash[S.city] = {}; log('Zboží jsi vzal{p} ze skrýše.'); save(); return draw(); }
   if (a === 'low') return act(() => { addH(S.city, -RI(12, 20) * (own('tv') ? 2 : 1)); wanted(own('tv') ? -4 : -2); log('Zalezl{p} jsi, telefon vypnutý, závěsy zatažené. Pozornost policie klesá.'); });
@@ -3021,7 +3069,7 @@ document.addEventListener('click', e => {
   if (a === 'pubflirt') { if (S.money < 150) return notice('Bez peněz', 'Na drink nemáš.'); if (!spend(1)) return; S.money -= 150; save(); draw(); return pubFlirt(); }
   if (a === 'workflirt') return workFlirt();
   if (a === 'apply') return apply(S.place);
-  if (a === 'repayloan') { if (S.money < S.loan.amt) return notice('Málo peněz', 'Potřebuješ ' + fmt(S.loan.amt)); S.money -= S.loan.amt; log(`Úvěr splacen: ${fmt(S.loan.amt)}.`, 'good'); S.loan = null; save(); return draw(); }
+  if (a === 'repayloan') { if (S.money < S.loan.amt) return notice('Málo peněz', 'Potřebuješ ' + fmt(S.loan.amt)); S.money -= S.loan.amt; log(`Úvěr splacen: ${fmt(S.loan.amt)}.`, 'good'); S.loan = null; ach('repaid'); if (S.day >= DAYS && debtFree()) ach('lastday'); save(); return draw(); }
 });
 prices(); if (!S.log.length) incoming();
 (S.npcs || []).forEach(n => { if (n.role === 'colleague' && n.work && !n.wj && WORK[n.work]) { const m = n.known.includes('money'), w = n.wealth; colJob(n, n.work); if (m) n.wealth = w; } });
