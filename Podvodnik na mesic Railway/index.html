@@ -51,6 +51,7 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 .runs{display:grid;gap:8px}.run{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.run .rh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}.ra{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;font-size:13px}.ra .ri{font-size:12px;background:var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}.ra.big .ri{font-size:14px;padding:4px 10px}td .ra{justify-content:flex-end}td .ra .ri{font-size:11px}
 .pfacc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:14px}#pfN[readonly]{opacity:.75;cursor:not-allowed}
 .savebox{border:2px solid #e8b84f;border-radius:14px;padding:12px 14px;margin:10px 0;display:grid;gap:4px;background:rgba(232,184,79,.08)}.savebox span{font-size:14px}
+.pfname{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}.pfname .mute{font-size:13px}.pfname b{font-size:22px}
 </style></head><body>
 <style>
 header{padding:14px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
@@ -702,7 +703,7 @@ function profModal(first) {
   const st = (l, v) => `<div class="pfst"><b>${v}</b><span>${l}</span></div>`;
   modal(`<h2>${first ? 'Vítej v podsvětí! Kdo jsi?' : 'Profil hráče'}</h2>
     ${ONLINE && !first ? `<div class="pfacc">${a ? `<span>🔑 Přihlášen{p} jako <b>${esc(a.name)}</b></span><button class="sm" data-logout="1">Odhlásit</button>` : `<span>Nejsi přihlášen{p}. Účet potřebuješ do žebříčku a k přátelům.</span><button class="sm main" data-account="1">Přihlásit se / nový účet</button>`}</div>` : ''}
-    <div class="accf"><label>Jméno${lk ? ' <span class="tag">podle účtu, nejde změnit</span>' : ''}<input id="pfN" maxlength="20" placeholder="Jak ti říkají" value="${esc(D.name)}" ${lk ? 'readonly' : ''}></label></div>
+    ${lk ? `<p class="pfname"><span class="mute">Jméno</span><b>${esc(lk)}</b></p>` : `<div class="accf"><label>Jméno<input id="pfN" maxlength="20" placeholder="Jak ti říkají" value="${esc(D.name)}"></label></div>`}
     <p style="margin:10px 0 4px"><b>Hraješ za</b></p><div class="acts" style="margin-top:0">${['m', 'f'].map(x => `<button class="sm ${D.g === x ? 'main' : ''}" data-pfg="${x}">${x === 'm' ? 'Muže' : 'Ženu'}</button>`).join('')}</div>
     <p class="mute" style="font-size:13px">${D.g === 'f' ? 'Na seznamce ti budou psát muži.' : 'Na seznamce ti budou psát ženy.'}</p>
     <p class="mute" style="font-size:13px">Gay a bi postavy jsme zatím do hry nedali. Každá další varianta znamenala přepsat a hlídat stovky rozhovorů a reakcí a způsobovalo to v textech moc problémů, proto jsme se zatím rozhodli bez nich. Všem, kdo by je chtěli, se omlouváme ❤</p>
