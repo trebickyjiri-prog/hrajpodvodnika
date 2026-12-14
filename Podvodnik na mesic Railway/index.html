@@ -2493,9 +2493,21 @@ function scam(n) {
     if (n.burned) { S.th[n.id].pending = null; S.th[n.id].msgs.push({ w: 'sys', t: 'Tento kontakt si tě zablokoval.' }); }
   });
 }
+/* personál se obměňuje: v restauraci (bar) každých 6 směn, jinde každých 10 někdo nastoupí, nebo dostane výpověď */
+function staffChange(w) {
+  const mates = S.npcs.filter(n => n.role === 'colleague' && !n.boss && !n.burned && n.work === w.place && n.city === w.city);
+  const bs = bossOf(), who = bs ? `${bs.f ? 'Šéfová' : 'Šéf'} ${first(bs)}` : 'Vedení';
+  if (mates.length > 1 && (mates.length >= 5 || chance(.5))) {
+    const n = pick(mates); n.role = 'friend'; n.work = null; n.job = `dřív ${n.job.split(' · ')[0]}, teď bez práce`; n.wealth = Math.round(n.wealth * .85 / 1000) * 1000;
+    log(`${who} dal${bs && bs.f ? 'a' : ''} výpověď: ${n.name} v práci končí. Číslo na ${n.f ? 'ni' : 'něj'} ti zůstalo, kolegou už ale není.`, 'bad');
+  } else {
+    const c = npc('colleague', RI(10, 20) + (inv('suit') ? 6 : 0), { work: w.place, city: w.city }); colJob(c, w.place);
+    log(`Do práce nastoupil${c.f ? 'a' : ''} ${c.name} (${c.job.split(' · ')[0]}). Máš ${c.f ? 'ji' : 'ho'} v telefonu.`, 'good');
+  }
+}
 function work() {
   const w = S.job; if (!w || w.place !== S.place || w.city !== S.city) return;
-  act(() => { let p = w.pay; if (w.place === 'restaurant') p += RI(0, 12) * 100; S.money += p; w.shifts = (w.shifts || 0) + 1; if (w.shifts >= 15 && !w.warn) ach('emp'); for (const n of colleagues()) if (n.work === w.place) tr(n, RI(2, 5)); const bs = bossOf(); if (bs) tr(bs, 1); log(`Odpracoval{p} jsi směnu (${w.name}): +${fmt(p)}.`, 'good'); });
+  act(() => { let p = w.pay; if (w.place === 'restaurant') p += RI(0, 12) * 100; S.money += p; w.shifts = (w.shifts || 0) + 1; if (w.shifts >= 15 && !w.warn) ach('emp'); for (const n of colleagues()) if (n.work === w.place) tr(n, RI(2, 5)); const bs = bossOf(); if (bs) tr(bs, 1); log(`Odpracoval{p} jsi směnu (${w.name}): +${fmt(p)}.`, 'good'); if (w.shifts % (w.place === 'restaurant' ? 6 : 10) === 0) staffChange(w); });
   if (!S.over && S.job && S.wevDay !== S.day) { S.wev = S.wev || []; const all = EV.work.map(f => f()).filter(Boolean), pool = all.filter(e => !S.wev.includes(e.t)), e = pick(pool.length ? pool : all); if (e) { S.wevDay = S.day; S.wev.push(e.t); if (S.wev.length > 6) S.wev.shift(); const be = bgEvent(e); event(() => be); } }
 }
 function apply(k) {
