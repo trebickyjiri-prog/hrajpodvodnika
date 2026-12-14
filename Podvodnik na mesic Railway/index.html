@@ -310,7 +310,7 @@ const ACH = {
   watch: ['⌚', 'Boháč', 'Kup si drahé hodinky.'],
   dopp: ['🎭', 'Dvojník', 'Hoď všechno na svého dvojníka.'],
   veteran: ['🎖️', 'Veterán', 'Odehraj 10 her.'],
-  vip: ['👑', 'VIP', 'Pořiď si předplatné Hráč nebo Bez limitu.'],
+  vip: ['☕', 'Dobrá duše', 'Podpoř hru příspěvkem (v hlavním menu → Podpora).'],
   loanmax: ['🏦', 'Na dluh', 'Vezmi si v bance nejvyšší úvěr, jaký ti dají.'],
   collat: ['🏘️', 'Zástava', 'Získej vyšší úvěr díky bytu nebo autu.'],
   repaid: ['🧾', 'Čistý stůl', 'Splať bance celý úvěr.'],
@@ -525,7 +525,8 @@ function homeShow(view, arg) {
           <li>Vlož adresu tlačítkem Kopírovat výše, nebo naskenuj QR kód.</li>
           <li>Zadej částku, aspoň 1 USDT. Burza si k ní přičte poplatek za síť Ethereum (obvykle pár dolarů), ukáže ti ho před potvrzením.</li>
           <li>Zkontroluj adresu a síť a potvrď. Platba obvykle dorazí do pár minut.</li></ol>
-        <p class="tag">Před odesláním zkontroluj, že adresa sedí znak po znaku. Krypto platby se nedají vrátit. Děkujeme! 🎩</p>` : '<p class="mute">Možnosti podpory brzy doplníme.</p>'}
+        <p class="tag">Před odesláním zkontroluj, že adresa sedí znak po znaku. Krypto platby se nedají vrátit. Děkujeme! 🎩</p>
+        <div class="acts"><button data-donated="1">${PROF.ach.vip ? 'Díky za podporu! ❤️' : pgx('Už jsem přispěl{p} ❤️')}</button></div>` : '<p class="mute">Možnosti podpory brzy doplníme.</p>'}
     </div>${hback}`;
   } else if (homeView === 'admin') {
     body = `<div class="hcard adm"><h2>🛠️ Hráči</h2><div id="admList"><p class="mute">Načítám…</p></div></div>${hback}`;
@@ -2988,6 +2989,7 @@ document.addEventListener('click', e => {
   if (d.pclose) { $('phone').classList.remove('on'); return; }
   if (d.gi != null) return guide(+d.gi);
   if (d.home) return homeShow(d.home);
+  if (d.donated) { if (!PROF.ach.vip) { ach('vip'); toast('Moc děkujeme za podporu! ❤️'); } return homeShow('support'); }
   if (d.copy) { const t = d.copy, ok = () => toast('Adresa zkopírována'); try { navigator.clipboard.writeText(t).then(ok, () => { selCopy(); }); } catch (e) { selCopy(); } return; }
   if (d.hplay) return homePlay();
   if (d.hlb) { homeLb = d.hlb; return homeShow('lb'); }
