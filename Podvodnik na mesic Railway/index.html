@@ -108,7 +108,7 @@ table.mk{width:100%;border-collapse:collapse;font-size:14px}.mk td,.mk th{paddin
 </main>
 <section class="lower"><div class="box"><h2 style="font-size:22px">Spis</h2><div id="log"></div></div></section>
 <style>
-.ov{position:fixed;inset:0;background:rgba(12,4,8,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.ov.on{display:flex}
+.ov{position:fixed;inset:0;background:rgba(12,4,8,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.ov.on{display:flex}#modal.top{z-index:40}
 .ov .box{max-width:520px;width:100%;max-height:calc(100dvh - 28px);overflow:auto}.ov h2{font-size:26px;margin-bottom:8px}
 .choices{display:grid;gap:8px;margin-top:12px}.choices button{text-align:left}
 #phone{position:fixed;right:max(2vw,10px);bottom:10px;top:10px;width:min(420px,calc(100vw - 20px));background:#120a0e;border-radius:34px;padding:12px;z-index:15;display:none;box-shadow:0 20px 60px rgba(0,0,0,.45)}
@@ -2716,13 +2716,36 @@ function answerQ(i) {
 
 /* ---------- stoly (hry z Play Some) ---------- */
 let tcfg = null;
+/* ---------- dorovnání sázky u stolu: prodej věcí přímo v kasinu ---------- */
+let TOPN = 0;
+const tuItems = () => Object.keys(ITEMS).filter(i => inv(i) > 0).map(i => ['item:' + i, ITEMS[i][0], Math.round(ITEMS[i][1] * .45), inv(i)]).concat(myCar() ? [['car', '🚗 ' + CARS[myCar()][0], carBack(myCar()), 1]] : []);
+function topupShow() {
+  const cash = Math.min(Math.max(0, Math.floor(S.money)), Math.ceil(TOPN / 100) * 100), its = tuItems();
+  modal(`<h2>💍 Chybí ti ${fmt(TOPN)}</h2><p>Pit boss se nakloní: „Nejste první, komu u stolu došly žetony. Co máte u sebe?“ Věci vykoupí za cenu zastavárny a peníze ti hned přinesou v žetonech na stůl.</p>
+    ${S.money >= 100 ? `<div class="offer"><span><b>👛 Hotovost z peněženky</b><span class="tag">Máš u sebe ${fmt(S.money)}</span></span><button class="sm main" data-tu="cash">Přidat ${fmt(cash)}</button></div>` : ''}
+    ${its.length ? its.map(([k, n, v, c]) => `<div class="offer"><span><b>${n}</b>${c > 1 ? `<span class="tag">Máš ${c} ks</span>` : ''}</span><button class="sm ${v >= TOPN ? 'main' : ''}" data-tu="${k}">Prodat za ${fmt(v)}</button></div>`).join('') : '<p class="mute">U sebe nemáš nic, co by šlo prodat.</p>'}
+    <div class="acts"><button data-close="1">${its.length || S.money >= 100 ? 'Nechat to být' : 'Zavřít'}</button></div>`);
+  $('modal').classList.add('top');
+}
+function topupDo(k) {
+  if (!S.table || S.table.kind !== 'casino' || !$('tf').contentWindow) return closeModal();
+  let amt = 0, what = '';
+  if (k === 'cash') { amt = Math.min(Math.max(0, Math.floor(S.money)), Math.ceil(TOPN / 100) * 100); if (amt < 1) return; S.money -= amt; what = 'hotovost z peněženky'; }
+  else if (k === 'car') { const c = myCar(); if (!c) return; amt = carBack(c); S.inv[c] = 0; S.carPaid = 0; what = CARS[c][0]; }
+  else { const i = k.slice(5); if (!ITEMS[i] || !inv(i)) return; amt = Math.round(ITEMS[i][1] * .45); giveItem(i, -1); what = ITEMS[i][0]; }
+  S.table.buy += amt; S.table.chips = (S.table.chips || 0) + amt / RATE; TOPN = Math.max(0, TOPN - amt);
+  $('tf').contentWindow.postMessage({ grifterChips: amt / RATE }, '*');
+  log(k === 'cash' ? `U stolu dokoupeny žetony za ${fmt(amt)}.` : `U stolu prodáno: ${what} za ${fmt(amt)}, rovnou v žetonech.`);
+  save(); drawStats();
+  if (TOPN <= 0) { closeModal(); toast(`Žetony na stole: +${fmt(amt)}. Sázka je krytá.`); } else topupShow();
+}
 function openTable(cfg) { tcfg = cfg; $('tf').src = 'table.html'; $('tbl').classList.add('on'); }
 function closeTable() { $('tbl').classList.remove('on'); $('tf').src = 'about:blank'; tcfg = null; }
 function sitCasino(g, kc) {
   if (kc < 100) return notice('Prázdné kapsy', 'Nemáš u sebe žádnou hotovost.');
   if (!spend(1)) return;
   S.money -= kc; S.table = { kind: 'casino', game: g, chips: kc / RATE, buy: kc }; save(); draw();
-  openTable({ grifterStart: 1, mode: 'casino', game: g, buyin: kc / RATE, rate: RATE, me: 'Ty' });
+  openTable({ grifterStart: 1, mode: 'casino', game: g, buyin: kc / RATE, rate: RATE, me: 'Ty', topup: g === 'uth' });
 }
 function takeChallenge(o) {
   if (o.used) return; if (S.money < o.stake) return notice('Málo peněz', 'Na takovou sázku nemáš.');
@@ -2749,6 +2772,7 @@ addEventListener('message', e => {
     save(); drawStats();
   }
   if (d.type === 'ready') $('tf').contentWindow.postMessage(tcfg, '*');
+  if (d.type === 'topup' && S.table && S.table.kind === 'casino') { TOPN = Math.max(0, Math.ceil(+d.need || 0)); return topupShow(); }
   if (d.type === 'chips' && S.table && S.table.kind === 'casino') { S.table.chips = d.chips; save(); drawStats(); }
   if (d.type === 'more') { const ok = S.ap >= 1 && !S.over; if (ok) { S.ap--; save(); drawStats(); } $('tf').contentWindow.postMessage({ grifterMore: ok }, '*'); }
   if (d.type === 'result' && S.table && S.table.kind === 'pub' && !S.table.done) {
@@ -2978,7 +3002,7 @@ function drawPhone() {
 }
 function draw() { const b = scores()[0]; $('best').innerHTML = b ? `Rekord: <b>${fmt(b.v)}</b>.` : ''; drawStats(); drawMap(); drawPlace(); drawLog(); drawPhone(); if (S.place === 'park') Object.keys(DRUGS).forEach(dLabels); }
 function modal(h) { $('mbox').innerHTML = h; $('modal').classList.add('on'); }
-function closeModal() { $('modal').classList.remove('on'); }
+function closeModal() { $('modal').classList.remove('on', 'top'); }
 function notice(t, d) { modal(`<h2>${t}</h2><p>${d}</p><div class="acts"><button class="main" data-close="1">OK</button></div>`); }
 
 document.addEventListener('click', e => {
@@ -2994,6 +3018,7 @@ document.addEventListener('click', e => {
   if (d.bribe) { const v = +($('bribeAmt') || {}).value; return bribeTry(v); }
   if (d.bribeq) return bribeTry(+d.bribeq);
   if (d.bribeno) { S.bribe = null; S.arrestFinal = true; closeModal(); return end('arrest'); }
+  if (d.tu) return topupDo(d.tu);
   if (d.close) { closeModal(); const f = closeAfter; closeAfter = null; if (f) f(); return; }
   if (d.restart) return modal(`<h2>Začít znovu?</h2><p>Současná hra se smaže a začneš znovu v Praze s 15 000 Kč. Žebříček skóre zůstane.${PAY ? ' Nová hra se počítá do dnešních her.' : ''}</p><div class="acts"><button class="bad" data-new="1">Ano, nová hra</button><button data-close="1">Ne</button></div>`);
   if (d.new) { S = fresh(); closeModal(); homeHide(); save(); draw(); if (!PROF.setup) return profModal(true); if (PAY) gate(); return; }

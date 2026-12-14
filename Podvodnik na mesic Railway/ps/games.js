@@ -4804,6 +4804,8 @@ GAMES.uth = (() => {
         if (s.phase === 'pre') controls = `<div class="row bjbtns"><button class="btn ghost" data-a="check">${tr('Check', 'Čekat')}</button>${btn(3, tr('Bet 3×', 'Vsadit 3×'))}${btn(4, tr('Bet 4×', 'Vsadit 4×'))}</div>`;
         else if (s.phase === 'flop') controls = `<div class="row bjbtns"><button class="btn ghost" data-a="check">${tr('Check', 'Čekat')}</button>${btn(2, tr('Bet 2×', 'Vsadit 2×'))}</div>`;
         else controls = `<div class="row bjbtns"><button class="btn ghost" data-a="fold">${tr('Fold', 'Složit')}</button>${btn(1, tr('Bet 1×', 'Vsadit 1×'))}</div>`;
+        const topM = s.phase === 'pre' ? 4 : s.phase === 'flop' ? 2 : 1, short = a * topM - s.bank[p];
+        if (ctx.topUp && short > 0) controls += `<div class="row bjbtns"><button class="btn ghost" data-a="topup">💍 ${tr(`Short ${fmtU(short)} for ${topM}× — sell belongings`, `Na ${topM}× chybí ${fmtU(short)} — prodat věci`)}</button></div>`;
         controls += who;
       }
     }
@@ -4826,6 +4828,7 @@ GAMES.uth = (() => {
       const a = e.target.closest('[data-a]'); if (!a || a.disabled) return;
       const k = a.dataset.a;
       if (k === 'clr') { if (ui.utg === 'ante') ui.ua = 0; else ui.ut = 0; ctx.rerender(); return; }
+      if (k === 'topup') { const p = s.turn, topM = s.phase === 'pre' ? 4 : s.phase === 'flop' ? 2 : 1, short = s.boxes[p].ante * topM - s.bank[p]; if (ctx.topUp && short > 0) ctx.topUp(short); return; }
       const n = k === 'bet' ? act(s, s.turn, 'bet', { ante: ui.ua, trips: ui.ut }) : act(s, s.turn, k); if (n) ctx.commit(n);
     };
   }

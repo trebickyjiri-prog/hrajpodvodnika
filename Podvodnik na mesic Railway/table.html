@@ -55,7 +55,7 @@ const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 const deepMerge = (a, b) => { const o = Object.assign({}, a); for (const k in b) o[k] = isObj(b[k]) && isObj(a[k]) ? deepMerge(a[k], b[k]) : b[k]; return o; };
 const chips = st => L.G.coinChips ? L.G.coinChips(st) : st.bank[0];
 const fmt = n => Math.round(n).toLocaleString('cs-CZ');
-addEventListener('message', e => { const d = e.data; if (!d) return; if (d.grifterStart) start(d); if (d.grifterMore != null) { waitMore = false; if (d.grifterMore) { rounds = 0; noMore = false; } else noMore = true; render(); } });
+addEventListener('message', e => { const d = e.data; if (!d) return; if (d.grifterStart) start(d); if (d.grifterChips != null && L && L.c.mode === 'casino' && !L.done && +d.grifterChips > 0) { const ns = clone(L.state); ns.bank[0] += +d.grifterChips; L.state = ns; L.rev++; shown = chips(ns); render(); } if (d.grifterMore != null) { waitMore = false; if (d.grifterMore) { rounds = 0; noMore = false; } else noMore = true; render(); } });
 send({ type: 'ready' });
 
 function start(c) {
@@ -90,7 +90,8 @@ function ctx() {
     chip: (i, label, on) => `<span class="chip${on ? ' on' : ''}"><i style="background:${SEAT_COL[i % 6]}"></i>${esc(name(i))}${label ? ` <small>${esc(label)}</small>` : ''}</span>`,
     commit: ns => { if (L.done && L.c.mode !== 'casino') return; ns.drawOffer = null; set(ns); },
     merge: part => { if (L.done && L.c.mode !== 'casino') return; set(deepMerge(L.state, clone(part))); },
-    rerender: () => render()
+    rerender: () => render(),
+    topUp: L.c.mode === 'casino' && L.c.topup && !L.done ? need => send({ type: 'topup', need: Math.ceil(need) }) : null
   };
 }
 function set(ns) {
