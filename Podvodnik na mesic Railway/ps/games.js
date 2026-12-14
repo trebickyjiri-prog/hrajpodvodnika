@@ -2976,7 +2976,7 @@ GAMES.zoliky = (() => {
     const remove = cs => { for (const c of cs) { const i = h.indexOf(c); if (i < 0) return false; h.splice(i, 1); } return true; };
     if (s.phase === 'draw') {
       if (a === 'stock') { refill(s); if (!s.stock.length) return null; const c = s.stock.pop(); h.push(c); s.phase = 'play'; s.took = null; s.last = { k: 'stock', p }; return s; }
-      if (a === 'take') { if (!s.discard.length) return null; const c = s.discard.pop(); h.push(c); s.phase = 'play'; s.took = c; s.mustUse = s.laid[p] ? null : c; s.last = { k: 'take', p, c }; return s; }
+      if (a === 'take') { if (!s.discard.length) return null; const c = s.discard.pop(); h.push(c); s.phase = 'play'; s.took = c; s.mustUse = c; s.last = { k: 'take', p, c }; return s; }
       return null;
     }
     if (a === 'untake') { if (s.mustUse == null || !h.includes(s.mustUse)) return null; h.splice(h.indexOf(s.mustUse), 1); s.discard.push(s.mustUse); s.mustUse = null; s.took = null; s.phase = 'draw'; return s; }
@@ -2999,7 +2999,7 @@ GAMES.zoliky = (() => {
     if (!s.laid[p]) { if (a !== 'discard') return null; }
     if (a === 'meld') {
       const m = makeMeld(arg || []); if (!m || !arg.every(c => h.includes(c))) return null;
-      remove(arg); s.table.push(Object.assign({ id: s.nextId++, owner: p }, m)); s.last = { k: 'meld', p };
+      remove(arg); if (arg.includes(s.mustUse)) s.mustUse = null; s.table.push(Object.assign({ id: s.nextId++, owner: p }, m)); s.last = { k: 'meld', p };
       if (!h.length) return endRound(s, p);
       return s;
     }
@@ -3008,6 +3008,7 @@ GAMES.zoliky = (() => {
       const m = s.table[mi];
       if (a === 'layoff') { const nm = tryAdd(m, c); if (!nm) return null; remove([c]); s.table[mi] = Object.assign({ id: m.id, owner: m.owner }, nm); s.last = { k: 'layoff', p, c }; }
       else { const r = trySwap(m, c); if (!r) return null; remove([c]); h.push(r.joker); s.table[mi] = Object.assign({ id: m.id, owner: m.owner }, r.nm); s.last = { k: 'swap', p, c }; }
+      if (c === s.mustUse) s.mustUse = null;
       if (!h.length) return endRound(s, p);
       return s;
     }
@@ -3100,8 +3101,9 @@ GAMES.zoliky = (() => {
       const stVal = staged.reduce((a, m) => a + meldValue(makeMeld(m)), 0), stPure = staged.some(m => pureRun(makeMeld(m)));
       let prompt;
       if (!myTurn) prompt = `${tr('Turn:', 'Na tahu:')} ${esc(ctx.name(s.turn))}<span class="dots"></span>`;
-      else if (s.phase === 'draw') prompt = tr('Draw from the stock' + (laid ? ' or take the top discard' : '') + '.', 'Lízněte si z balíčku' + (laid ? ', nebo vezměte horní odhozenou kartu' : '') + '.') + (laid ? '' : ' ' + tr('(Before laying down you may take the discard only to use it in your first lay-down.)', '(Před vyložením smíte vzít odhozenou kartu jen tehdy, když ji hned použijete při vyložení.)'));
+      else if (s.phase === 'draw') prompt = tr('Draw from the stock' + (laid ? ' or take the top discard' : '') + '.', 'Lízněte si z balíčku' + (laid ? ', nebo vezměte horní odhozenou kartu' : '') + '.') + ' ' + (laid ? tr('(If you take the discard, you must use it this turn.)', '(Když vezmete odhozenou kartu, musíte ji v tomto tahu použít.)') : tr('(Before laying down you may take the discard only to use it in your first lay-down.)', '(Před vyložením smíte vzít odhozenou kartu jen tehdy, když ji hned použijete při vyložení.)'));
       else if (!laid) prompt = tr(`Build melds worth at least 42${s.opts.first === 'pure' ? ', including a pure run (no joker)' : ''}, or discard to end your turn.`, `Sestavte kombinace za aspoň 42 bodů${s.opts.first === 'pure' ? ' včetně čisté postupky (bez žolíka)' : ''}, nebo odhoďte kartu a ukončete tah.`);
+      else if (s.mustUse != null) prompt = tr('Use the card you took from the discards (highlighted) — meld it or lay it off — then discard. Or put it back and draw from the stock.', 'Použijte kartu, kterou jste vzali z odhozených (zvýrazněná) — vyložte ji nebo přiložte — a pak odhoďte. Nebo ji vraťte a lízněte si z balíčku.');
       else prompt = tr('Meld, lay off on any meld (select a card, then tap the meld) or swap a joker — then discard.', 'Vykládejte, přikládejte k jakékoli kombinaci (vyberte kartu a klepněte na kombinaci) nebo vyměňte žolíka — pak odhoďte kartu.');
       center = `<div class="piles">
         <button class="pile ${canDraw ? 'live' : ''}" data-a="stock" ${canDraw ? '' : 'disabled'}>${FR.card(null)}<span>${tr('left', 'zbývá')}: ${s.stock.length}</span></button>
@@ -3207,6 +3209,11 @@ GAMES.zoliky = (() => {
         if (again) { const b2 = bestMelds(h0()); for (const m of b2.melds) step('meld', m); }
       }
       if (st.phase === 'show') return st;
+      if (st.mustUse != null && h0().includes(st.mustUse)) {
+        const mu = st.mustUse, m = st.table.find(m => tryAdd(m, mu));
+        if (!(m && step('layoff', { id: m.id, c: mu }))) { step('untake'); step('stock'); }
+        if (st.phase === 'show') return st;
+      }
     }
     // discard: highest-penalty card that isn't part of a planned meld and can't be laid off
     const keep = new Set(bestMelds(h0()).melds.flat());
@@ -3230,10 +3237,10 @@ GAMES.zoliky = (() => {
     toAct: s => s.result || s.phase === 'show' ? [] : [s.turn],
     get botNote() { return tr('Finds the best way to split its hand into sets and runs. It lays down as soon as it has 42 points (with a pure run if required), then melds, lays off and swaps jokers whenever it can. It takes the discard only when it clearly helps, and throws away high, isolated cards first — never a joker.', 'Hledá nejlepší rozdělení ruky na skupiny a postupky. Vyloží, jakmile má 42 bodů (s čistou postupkou, pokud se vyžaduje), pak vykládá, přikládá a mění žolíky, kdykoli to jde. Odhozenou kartu bere jen tehdy, když mu opravdu pomůže, a jako první odhazuje vysoké osamocené karty — nikdy žolíka.'); },
     get rules() { return tr(`<p>Two decks with four jokers. Everyone gets 12 cards; the player after the dealer gets 13 and starts without drawing. On your turn draw a card from the stock (or take the top discard), then make your moves and end by discarding one card.</p>
-      <p><b>Melds:</b> sets of 3–4 cards of one rank in different suits, and runs of 3+ cards in one suit (the ace can be low A-2-3 or high Q-K-A, not both). Jokers are wild; every meld needs at least two natural cards. <b>First lay-down:</b> melds worth at least <b>42 points</b> (number cards face value, J/Q/K 10, ace 11 — or 1 in A-2-3; a joker counts as the card it replaces)${''}, depending on the option also including a <b>pure run</b> without a joker. Until you have laid down you may take the discard only to use it in that lay-down.</p>
+      <p><b>Melds:</b> sets of 3–4 cards of one rank in different suits, and runs of 3+ cards in one suit (the ace can be low A-2-3 or high Q-K-A, not both). Jokers are wild; every meld needs at least two natural cards. <b>First lay-down:</b> melds worth at least <b>42 points</b> (number cards face value, J/Q/K 10, ace 11 — or 1 in A-2-3; a joker counts as the card it replaces)${''}, depending on the option also including a <b>pure run</b> without a joker. If you take the discard you must use it in the same turn — before you have laid down, as part of that lay-down; after that, in a meld or laid off on the table.</p>
       <p>After laying down you can add cards to any meld on the table and swap a joker for the real card it stands for. The first player to get rid of all cards ends the round; everyone else scores penalty points for the cards left in hand (joker 50, ace 11, J/Q/K 10, others face value). The lowest total wins.</p>`,
       `<p>Hraje se se dvěma balíčky a čtyřmi žolíky. Každý dostane 12 karet, hráč po rozdávajícím 13 a začíná bez líznutí. Na tahu si líznete kartu z balíčku (nebo vezmete horní odhozenou), provedete své tahy a tah ukončíte odhozením jedné karty.</p>
-      <p><b>Kombinace:</b> skupiny 3–4 karet stejné hodnoty v různých barvách a postupky aspoň 3 karet v jedné barvě (eso může být dole A-2-3 nebo nahoře Q-K-A, ne obojí). Žolíci zastoupí libovolnou kartu; každá kombinace musí mít aspoň dvě pravé karty. <b>První vyložení:</b> kombinace v hodnotě aspoň <b>42 bodů</b> (číselné karty podle hodnoty, J/Q/K 10, eso 11 — v postupce A-2-3 jen 1; žolík má hodnotu karty, kterou zastupuje), podle nastavení včetně <b>čisté postupky</b> bez žolíka. Dokud nevyložíte, smíte odhozenou kartu vzít jen tehdy, když ji při vyložení hned použijete.</p>
+      <p><b>Kombinace:</b> skupiny 3–4 karet stejné hodnoty v různých barvách a postupky aspoň 3 karet v jedné barvě (eso může být dole A-2-3 nebo nahoře Q-K-A, ne obojí). Žolíci zastoupí libovolnou kartu; každá kombinace musí mít aspoň dvě pravé karty. <b>První vyložení:</b> kombinace v hodnotě aspoň <b>42 bodů</b> (číselné karty podle hodnoty, J/Q/K 10, eso 11 — v postupce A-2-3 jen 1; žolík má hodnotu karty, kterou zastupuje), podle nastavení včetně <b>čisté postupky</b> bez žolíka. Kdo vezme odhozenou kartu, musí ji v tomtéž tahu použít — před prvním vyložením jako jeho součást, potom v kombinaci nebo přiložením ke stolu.</p>
       <p>Po vyložení můžete přikládat karty ke všem kombinacím na stole a vyměnit žolíka za pravou kartu, kterou zastupuje. Kdo se první zbaví všech karet, ukončí kolo; ostatním se počítají trestné body za karty v ruce (žolík 50, eso 11, J/Q/K 10, ostatní podle hodnoty). Vyhrává nejnižší součet.</p>`); },
     _test: { init, act, makeMeld, meldValue, tryAdd, trySwap, bestMelds, bot }
   };
