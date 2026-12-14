@@ -235,7 +235,7 @@ const seeded = s => { let h = 0; for (const ch of s) h = Math.imul(h ^ ch.charCo
 const NAMES = { dealer: ['Autosalon Rychlá kola', 'Auto Moto Novák', 'Autocentrum Tachometr', 'Autobazar U Benzínky', 'Autosalon Na Výpadovce'], airport: ['Letiště'], factory: ['Strojírny Vulkán','Pekárny Odkolek','Plechárna Morava','Továrna Tatra Kov','Pivovar Lev'], cardroom: ['Karetní klub U Esa','Herna Pod Lampou','Kulový klub','Mariášový spolek Na Pavlači','Klub U Zeleného spodka'], pub: ['U Zlatého soudku','U Černého kocoura','Hospoda Na Růžku','U Tří kohoutů','Pivnice U Kance','Na Rychtě','U Veselé vdovy'], casino: ['Casino Royal Flush','Herna Klondike','Grand Casino','Herna U Nádraží','Casino Zlatá Praha'], bank: ['Bohemia Banka','Moravia Credit','Lidová záložna','Koruna Bank'], pawn: ['Zastavárna U Jakuba','Zastavárna Na Rohu','Zastavárna Plus','Bazar U Mostu'], office: ['Datasoft s.r.o.','NetLogic a.s.','Kancelář Brejcha','Cloudik s.r.o.'], warehouse: ['Sklad Logistika CZ','Rychlík Distribuce','Megasklad'], restaurant: ['Restaurace Koruna','Bistro U Lípy','Restaurace Na Hradbách'], park: ['Městský park','Park u řeky','Zámecký park'], flat: ['Tvůj byt'], station: ['Nádraží'], police: ['Policejní stanice','Obvodní oddělení PČR'] };
 /* rozložení města: centrum, obytná čtvrť kolem, průmysl a letiště na okraji; nic nestojí v řece */
 const ZONE = { bank: 'c', police: 'c', casino: 'c', restaurant: 'c', office: 'c', pub: 'c', cardroom: 'c', pawn: 'r', flat: 'r', park: 'r', station: 'r', dealer: 'o', factory: 'i', warehouse: 'i', airport: 'a' };
-const LAYOUT_ORDER = ['airport', 'park', 'factory', 'warehouse', 'dealer', 'station', 'police', 'bank', 'casino', 'office', 'restaurant', 'pub', 'cardroom', 'pawn', 'flat'];
+const LAYOUT_ORDER = ['airport', 'park', 'factory', 'warehouse', 'flat', 'dealer', 'station', 'police', 'bank', 'casino', 'office', 'restaurant', 'pub', 'cardroom', 'pawn'];
 const CITY_CACHE = {};
 function cityInfo(id) {
   const key = id + '|' + hasFlat(id); if (CITY_CACHE[key]) return CITY_CACHE[key];
@@ -256,17 +256,17 @@ function cityInfo(id) {
   const fits = (k, x, y) => {
     const z = ZONE[k], dc = Math.hypot((x - cx) / 1.45, y - cy);
     if (water(x, y) < 54) return false;
-    if (z === 'c') return dc < 128 ? true : dc < 165 ? .3 : false;
-    if (z === 'r') return dc >= 100 && dc < 215;
+    if (z === 'c') return dc < 140 ? true : dc < 185 ? .3 : false;
+    if (z === 'r') return dc >= 95 && dc < 245;
     if (z === 'o') return edge(out, x, y, 150) && dc > 140;
     if (z === 'i') { const o = pl.factory || pl.warehouse; return edge(ind, x, y, 160) && dc > 140 && (!o || Math.hypot(o.x - x, o.y - y) < 210); }
     if (z === 'a') return edge(air, x, y, 110) && dc > 180;
     return true;
   };
-  const clash = (x, y) => Object.values(pl).some(p => Math.abs(p.x - x) < 118 && Math.abs(p.y - y) < 60);
+  const clash = (x, y) => Object.values(pl).some(p => Math.abs(p.x - x) < 112 && Math.abs(p.y - y) < 78);
   for (const k of LAYOUT_ORDER.filter(k => want.includes(k))) {
     let best = null, bestBad = 1e9;
-    for (let i = 0; i < 2500; i++) {
+    for (let i = 0; i < 6000; i++) {
       let x = 55 + r() * 570, y = 40 + r() * 340, pen = 0;
       if (k === 'park') { const q = parkBlock(x, y); x = q.cx; y = q.cy; pen = q.edge || blockWet(q.pts) ? 60 : 0; }
       const inZone = fits(k, x, y), bad = pen + (inZone === true ? 0 : inZone ? 4 : 12) + (clash(x, y) ? 30 : 0) + (water(x, y) < 54 ? 60 : 0);
@@ -2851,8 +2851,8 @@ function drawMap() {
   const mob = MOB(); let chips = '';
   for (const k of PLACES) { const p = ci.pl[k]; if (!p) continue; const sel = S.place === k, job = S.job && S.job.city === S.city && S.job.place === k;
     chips += `<button class="${sel ? 'on' : ''}" data-place="${k}">${p.name}${job ? ' ★' : ''}</button>`;
-    s += `<g class="pl ${sel ? 'sel' : ''}" data-place="${k}" transform="translate(${p.x} ${p.y})${mob ? ' scale(1.3)' : ''}">${sel ? '<circle class="pulse" r="24" fill="none" stroke="var(--red)" stroke-width="2"/>' : ''}<circle class="pin" r="22" fill="${sel ? 'var(--btn)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="1.5"/><path d="${GLY[k]}" fill="${sel ? 'var(--btnink)' : 'var(--ink)'}" stroke="${sel ? 'var(--btnink)' : 'var(--ink)'}" stroke-width="${k === 'restaurant' ? 2 : 0}" fill-rule="evenodd"/>
-      <text y="${mob ? 40 : 38}" text-anchor="middle" font-size="${mob ? 16 : 13}" font-weight="${sel ? 600 : 400}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="4">${mob ? (k === 'flat' && !hasFlat() ? 'Hotel' : PSHORT[k]) : p.name}${job ? ' ★' : ''}</text></g>`; }
+    s += `<g class="pl ${sel ? 'sel' : ''}" data-place="${k}" transform="translate(${p.x} ${p.y})${mob ? ' scale(1.15)' : ''}">${sel ? '<circle class="pulse" r="24" fill="none" stroke="var(--red)" stroke-width="2"/>' : ''}<circle class="pin" r="22" fill="${sel ? 'var(--btn)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="1.5"/><path d="${GLY[k]}" fill="${sel ? 'var(--btnink)' : 'var(--ink)'}" stroke="${sel ? 'var(--btnink)' : 'var(--ink)'}" stroke-width="${k === 'restaurant' ? 2 : 0}" fill-rule="evenodd"/>
+      <text y="${mob ? 39 : 38}" text-anchor="middle" font-size="${mob ? 15 : 13}" font-weight="${sel ? 600 : 400}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="4">${mob ? (k === 'flat' && !hasFlat() ? 'Hotel' : PSHORT[k]) : p.name}${job ? ' ★' : ''}</text></g>`; }
   el.innerHTML = tabs + `<svg viewBox="0 0 680 440" role="img" aria-label="Mapa města ${cn(S.city)}">${s}</svg><div class="chips">${chips}</div>`;
 }
 function contactRow(n) {
