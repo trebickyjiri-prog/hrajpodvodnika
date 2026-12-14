@@ -864,6 +864,7 @@ function npc(role, trust, opt = {}) {
   const job = role === 'pensioner' ? ['v důchodu', 1e5, 1.2e6] : opt.job || pickJob();
   const n = { id: S.nid++, name: opt.name || pick(f ? FN : MN) + ' ' + pick(f ? FS : MS), f, role, city: opt.city || S.city, trust, job: job[0], wealth: Math.round((job[1] + (job[2] - job[1]) * Math.random() ** 2.2) * city(opt.city || S.city)[4] / 1000) * 1000, owed: 0, sus: 0, burned: false, known: [], work: opt.work || null, texted: 0, met: opt.met != null ? opt.met : 1,
     facts: Object.fromEntries(Object.keys(FACT).filter(k => !(f && k === 'team')).map(k => [k, pick(FACT[k])])), pt: chance(.5) ? 'kočka' : 'pes' };
+  if (opt.rich) { n.wealth = Math.round(n.wealth * R(2, 4) / 1000) * 1000; n.wary = true; }   // high roller: hodně peněz, ale zná triky
   if (n.facts.team) n.facts.team = teamFor(n.city);
   ensure(n); S.npcs.push(n); S.th[n.id] = { msgs: [], pending: null };
   return n;
@@ -2455,7 +2456,7 @@ function borrow(n) { if (!n.met) return notice('Neznáte se', 'O peníze nemůž
 function repay(n) { if (S.money < n.owed) return notice('Málo peněz', 'Potřebuješ ' + fmt(n.owed)); S.money -= n.owed; n.wealth += n.owed; if (n.conned) { n.conned = 0; n.sus = cl(n.sus - 40, 0, 100); } log(`Dluh vrácen (${n.name}): ${fmt(n.owed)}. Důvěra letí nahoru.`, 'good'); n.owed = 0; tr(n, 12); n.sus = cl(n.sus - 30, 0, 100); if (S.day >= DAYS && debtFree()) ach('lastday'); save(); draw(); }
 // riziko roste s velikostí lupu: bohatí mají advokáty, banky hlídají velké převody, policie zakládá zvláštní tým
 const scamOdds = n => { const est = n.wealth * .67, sz = est / 1e5;
-  return { est, sz, kid: !!n.baby, win: cl(.35 + n.trust / 190 - Math.min(.35, n.wealth / 4e6) + (n.baby ? .2 : 0), .12, n.baby ? .95 : .85), rep: Math.min(.97, (n.role === 'partner' ? .6 : .78) + sz * .03), block: est > 3e5 ? Math.min(.5, .15 + sz * .02) : 0 }; };
+  return { est, sz, kid: !!n.baby, win: cl(.35 + n.trust / 190 - Math.min(.35, n.wealth / 4e6) + (n.baby ? .2 : 0) - (n.wary ? .25 : 0), n.wary ? .05 : .12, n.baby ? .95 : .85), rep: Math.min(.97, (n.role === 'partner' ? .6 : .78) + sz * .03), block: est > 3e5 ? Math.min(.5, .15 + sz * .02) : 0 }; };
 function scam(n) {
   if (!n.met) return notice('Neznáte se', 'Nikoho nepodvedeš, dokud se s ním nesejdeš naživo.');
   const [item, pitch] = SCAM[n.role], o = scamOdds(n);
@@ -2753,11 +2754,13 @@ function sitCasino(g, kc) {
 function takeChallenge(o) {
   if (o.used) return; if (S.money < o.stake) return notice('Málo peněz', 'Na takovou sázku nemáš.');
   if (!spend(1)) return;
-  o.used = true; S.money -= o.stake; S.table = { kind: 'pub', o }; save(); draw();
+  o.used = true; o.hr = inv('goldwatch') > 0; S.money -= o.stake; S.table = { kind: 'pub', o }; save(); draw();
   if (o.kind === 'game') openTable({ grifterStart: 1, mode: 'bot', game: o.game, opts: o.game === 'zoliky' ? { limit: '0', first: 'pure' } : {}, opp: o.opp, me: 'Ty', stakeLabel: `Sázka ${fmt(o.stake)}` });
   else openTable({ grifterStart: 1, mode: 'puzzle', game: o.game, opts: { diff: o.diff }, limit: Math.round(o.limit * (own('desk') ? 1.3 : 1)), me: 'Ty', stakeLabel: `Sázka ${fmt(o.stake)}` });
 }
 const PRSI_STAKES = [200, 500, 1000, 2000, 5000, 10000];
+const RICH_JOBS = JOBS.filter(j => j[2] >= 7e5);
+const hrOpt = (name, f) => ({ name, f, job: pick(RICH_JOBS), rich: true });
 /* ---------- high roller: kámen, nůžky, papír o procenta čistého jmění (jen s pravými hodinkami) ---------- */
 const HR_PCT = [5, 10, 15], LO_PCT = [1, 2, 5];
 const stakePcts = () => inv('goldwatch') ? HR_PCT : LO_PCT;   // sázky ve hrách: 5/10/15 % hotovosti s pravými hodinkami, jinak 1/2/5 %
@@ -2770,8 +2773,8 @@ function playHR(pct) {
   if (hrUsed().includes(pct)) return notice('Dnes už ne', 'Tuhle sázku jsi dnes už hrál{p}. Zítra zase.'.replace('{p}', PF() ? 'a' : ''));
   const st = hrStake(pct); if (S.money < st) return notice('Málo hotovosti', `Sázka ${pct} % hotovosti je ${fmt(st)}, u sebe máš ${fmt(S.money)}.`);
   if (!spend(1)) return;
-  hrUsed().push(pct); S.money -= st; S.table = { kind: 'hr', stake: st, pct }; save(); draw();
   const f = chance(.3), opp = pick(f ? FN : MN) + ' ' + pick(f ? FS : MS);
+  hrUsed().push(pct); S.money -= st; S.table = { kind: 'hr', stake: st, pct, opp, f }; save(); draw();
   openTable({ grifterStart: 1, mode: 'bot', game: 'rps', opts: {}, opp, me: 'Ty', stakeLabel: `Sázka ${fmt(st)} (${pct} % hotovosti)` });
 }
 function playPrsi(stake, rematch) {
@@ -2789,6 +2792,7 @@ addEventListener('message', e => {
     const t = S.table; t.done = true;
     if (d.win) { S.money += t.stake * 2; log(`High roller (kámen, nůžky, papír, ${t.pct} % hotovosti): výhra +${fmt(t.stake)}.`, 'good'); }
     else log(`High roller (kámen, nůžky, papír, ${t.pct} % hotovosti): prohra −${fmt(t.stake)}.`, 'bad');
+    if (t.opp && !S.npcs.some(x => x.name === t.opp && x.city === S.city)) { const n = npc('friend', d.win ? 16 : 24, hrOpt(t.opp, t.f)); log(`${n.name} (${n.job}) ti po hře dal${n.f ? 'a' : ''} číslo. Peníze má, ale hloup${n.f ? 'á' : 'ý'} není.`); }
     save(); drawStats();
   }
   if (d.type === 'result' && S.table && S.table.kind === 'herna' && !S.table.done) {
@@ -2803,7 +2807,7 @@ addEventListener('message', e => {
   if (d.type === 'more') { const ok = S.ap >= 1 && !S.over; if (ok) { S.ap--; save(); drawStats(); } $('tf').contentWindow.postMessage({ grifterMore: ok }, '*'); }
   if (d.type === 'result' && S.table && S.table.kind === 'pub' && !S.table.done) {
     const o = S.table.o; S.table.done = true;
-    let n = S.npcs.find(x => x.name === o.opp && x.city === S.city); if (!n) { n = npc('friend', 22, { name: o.opp, f: o.f }); ach('pubfirst'); }
+    let n = S.npcs.find(x => x.name === o.opp && x.city === S.city); if (!n) { n = npc('friend', 22, o.hr ? hrOpt(o.opp, o.f) : { name: o.opp, f: o.f }); ach('pubfirst'); }
     if (d.win) { PROF.pubWins++; saveProf(); if (S.pubDay !== S.day) { S.pubDay = S.day; S.pubN = 0; } if (++S.pubN >= 3) ach('pubking'); if (PROF.pubWins >= 10) ach('pub10'); if (o.kind === 'puzzle' && o.diff === 'expert') ach('expert'); S.money += o.stake * 2; tr(n, 8); log(`Výhra (${o.title}), soupeř: ${o.opp}. +${fmt(o.stake)}. ${first(n)} tě teď respektuje.`, 'good'); }
     else { tr(n, 12); log(`Prohra (${o.title}), soupeř: ${o.opp}. −${fmt(o.stake)}. ${first(n)} má z tebe skvělou náladu.`, 'bad'); }
     save(); drawStats();
@@ -3112,7 +3116,7 @@ document.addEventListener('click', e => {
   if (d.gonight) return sleepover(npcById(+d.gonight));
   if (d.borrow) return borrow(npcById(+d.borrow));
   if (d.repay) return repay(npcById(+d.repay));
-  if (d.scam) { const n = npcById(+d.scam), o = scamOdds(n); return modal(`<h2>Velký podvod: ${n.name}?</h2>${o.kid ? `<p>👶 ${first(n)} s tebou čeká dítě. Je do tebe zamilovan${n.f ? 'á' : 'ý'} a ztrácí soudnost, takže ti uvěří skoro cokoli (šance +20 %).</p>` : ''}<p class="mute">Odhad: kořist kolem ${fmt(o.est)} · šance na úspěch ${Math.round(o.win * 100)} % · šance, že to nahlásí ${Math.round(o.rep * 100)} %${o.block ? ` · šance, že banka převod zablokuje ${Math.round(o.block * 100)} %` : ''}. Čím víc bereš, tím tvrdší následky.</p><p>Důvěra ${n.trust}. Zkusíš na ${n.f ? 'ni' : 'něj'}: ${SCAM[n.role][1]}, a vezmeš většinu úspor (majetek ${wlabel(n.wealth)}). Spotřebuješ věc: ${ITEMS[SCAM[n.role][0]][0]}. Ať to dopadne jakkoli, je pro tebe navždy ztracen${n.f ? 'á' : 'ý'} a všichni, koho tu znáš, ti budou věřit méně.</p><div class="acts"><button class="bad" data-goscam="${n.id}">Udělat to</button><button data-close="1">Ještě ne</button></div>`); }
+  if (d.scam) { const n = npcById(+d.scam), o = scamOdds(n); return modal(`<h2>Velký podvod: ${n.name}?</h2>${o.kid ? `<p>👶 ${first(n)} s tebou čeká dítě. Je do tebe zamilovan${n.f ? 'á' : 'ý'} a ztrácí soudnost, takže ti uvěří skoro cokoli (šance +20 %).</p>` : ''}${n.wary ? `<p>🎩 ${first(n)} je high roller od hracích stolů. Peněz má dost, ale podvodníky pozná na sto honů (šance −25 %).</p>` : ''}<p class="mute">Odhad: kořist kolem ${fmt(o.est)} · šance na úspěch ${Math.round(o.win * 100)} % · šance, že to nahlásí ${Math.round(o.rep * 100)} %${o.block ? ` · šance, že banka převod zablokuje ${Math.round(o.block * 100)} %` : ''}. Čím víc bereš, tím tvrdší následky.</p><p>Důvěra ${n.trust}. Zkusíš na ${n.f ? 'ni' : 'něj'}: ${SCAM[n.role][1]}, a vezmeš většinu úspor (majetek ${wlabel(n.wealth)}). Spotřebuješ věc: ${ITEMS[SCAM[n.role][0]][0]}. Ať to dopadne jakkoli, je pro tebe navždy ztracen${n.f ? 'á' : 'ý'} a všichni, koho tu znáš, ti budou věřit méně.</p><div class="acts"><button class="bad" data-goscam="${n.id}">Udělat to</button><button data-close="1">Ještě ne</button></div>`); }
   if (d.goscam) { closeModal(); return scam(npcById(+d.goscam)); }
   if (d.swipe != null) return swipe(d.swipe === '1');
   if (d.dp) { const [k, v] = d.dp.split(':'); S.dpref = Object.assign({}, S.dpref || {}); if (k === 'age') { const [a, b] = v.split('-').map(Number); S.dpref.min = a; S.dpref.max = b; } else S.dpref[k] = v; S.dpOpen = true; if (k !== 'goal' && S.deck) S.deck = S.deck.map(() => mkProfile()); save(); return drawPhone(); }
