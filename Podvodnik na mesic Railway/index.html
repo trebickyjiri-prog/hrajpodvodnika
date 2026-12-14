@@ -2757,17 +2757,17 @@ function takeChallenge(o) {
 const PRSI_STAKES = [200, 500, 1000, 2000, 5000, 10000];
 /* ---------- high roller: kámen, nůžky, papír o procenta čistého jmění (jen s pravými hodinkami) ---------- */
 const HR_PCT = [5, 10, 15];
-const netWorth = () => Math.max(0, Math.round(S.money + flatsVal() + furnVal() + itemsVal())); // high roller: celá hotovost u sebe (i půjčená) + majetek, dluh se neodečítá
+const netWorth = () => Math.max(0, Math.round(S.money)); // high roller: jen hotovost u sebe (i půjčená)
 const hrStake = pct => Math.max(100, Math.round(netWorth() * pct / 100 / 100) * 100);
 const hrUsed = () => { if (!S.hr || S.hr.day !== S.day) S.hr = { day: S.day, used: [] }; return S.hr.used; };
 function playHR(pct) {
   if (!inv('goldwatch') || !HR_PCT.includes(pct)) return;
   if (hrUsed().includes(pct)) return notice('Dnes už ne', 'Tuhle sázku jsi dnes už hrál{p}. Zítra zase.'.replace('{p}', PF() ? 'a' : ''));
-  const st = hrStake(pct); if (S.money < st) return notice('Málo hotovosti', `Sázka ${pct} % tvého jmění je ${fmt(st)}, u sebe máš ${fmt(S.money)}.`);
+  const st = hrStake(pct); if (S.money < st) return notice('Málo hotovosti', `Sázka ${pct} % hotovosti je ${fmt(st)}, u sebe máš ${fmt(S.money)}.`);
   if (!spend(1)) return;
   hrUsed().push(pct); S.money -= st; S.table = { kind: 'hr', stake: st, pct }; save(); draw();
   const f = chance(.3), opp = pick(f ? FN : MN) + ' ' + pick(f ? FS : MS);
-  openTable({ grifterStart: 1, mode: 'bot', game: 'rps', opts: {}, opp, me: 'Ty', stakeLabel: `Sázka ${fmt(st)} (${pct} % jmění)` });
+  openTable({ grifterStart: 1, mode: 'bot', game: 'rps', opts: {}, opp, me: 'Ty', stakeLabel: `Sázka ${fmt(st)} (${pct} % hotovosti)` });
 }
 function playPrsi(stake, rematch) {
   rematch = Math.max(0, Math.min(5, Math.floor(+rematch || 0)));
@@ -2782,8 +2782,8 @@ addEventListener('message', e => {
   const d = e.data; if (!d || !d.grifterTable || !tcfg) return;
   if (d.type === 'result' && S.table && S.table.kind === 'hr' && !S.table.done) {
     const t = S.table; t.done = true;
-    if (d.win) { S.money += t.stake * 2; log(`High roller (kámen, nůžky, papír, ${t.pct} % jmění): výhra +${fmt(t.stake)}.`, 'good'); }
-    else log(`High roller (kámen, nůžky, papír, ${t.pct} % jmění): prohra −${fmt(t.stake)}.`, 'bad');
+    if (d.win) { S.money += t.stake * 2; log(`High roller (kámen, nůžky, papír, ${t.pct} % hotovosti): výhra +${fmt(t.stake)}.`, 'good'); }
+    else log(`High roller (kámen, nůžky, papír, ${t.pct} % hotovosti): prohra −${fmt(t.stake)}.`, 'bad');
     save(); drawStats();
   }
   if (d.type === 'result' && S.table && S.table.kind === 'herna' && !S.table.done) {
@@ -2952,7 +2952,7 @@ function drawPlace() {
     <p>U sebe máš <b>${fmt(Math.max(0, S.money))}</b>.</p>
     <h3>Prší o peníze</h3><p class="mute">Ty a tři štamgasti, každý vloží stejnou sázku. Kdo se první zbaví karet, bere bank, herna si strhne 10 %.</p>
     <div class="acts">${PRSI_STAKES.concat(inv('goldwatch') ? [20000, 50000, 100000].filter(v => v <= S.money * .2) : []).map(v => `<button class="sm" data-prsi="${v}" ${off || S.money < v ? 'disabled' : ''}>Sázka ${fmt(v)}</button>`).join('')}</div>
-    ${inv('goldwatch') ? `<h3>💎 Kámen, nůžky, papír pro high rollery</h3><p class="mute">Štamgasti si všimli tvých hodinek. Hraje se o procento tvého jmění: hotovost u sebe (i půjčená) plus majetek, teď ${fmt(netWorth())}, sázka se platí z hotovosti u sebe. Vítěz bere dvojnásobek. Každá sázka jednou denně.</p>
+    ${inv('goldwatch') ? `<h3>💎 Kámen, nůžky, papír pro high rollery</h3><p class="mute">Štamgasti si všimli tvých hodinek. Hraje se o procento hotovosti, kterou máš u sebe (i půjčené), teď ${fmt(netWorth())}, sázka se platí z hotovosti u sebe. Vítěz bere dvojnásobek. Každá sázka jednou denně.</p>
     <div class="acts">${HR_PCT.map(p => { const st = hrStake(p), used = hrUsed().includes(p); return `<button class="sm" data-hr="${p}" ${off || used || S.money < st ? 'disabled' : ''}>${p} % · ${fmt(st)}${used ? ' (dnes hráno)' : ''}</button>`; }).join('')}</div>` : ''}
     <h3>Plátýnko</h3><div class="offer"><span><b>Plátýnko proti bankéři</b><span class="tag">Sázíš na karty z mariášek, bankéř je otáčí. Sedáš si se vší hotovostí, vyplatit se můžeš kdykoli. Jedno usednutí = jeden úsek dne.</span></span><button class="sm" data-sit="platynko" ${off || S.money < 100 ? 'disabled' : ''}>Přisednout</button></div>`;
   if (k === 'bank') { const cr = credit(), cap = cr.cap;
