@@ -50,6 +50,7 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 .cprof{position:sticky;top:-10px;z-index:3;box-shadow:0 6px 12px -6px #0006}
 .runs{display:grid;gap:8px}.run{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.run .rh{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:14px}.ra{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:4px;font-size:13px}.ra .ri{font-size:12px;background:var(--line);border-radius:999px;padding:2px 8px;white-space:nowrap}.ra.big .ri{font-size:14px;padding:4px 10px}td .ra{justify-content:flex-end}td .ra .ri{font-size:11px}
 .pfacc{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:4px 0 12px;font-size:14px}#pfN[readonly]{opacity:.75;cursor:not-allowed}
+.savebox{border:2px solid #e8b84f;border-radius:14px;padding:12px 14px;margin:10px 0;display:grid;gap:4px;background:rgba(232,184,79,.08)}.savebox span{font-size:14px}
 </style></head><body>
 <style>
 header{padding:14px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
@@ -281,6 +282,7 @@ let S;
 const PRK = 'grifterCZ2_prof';
 const PROF0 = () => ({ name: '', g: 'm', o: 'het', games: 0, done: 0, arrested: 0, broke: 0, sum: 0, best: 0, pubWins: 0, ach: {}, setup: false });
 let PROF = (() => { try { return Object.assign(PROF0(), JSON.parse(localStorage.getItem(PRK)) || {}); } catch (e) { return PROF0(); } })();
+{ const a0 = (() => { try { return JSON.parse(localStorage.getItem('grifterCZ2_acc')); } catch (e) { return null; } })(); if (a0 && a0.name && !PROF.accName) { PROF.accName = a0.name; PROF.name = a0.name; try { localStorage.setItem(PRK, JSON.stringify(PROF)); } catch (e) {} } }
 PROF.o = 'het'; // gay a bi zatím vypnuto; rozhovory pro ně ve hře zůstávají uložené, jen se nepoužijí
 const saveProf = () => { try { localStorage.setItem(PRK, JSON.stringify(PROF)); } catch (e) {} };
 const ACH = {
@@ -351,7 +353,10 @@ const debtFree = () => !S.loan && !S.npcs.some(n => n.owed > 0 && !n.burned);
 const TQ = [];
 function toast(t) { TQ.push(t); if (TQ.length === 1) toastNext(); }
 function toastNext() { if (!TQ.length) return; let el = document.getElementById('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; document.body.appendChild(el); } el.textContent = pgx(TQ[0]); el.classList.add('on'); setTimeout(() => { el.classList.remove('on'); setTimeout(() => { TQ.shift(); toastNext(); }, 400); }, 2600); }
-function ach(id) { if (!ACH[id]) return; if (typeof S !== 'undefined' && S) { S.runAch = S.runAch || []; if (!S.runAch.includes(id)) S.runAch.push(id); } if (PROF.ach[id]) return; PROF.ach[id] = Date.now(); saveProf(); toast(`🏆 Úspěch odemčen: ${ACH[id][1]}`); }
+function ach(id) { if (!ACH[id]) return; if (typeof S !== 'undefined' && S) { S.runAch = S.runAch || []; if (!S.runAch.includes(id)) S.runAch.push(id); } if (PROF.ach[id]) return; PROF.ach[id] = Date.now(); saveProf(); toast(`🏆 Úspěch odemčen: ${ACH[id][1]}`); achSyncSoon(); }
+let achT = 0; const achSyncSoon = () => { clearTimeout(achT); achT = setTimeout(achSync, 1500); };
+setTimeout(() => achSync(), 2500);
+async function achSync() { const a = acc(); if (!ONLINE || !a) return false; try { const srv = await rpc('gr_ach_sync', { p_token: a.token, p_ach: PROF.ach || {} }); if (srv && typeof srv === 'object') { let ch = 0; for (const k in srv) if (ACH[k] && (!PROF.ach[k] || srv[k] < PROF.ach[k])) { PROF.ach[k] = srv[k]; ch = 1; } if (ch) saveProf(); } return true; } catch (e) { return false; } }
 const PERS_F = { romantik: 'Romantička', sportovec: 'Sportovkyně', podnikatel: 'Úspěšná podnikatelka', dobrodruh: 'Dobrodružka', vtipalek: 'Vtipálka', intelektual: 'Intelektuálka' };
 const persN = k => (S && S.pg === 'f' && PERS_F[k]) || PERS[k][0];
 const fresh = () => ({ pg: PROF.g, po: 'het', gid: Math.random().toString(36).slice(2, 12) + Date.now().toString(36), lang: 'cs', day: 1, ap: 4, money: 15000, city: 'praha', place: 'flat', view: 'city', job: null, heat: {}, wanted: 0, npcs: [], log: [], inv: {}, drugs: {}, prices: {}, loan: null, th: {}, board: {}, deck: null, deckDay: 0, table: null, over: null, stolen: 0, scams: 0, casinoNet: 0, nid: 1, ptab: 'chats', pchat: null, sum: [], stash: {}, home: {}, flats: { praha: true } });
@@ -409,7 +414,7 @@ async function paywall() {
   modal(`<h2>Dnešní hry už proběhly 🎩</h2><p>${cur ? `S tarifem ${PLANS[cur].name} máš ${PLANS[cur].perks} a dnes jsi odehrál{p} všech ${st.day_limit}.` : 'Zdarma máš jednu hru (30 herních dní) denně.'} Chceš hrát hned?</p>
     ${planCards(cur)}
     ${shareBox(st)}
-    <p class="tag">Platba kartou přes GoPay. Předplatné se samo obnovuje, v Menu → Nastavení → Účet ho kdykoli zrušíš a zaplacené dny ti zůstanou.</p>
+    <p class="tag">Platba kartou přes GoPay. Předplatné se samo obnovuje, v Menu → Nastavení → Profil ho kdykoli zrušíš a zaplacené dny ti zůstanou.</p>
     <p class="mute">Nebo počkej: další ${cur ? 'hry budou' : 'hra zdarma bude'} za ${toMidnight()} (o půlnoci).</p>
     <div class="acts"><button data-logout="1">Přihlásit se jinak</button></div>`);
 }
@@ -440,7 +445,7 @@ async function afterPayment() {
   let before = null; try { before = ((await rpc('gr_status', { p_token: a.token }))[0] || {}).premium_until; } catch (e) {}
   for (let i = 0; i < 15; i++) { await new Promise(r => setTimeout(r, 2000));
     try { const r = (await rpc('gr_status', { p_token: a.token }))[0] || {}; if (r.plan && r.premium_until && (i > 0 || r.premium_until !== before)) { ach('vip'); toast(`${PLANS[r.plan].icon} Tarif ${PLANS[r.plan].name} je aktivní!`); closeModal(); S.ok = false; return gate(); } } catch (e) {} }
-  notice('Platba zatím nedorazila', 'Jestli jsi platbu dokončil{p}, potvrzení může chvíli trvat. Zkus to za pár minut znovu přes Menu → Nastavení → Účet.');
+  notice('Platba zatím nedorazila', 'Jestli jsi platbu dokončil{p}, potvrzení může chvíli trvat. Zkus to za pár minut znovu přes Menu → Nastavení → Profil.');
 }
 
 /* ---------- hlavní menu přes celou obrazovku ---------- */
@@ -611,7 +616,7 @@ function mainMenu() { homeShow('main'); }
 async function menuPlans() {
   let st = {}; try { st = (await rpc('gr_status', { p_token: acc().token }))[0] || {}; } catch (e) {}
   modal(`<h2>👑 Předplatné</h2><p>${st.plan ? `Teď máš tarif <b>${PLANS[st.plan].name}</b> do ${new Date(st.premium_until).toLocaleDateString('cs-CZ')}.` : 'Teď hraješ zdarma: 1 hra denně.'}</p>${planCards(st.plan || null)}
-    <p class="tag">Platba kartou přes GoPay. Předplatné se samo obnovuje, kdykoli ho zrušíš v Menu → Nastavení → Účet a zaplacené dny ti zůstanou.</p><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
+    <p class="tag">Platba kartou přes GoPay. Předplatné se samo obnovuje, kdykoli ho zrušíš v Menu → Nastavení → Profil a zaplacené dny ti zůstanou.</p><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
 }
 async function menuShare() {
   if (!(PAY && acc())) { const url = location.href.split('?')[0];
@@ -638,7 +643,8 @@ function menuSettings() {
     ${a ? it('🚪', 'Odhlásit se', 'Na tomhle zařízení.', 'data-logout="1"') : ''}
   </div><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
 }
-const setAcc = a => { try { a ? localStorage.setItem(ACK, JSON.stringify(a)) : localStorage.removeItem(ACK); } catch (e) {} };
+const setAcc = a => { try { a ? localStorage.setItem(ACK, JSON.stringify(a)) : localStorage.removeItem(ACK); } catch (e) {} if (a && a.name && (PROF.accName !== a.name || PROF.name !== a.name)) { PROF.accName = a.name; PROF.name = a.name; saveProf(); } };
+const lockedName = () => { const a = acc(); return (a && a.name) || PROF.accName || ''; };
 const ERRS = { name_taken: 'Tohle jméno už někdo má. Zkus jiné.', bad_name: 'Jméno musí mít 3–20 znaků (písmena, čísla, mezera, tečka, pomlčka).', bad_pass: 'Heslo musí mít aspoň 6 znaků.', bad_login: 'Špatné jméno, e-mail nebo heslo.', bad_email: 'Zadej platný e-mail, např. jan@seznam.cz.', email_taken: 'Tenhle e-mail už má jiný účet. Přihlas se, nebo použij jiný.', pass_mismatch: 'Hesla se neshodují.', friend_not_found: 'Hráč s tímhle jménem neexistuje. Zkontroluj, jak přesně se jmenuje.', friend_self: 'Sebe si do přátel přidat nemůžeš 🙂', friend_already: 'Tohohle hráče už máš v přátelích.', friend_limit: 'Víc než 200 přátel mít nejde.', bad_contact_name: 'Napiš své jméno (aspoň 2 znaky).', bad_message: 'Zpráva musí mít aspoň 10 znaků (nejvýš 4000).', too_many_messages: 'Dnes už jsi poslal{p} dost zpráv. Zkus to zítra.', bad_session: 'Přihlášení vypršelo, přihlas se znovu.' };
 async function rpc(fn, args) {
   const r = await fetch(`${CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/rpc/${fn}`, { method: 'POST', headers: Object.assign({ apikey: CFG.supabaseKey, 'Content-Type': 'application/json' }, /^eyJ/.test(CFG.supabaseKey) ? { Authorization: 'Bearer ' + CFG.supabaseKey } : {}), body: JSON.stringify(args) });
@@ -652,7 +658,7 @@ const lbBox = () => `<div id="myrank"></div><div class="acts" style="margin:6px 
 function lbLoad() { worldTop($('wtop')); myRank($('myrank')); }
 async function myRank(el) {
   if (!ONLINE || !el) return; const a = acc();
-  if (!a) { el.innerHTML = '<p class="mute">Přihlas se (Menu → Nastavení → Přihlásit se) a uvidíš, kolikát{py} jsi všech dob i tento týden.</p>'; return; }
+  if (!a) { el.innerHTML = '<p class="mute">Přihlas se (Menu → Nastavení → Profil) a uvidíš, kolikát{py} jsi všech dob i tento týden.</p>'; return; }
   try { const r = (await rpc('gr_rank', { p_token: a.token }))[0] || {}, st = (l, v) => `<div class="pfst"><b>${v}</b><span>${l}</span></div>`;
     el.innerHTML = `<div class="pfgrid">${st('pořadí všech dob', r.all_rank ? `#${r.all_rank} z ${r.all_players}` : '–')}${st('pořadí tento týden', r.week_rank ? `#${r.week_rank} z ${r.week_players}` : '–')}${st(`rekord: ${esc(a.name)}`, r.all_best ? fmt(r.all_best) : '–')}</div>`;
   } catch (e) { if (e.code === 'bad_session') setAcc(null); el.innerHTML = `<p class="mute">${esc(e.message)}</p>`; }
@@ -689,14 +695,14 @@ function guide(i) {
 let pfDraft = null;
 const oLbl = (g, o) => o === 'het' ? (g === 'm' ? 'Hetero · na ženy' : 'Hetero · na muže') : (g === 'm' ? 'Gay · na muže' : 'Lesba · na ženy');
 function profModal(first) {
-  const P = PROF, a = acc(); if (!pfDraft) pfDraft = { name: P.name, g: P.g, o: P.o };
-  const D = pfDraft, nameV = ($('pfN') || {}).value; if (nameV != null && !a) D.name = nameV; if (a) D.name = a.name;
+  const P = PROF, a = acc(), lk = lockedName(); if (!pfDraft) pfDraft = { name: P.name, g: P.g, o: P.o };
+  const D = pfDraft, nameV = ($('pfN') || {}).value; if (nameV != null && !lk) D.name = nameV; if (lk) D.name = lk;
   const avg = P.games ? Math.round(P.sum / P.games) : 0, nA = Object.keys(P.ach).length, nT = Object.keys(ACH).length;
   const midGame = S && !S.over && (S.npcs.length || S.day > 1), changed = D.g !== (S.pg || 'm');
   const st = (l, v) => `<div class="pfst"><b>${v}</b><span>${l}</span></div>`;
   modal(`<h2>${first ? 'Vítej v podsvětí! Kdo jsi?' : 'Profil hráče'}</h2>
     ${ONLINE && !first ? `<div class="pfacc">${a ? `<span>🔑 Přihlášen{p} jako <b>${esc(a.name)}</b></span><button class="sm" data-logout="1">Odhlásit</button>` : `<span>Nejsi přihlášen{p}. Účet potřebuješ do žebříčku a k přátelům.</span><button class="sm main" data-account="1">Přihlásit se / nový účet</button>`}</div>` : ''}
-    <div class="accf"><label>Jméno${a ? ' <span class="tag">podle účtu, nejde změnit</span>' : ''}<input id="pfN" maxlength="20" placeholder="Jak ti říkají" value="${esc(D.name)}" ${a ? 'readonly' : ''}></label></div>
+    <div class="accf"><label>Jméno${lk ? ' <span class="tag">podle účtu, nejde změnit</span>' : ''}<input id="pfN" maxlength="20" placeholder="Jak ti říkají" value="${esc(D.name)}" ${lk ? 'readonly' : ''}></label></div>
     <p style="margin:10px 0 4px"><b>Hraješ za</b></p><div class="acts" style="margin-top:0">${['m', 'f'].map(x => `<button class="sm ${D.g === x ? 'main' : ''}" data-pfg="${x}">${x === 'm' ? 'Muže' : 'Ženu'}</button>`).join('')}</div>
     <p class="mute" style="font-size:13px">${D.g === 'f' ? 'Na seznamce ti budou psát muži.' : 'Na seznamce ti budou psát ženy.'}</p>
     <p class="mute" style="font-size:13px">Gay a bi postavy jsme zatím do hry nedali. Každá další varianta znamenala přepsat a hlídat stovky rozhovorů a reakcí a způsobovalo to v textech moc problémů, proto jsme se zatím rozhodli bez nich. Všem, kdo by je chtěli, se omlouváme ❤</p>
@@ -709,7 +715,7 @@ function profModal(first) {
 const await0 = () => setTimeout(() => { if (!document.querySelector('#modal.on')) gate(); }, 0);
 function profSave(first) {
   if (pfDraft) pfDraft.o = 'het';
-  const D = pfDraft || {}, a = acc(), nm = a ? a.name : (($('pfN') || {}).value || '').trim().slice(0, 20);
+  const D = pfDraft || {}, lk = lockedName(), nm = lk || (($('pfN') || {}).value || '').trim().slice(0, 20);
   if (!nm) { const i = $('pfN'); if (i) { i.focus(); i.placeholder = 'Napiš svoje jméno'; i.style.borderColor = 'var(--red)'; } return; }
   PROF.name = nm; PROF.g = D.g || 'm'; PROF.o = D.o || 'het'; PROF.setup = true; saveProf(); pfDraft = null;
   if (!S.over && !S.npcs.length && S.day === 1) { S.pg = PROF.g; S.po = PROF.o; save(); }
@@ -751,9 +757,9 @@ async function accDo(kind, fromEnd) {
   if (er) er.textContent = '…';
   try { const tok = await rpc(kind === 'reg' ? 'gr_register' : 'gr_login', kind === 'reg' ? { p_name: n.trim(), p_pass: pw, p_email: mail } : { p_name: n.trim(), p_pass: pw });
     let nm = n.trim(); if (kind !== 'reg' && nm.includes('@')) { try { nm = await rpc('gr_whoami', { p_token: tok }); } catch (e) {} }
-    setAcc({ name: nm, token: tok }); if (PROF.name !== nm) { PROF.name = nm; saveProf(); } drawStats();
+    setAcc({ name: nm, token: tok }); if (PROF.name !== nm) { PROF.name = nm; saveProf(); } drawStats(); await achSync();
     if (PAY && kind === 'reg') { const rf = localStorage.getItem(REFK); if (rf) { try { if (await rpc('gr_set_ref', { p_token: tok, p_ref: rf })) toast(pgx('🤝 Přišel{p} jsi přes pozvánku.')+' Tvůj kamarád dostane 2 hry navíc, až si zahraješ.'); } catch (e) {} localStorage.removeItem(REFK); } }
-    if (fromEnd) { try { await submitScore(); } catch (e) {} return showEnd(); }
+    if (fromEnd) { try { if (S.over === 'timeout' && S.score > 0) await submitScore(); } catch (e) {} toast(kind === 'reg' ? `🎉 Účet ${nm} je založený, skóre i úspěchy jsou uložené.` : `👋 Vítej zpátky, ${nm}! Úspěchy jsou uložené k účtu.`); return showEnd(); }
     if (homeOn()) { toast(kind === 'reg' ? `🎉 Účet ${nm} je založený!` : `👋 Vítej zpátky, ${nm}!`); return homeShow('main'); }
     if (PAY) { if (!PROF.name) { PROF.name = nm; saveProf(); drawStats(); } if (!PROF.setup) return profModal(true); return mainMenu(); }
     accModal(false);
@@ -2602,12 +2608,13 @@ function end(kind) {
 function showEnd() {
   const k = S.over, t = { arrest: ['Zatčen{p}', `Policie (${cn(S.city)}) tě dostala ${S.day}. den. Všechno, co jsi vzal{p}, je teď důkaz.${S.log[0] && /úplatek/.test(S.log[0].m) ? ' A k tomu pokus o podplacení veřejného činitele.' : ''}`], broke: ['Na mizině', 'Dluhy tě dohnaly dřív než policie.'], timeout: ['Měsíc je za tebou', `Přežil{p} jsi ${DAYS} dní, aniž by tě dostali. Hotovost ${fmt(S.money)}${S.loan ? `, mínus nesplacený úvěr ${fmt(S.loan.amt)}` : ''}${S.assets && S.assets.flats ? `, plus byty ${fmt(S.assets.flats)}` : ''}${S.assets && S.assets.furn ? `, plus nábytek ${fmt(S.assets.furn)}` : ''}${S.assets && S.assets.items ? `, plus věci za výkupní cenu zastavárny ${fmt(S.assets.items)}` : ''}.`], border: ['Chycen na hranici', `Tvůj falešný pas celníka nepřesvědčil. Cíl: ${S.dest}.`], escape: ['Útěk se povedl', `Proklouzl{p} jsi do zahraničí (${S.dest}) s ${fmt(S.money)}. Jsi voln{py}.`] }[k];
   const sc = scores(), rank = sc.findIndex(x => x.v === S.score) + 1;
-  modal(`<h2>${t[0]}</h2><p>${t[1]}</p><p style="font-size:22px"><b>Skóre: ${fmt(S.score || 0)}</b>${S.score && rank === 1 ? ' – nový rekord!' : ''}</p>${S.runAch && S.runAch.length ? `<h3>Úspěchy v této hře (${S.runAch.length})</h3><div class="ra big">${achIcons(S.runAch)}</div>` : ''}${S.over !== 'timeout' ? '<p class="mute">Skóre se počítá jen tomu, kdo vydrží celý měsíc na svobodě. Ve vězení ti peníze nepomůžou.</p>' : ''}
+  const saveBox = ONLINE && !acc() ? `<div class="savebox"><b>💾 Ulož si tuhle hru</b><span>Založ si účet${S.over === 'timeout' && S.score > 0 ? ` a skóre ${fmt(S.score)} se zapíše do světového žebříčku` : ''}. Úspěchy (${Object.keys(PROF.ach || {}).length}) se uloží k účtu a neztratí se ani na jiném zařízení.</span><div class="acts" style="margin-top:6px"><button class="main" data-account="1" data-fe="1" data-accmode="reg">Založit účet</button><button data-account="1" data-fe="1" data-accmode="login">Už účet mám</button></div></div>` : '';
+  modal(`<h2>${t[0]}</h2><p>${t[1]}</p>${saveBox}<p style="font-size:22px"><b>Skóre: ${fmt(S.score || 0)}</b>${S.score && rank === 1 ? ' – nový rekord!' : ''}</p>${S.runAch && S.runAch.length ? `<h3>Úspěchy v této hře (${S.runAch.length})</h3><div class="ra big">${achIcons(S.runAch)}</div>` : ''}${S.over !== 'timeout' ? '<p class="mute">Skóre se počítá jen tomu, kdo vydrží celý měsíc na svobodě. Ve vězení ti peníze nepomůžou.</p>' : ''}
   ${ONLINE ? `<h3>Světový žebříček</h3><p id="wsub" class="mute"></p>${lbBox()}` : ''}<h3>${ONLINE ? 'Tvoje nejlepší hry na tomhle zařízení' : 'Žebříček'}</h3><ol>${sc.slice(0, 5).map(x => `<li>${fmt(x.v)} <span class="mute">(${x.d}. den, ${x.t})</span></li>`).join('')}</ol><p class="mute">Dní: ${S.day} · Velkých podvodů: ${S.scams} · Ukradeno: ${fmt(S.stolen)} · Kasino celkem: ${fmt(S.casinoNet)}</p><div class="acts"><button class="main" data-new="1">Nová hra</button><button data-close="1">Rozhlédnout se</button></div>`);
   if (ONLINE) (async () => {
     const ws = $('wsub'), a = acc(), ok = S.over === 'timeout' && S.score > 0;
     if (ok && a && !S.sent) { ws.textContent = 'Zapisuju skóre…'; try { await submitScore(); } catch (e) { ws.textContent = e.message; } }
-    if (ws) ws.innerHTML = !ok ? 'Do světového žebříčku se zapisují jen hry dohrané na svobodě.' : S.sent ? `Zapsáno pod jménem <b>${esc(acc() ? acc().name : '')}</b>.` : a ? ws.textContent : 'Chceš být v žebříčku? <button class="sm main" data-account="1" data-fe="1">Přihlásit / vytvořit účet</button>';
+    if (ws) ws.innerHTML = !ok ? 'Do světového žebříčku se zapisují jen hry dohrané na svobodě.' : S.sent ? `Zapsáno pod jménem <b>${esc(acc() ? acc().name : '')}</b>.` : a ? ws.textContent : 'Založ si účet nahoře a skóre se sem zapíše.';
     lbLoad();
   })();
 }
