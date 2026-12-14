@@ -458,16 +458,30 @@ const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
 const hb = (ic, t, d, attr, cls = '') => `<button class="hbtn ${cls}" ${attr}><span class="hi">${ic}</span><span class="ht"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span></button>`;
 const hback = `<button class="hback" data-home="main">← Zpět do menu</button>`;
 function selCopy() { const el = $('usdtA'); if (!el) return; const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Adresa zkopírována'); } catch (e) { toast('Označ adresu a zkopíruj ji ručně'); } }
+let VID0 = null;
+function visit(play) {
+  if (!ONLINE || /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname)) return;
+  let v = null; try { v = localStorage.getItem('grifterCZ2_vid'); if (!v) { v = Math.random().toString(36).slice(2, 12) + Date.now().toString(36); localStorage.setItem('grifterCZ2_vid', v); } } catch (e) {}
+  if (!v) v = VID0 = VID0 || Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+  rpc('gr_visit', { p_vid: v, p_src: /claude/i.test(location.hostname) ? 'artifact' : 'web', p_play: !!play }).catch(() => {});
+}
+setTimeout(() => visit(), 1500);
 const isAdmin = () => { const a = acc(); return ONLINE && !!a && String(a.name).toLowerCase() === 'jirka'; };
 async function admLoad() {
   const el = $('admList'), a = acc(); if (!el) return;
   if (!isAdmin()) { el.innerHTML = '<p class="mute">Sem má přístup jen admin.</p>'; return; }
   const dt = v => v ? new Date(v).toLocaleString('cs-CZ', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '–';
   try {
-    const l = await rpc('gr_admin_players', { p_token: a.token }) || [];
+    const [l, vs] = await Promise.all([rpc('gr_admin_players', { p_token: a.token }).then(x => x || []), rpc('gr_admin_visits', { p_token: a.token }).then(x => x || []).catch(() => [])]);
+    const dd = v => new Date(v + 'T12:00:00').toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' });
+    const vTot = vs.reduce((t, r) => t + Number(r.visitors || 0), 0), vToday = vs.length && vs[0].day === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Prague' }) ? Number(vs[0].visitors) : 0;
+    const visitsHTML = `<h3>👀 Návštěvnost po dnech</h3><div class="admsum"><span><b>${vToday}</b>návštěvníků dnes</span><span><b>${vTot}</b>měřených návštěv celkem</span></div>
+      <div class="admtw"><table class="admt"><tr><th>Den</th><th class="n">Návštěvníci</th><th class="n">Z nich hráli</th><th class="n">Web</th><th class="n">Artifact</th><th class="n">Railway (odhad)</th></tr>
+      ${vs.length ? vs.map(r => `<tr><td>${dd(r.day)}</td><td class="n"><b>${r.visitors}</b></td><td class="n">${r.played}</td><td class="n">${r.web}</td><td class="n">${r.artifact}</td><td class="n">${r.railway != null ? r.railway : '–'}</td></tr>`).join('') : '<tr><td colspan="6" class="mute">Zatím žádná data.</td></tr>'}</table></div>
+      <p class="tag">Návštěvník = jedno zařízení za den (počítá se od 14. 12. večer). „Hráli“ = klikli na hraní. „Railway (odhad)“ = unikátní IP z logů serveru, včetně části botů — jen pro dny před měřením.</p><h3>🧑 Hráči</h3>`;
     const day = Date.now() - 864e5, wk = Date.now() - 7 * 864e5;
     const nNew = l.filter(p => new Date(p.created_at) > wk).length, nAct = l.filter(p => p.last_seen && new Date(p.last_seen) > day).length, nG = l.reduce((t, p) => t + Number(p.games || 0), 0);
-    el.innerHTML = `<div class="admsum"><span><b>${l.length}</b>hráčů celkem</span><span><b>${nNew}</b>nových za týden</span><span><b>${nAct}</b>přihlášených za 24 h</span><span><b>${nG}</b>dohraných her</span></div>
+    el.innerHTML = visitsHTML + `<div class="admsum"><span><b>${l.length}</b>hráčů celkem</span><span><b>${nNew}</b>nových za týden</span><span><b>${nAct}</b>přihlášených za 24 h</span><span><b>${nG}</b>dohraných her</span></div>
       <div class="admtw"><table class="admt"><tr><th>Jméno</th><th>E-mail</th><th>Registrace</th><th>Naposledy přihlášen</th><th class="n">Her</th><th class="n">Nejlepší</th><th>Poslední hra</th><th class="n">Přátel</th></tr>
       ${l.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>${esc(p.email || '–')}</td><td>${dt(p.created_at)}</td><td>${dt(p.last_seen)}</td><td class="n">${p.games}</td><td class="n">${p.best != null ? fmt(Number(p.best)) : '–'}</td><td>${dt(p.last_game)}</td><td class="n">${p.friends}</td></tr>`).join('')}</table></div>
       <p class="tag">„Her“ = hry dohrané do konce a zapsané do žebříčku. Přihlášení se počítá při registraci a každém přihlášení.</p>`;
@@ -489,7 +503,7 @@ function homeShow(view, arg) {
         ${hb('👥', 'Přátelé', ONLINE ? (a ? 'Přidej kamaráda podle jména' : 'Po přihlášení') : 'Potřebuje online účty', 'data-home="friends"')}
         ${hb('🏆', 'Žebříček', ONLINE ? 'Nejlepší skóre všech hráčů' : 'Tvoje nejlepší hry', 'data-home="lb"')}
         ${PAY && a ? hb('👑', 'Premium', 'Víc her denně', 'data-menuplans="1"') : ''}
-        ${isAdmin() ? hb('🛠️', 'Admin', 'Všichni hráči', 'data-home="admin"') : ''}
+        ${isAdmin() ? hb('🛠️', 'Admin', 'Hráči a návštěvnost', 'data-home="admin"') : ''}
       </div>
       <nav class="hfoot"><button class="hlink" data-home="rules">📜 Pravidla</button><button class="hlink" data-home="contact">✉️ Kontakt</button><button class="hlink" data-home="support">☕ Podpora</button><button class="hlink" data-guide="1">❓ Jak hrát</button></nav>`;
   } else if (homeView === 'account') {
@@ -529,7 +543,7 @@ function homeShow(view, arg) {
         <div class="acts"><button data-donated="1">${PROF.ach.vip ? 'Díky za podporu! ❤️' : pgx('Už jsem přispěl{p} ❤️')}</button></div>` : '<p class="mute">Možnosti podpory brzy doplníme.</p>'}
     </div>${hback}`;
   } else if (homeView === 'admin') {
-    body = `<div class="hcard adm"><h2>🛠️ Hráči</h2><div id="admList"><p class="mute">Načítám…</p></div></div>${hback}`;
+    body = `<div class="hcard adm"><h2>🛠️ Admin</h2><div id="admList"><p class="mute">Načítám…</p></div></div>${hback}`;
   } else if (homeView === 'contact') {
     body = `<div class="hcard"><h2>✉️ Kontakt</h2><p>Našel{p} jsi chybu, máš nápad, nebo chceš smazat účet? Napiš nám, odpovíme na tvůj e-mail.</p>
       ${!ONLINE ? `<p class="mute">Kontaktní formulář funguje v online verzi hry.</p>${CFG.contactEmail ? `<p>E-mail: <a href="mailto:${esc(CFG.contactEmail)}">${esc(CFG.contactEmail)}</a></p>` : ''}`
@@ -585,7 +599,7 @@ async function contactSend() {
   } catch (e) { er.textContent = e.message; }
 }
 function homePlay() {
-  homeHide(); if (!S.over && !S.started) { S.started = 1; save(); }
+  homeHide(); visit(1); if (!S.over && !S.started) { S.started = 1; save(); }
   if (S.over) return showEnd();
   if (!PROF.setup) return profModal(true);
   if (PAY && !S.ok) return gate();
