@@ -162,7 +162,7 @@ const ITEMS = {
   whisky: ['30letá single malt whisky', 6500, 'Potřeba na zapití „jistého byznysu“ s kamarádem.'],
   laptop: ['Notebook', 12000, 'Potřeba na velký podvod na kolegu nebo kolegyni: na notebooku ukážeš „investici“, která jen roste.'],
   suit: ['Oblek na míru', 9000, 'Kancelář bez něj nebere. Kolegové ti věří rychleji.'],
-  goldwatch: ['Drahé hodinky (pravé)', 120000, 'Lidi tě berou za boháče: v hospodě ti nabízejí hry a hádanky (sudoku, prší…) o vyšší sázky (až trojnásobek, ale nejvýš 20 % hotovosti u sebe) a v herně můžeš hrát prší o 20, 50 a 100 tisíc, pokud to není víc než 20 % tvé hotovosti.'],
+  goldwatch: ['Drahé hodinky (pravé)', 120000, 'Lidi tě berou za boháče: v hospodě ti nabízejí hry a hádanky (sudoku, prší…) o 5, 10 a 15 % hotovosti u sebe a v herně o stejné sázky hraješ prší i kámen, nůžky, papír.'],
   watch: ['Falešný Rolex', 3000, 'Vypadáš bohatě. Rande a schůzky jdou o něco lépe.'],
   chain: ['Zlatý řetěz', 25000, 'Cennost. V zastavárně ho prodáš za slušné peníze.'],
   clover: ['Čtyřlístek v rámečku', 3000, 'Štěstí v náhodných situacích +5 %.'],
@@ -2756,9 +2756,11 @@ function takeChallenge(o) {
 }
 const PRSI_STAKES = [200, 500, 1000, 2000, 5000, 10000];
 /* ---------- high roller: kámen, nůžky, papír o procenta čistého jmění (jen s pravými hodinkami) ---------- */
-const HR_PCT = [5, 10, 15];
+const HR_PCT = [5, 10, 15], LO_PCT = [1, 2, 5];
+const stakePcts = () => inv('goldwatch') ? HR_PCT : LO_PCT;   // sázky ve hrách: 5/10/15 % hotovosti s pravými hodinkami, jinak 1/2/5 %
+const pctStake = pct => Math.max(100, Math.round(Math.max(0, S.money) * pct / 100 / 100) * 100);
 const netWorth = () => Math.max(0, Math.round(S.money)); // high roller: jen hotovost u sebe (i půjčená)
-const hrStake = pct => Math.max(100, Math.round(netWorth() * pct / 100 / 100) * 100);
+const hrStake = pctStake;
 const hrUsed = () => { if (!S.hr || S.hr.day !== S.day) S.hr = { day: S.day, used: [] }; return S.hr.used; };
 function playHR(pct) {
   if (!inv('goldwatch') || !HR_PCT.includes(pct)) return;
@@ -2813,15 +2815,15 @@ addEventListener('message', e => {
   }
 });
 function board() {
-  const rich = inv('goldwatch') > 0, cap = Math.round(Math.max(0, S.money) * .2 / 100) * 100, hi = v => rich ? Math.max(v, Math.min(v * 3, cap)) : v, key = S.city + ':' + S.day;
-  if (S.board.key === key) { for (const o of S.board.list) if (!o.used) o.stake = hi(o.base || o.stake); return S.board.list; }
+  const hi = (v, i) => pctStake(stakePcts()[i % 3]), key = S.city + ':' + S.day; // výzvy o 1/2/5 % hotovosti, s pravými hodinkami 5/10/15 %
+  if (S.board.key === key) { S.board.list.forEach((o, i) => { if (!o.used) o.stake = hi(o.base || o.stake, i); }); return S.board.list; }
   const list = [];
   for (let i = 0; i < 3; i++) {
     const f = chance(.5), opp = pick(f ? FN : MN) + ' ' + pick(f ? FS : MS);
     if (chance(.55)) { const g = pick(PUBG); list.push({ kind: 'game', game: g[0], title: g[1], opp, f, base: 0, stake: 0 }); list[list.length - 1].base = RI(5, 40) * 100; }
     else { const z = pick(PUZ), dif = pick(puzzleTier()); list.push({ kind: 'puzzle', game: z[0], title: z[1], diff: dif, limit: z[3][dif], opp, f, base: puzzleStake(dif), stake: 0 }); }
   }
-  for (const o of list) o.stake = hi(o.base);
+  list.forEach((o, i) => { o.stake = hi(o.base, i); });
   S.board = { key, list }; return list;
 }
 
@@ -2942,16 +2944,16 @@ function drawPlace() {
     <h3 style="margin-top:12px">Lidé, které tu znáš (${cn(S.city)})</h3>${here().map(contactRow).join('') || '<p class="mute">Zatím tu nikoho neznáš. Zkus hospodu, práci nebo seznamku v telefonu.</p>'}`;
   if (k === 'pub') { const bd = board();
     h += `<p class="sub">Začouzený strop, levná plzeň, štamgasti s názorem na všechno.</p><div class="acts"><button class="main" data-a="mingle" ${dis}>Dát si pivo a dát se do řeči (−60 Kč)</button><button data-a="pubflirt" ${dis}>Flirtovat u baru (−150 Kč)</button></div>
-    <h3>Dnešní výzvy</h3><p class="mute">Každá zabere jeden úsek dne. Sázka se platí předem; když vyhraješ, dostaneš dvojnásobek.${inv('goldwatch') ? ' Štamgasti koukají na tvoje drahé hodinky, a tak zvedli sázky (nejvýš na 20 % hotovosti, kterou máš u sebe).' : ''}</p>
-    ${bd.map((o, i) => `<div class="offer"><span><b>${o.opp}: ${o.kind === 'game' ? `„Porazíš mě v téhle hře? ${o.title}.“` : `„Vsadím se, že nevyřešíš ${o.title} do ${Math.floor(o.limit / 60)}:${String(o.limit % 60).padStart(2, '0')}.“`}</b><span class="tag">${o.kind === 'game' ? 'Hospodská hra' : `Hlavolam na čas · ${DIFF[o.diff]}`} · sázka ${fmt(o.stake)}</span></span><button class="sm" data-ch="${i}" ${o.used || off ? 'disabled' : ''}>${o.used ? 'Odehráno' : 'Přijmout'}</button></div>`).join('')}`; }
+    <h3>Dnešní výzvy</h3><p class="mute">Každá zabere jeden úsek dne. Sázka se platí předem; když vyhraješ, dostaneš dvojnásobek.${inv('goldwatch') ? ' Štamgasti koukají na tvoje drahé hodinky, a tak se hraje o 5, 10 a 15 % hotovosti, kterou máš u sebe.' : ' Hraje se o 1, 2 a 5 % hotovosti, kterou máš u sebe.'}</p>
+    ${bd.map((o, i) => `<div class="offer"><span><b>${o.opp}: ${o.kind === 'game' ? `„Porazíš mě v téhle hře? ${o.title}.“` : `„Vsadím se, že nevyřešíš ${o.title} do ${Math.floor(o.limit / 60)}:${String(o.limit % 60).padStart(2, '0')}.“`}</b><span class="tag">${o.kind === 'game' ? 'Hospodská hra' : `Hlavolam na čas · ${DIFF[o.diff]}`} · sázka ${fmt(o.stake)}${!o.used ? ` (${stakePcts()[i % 3]} % hotovosti)` : ''}</span></span><button class="sm" data-ch="${i}" ${o.used || off ? 'disabled' : ''}>${o.used ? 'Odehráno' : 'Přijmout'}</button></div>`).join('')}`; }
   if (k === 'casino') h += `<p class="sub">Samet, zrcadla, žádné hodiny. Žetony jsou v korunách, od stokoruny po 100 000 Kč. Každé usednutí zabere jeden úsek dne; vyplatit se můžeš kdykoli.</p>
     <p>U sebe máš <b>${fmt(Math.max(0, S.money))}</b>. Ke stolu si sedáš se vší hotovostí, kterou máš v kapse.</p>
     ${TABLES.map(t => `<div class="offer"><span><b>${t[1]}</b><span class="tag">Z Play Some · minimum ${fmt(t[2] * 100)} na hru</span></span><button class="sm" data-sit="${t[0]}" ${off || S.money < t[2] * 100 ? 'disabled' : ''}>Přisednout</button></div>`).join('')}`;
   if (k === 'dealer') h += dealerHtml();
   if (k === 'cardroom') h += `<p class="sub">Zadní místnost, zelené sukno, kouř a štamgasti, kteří hrají o skutečné peníze. Každá hra zabere jeden úsek dne.</p>
     <p>U sebe máš <b>${fmt(Math.max(0, S.money))}</b>.</p>
-    <h3>Prší o peníze</h3><p class="mute">Ty a tři štamgasti, každý vloží stejnou sázku. Kdo se první zbaví karet, bere bank, herna si strhne 10 %.</p>
-    <div class="acts">${PRSI_STAKES.concat(inv('goldwatch') ? [20000, 50000, 100000].filter(v => v <= S.money * .2) : []).map(v => `<button class="sm" data-prsi="${v}" ${off || S.money < v ? 'disabled' : ''}>Sázka ${fmt(v)}</button>`).join('')}</div>
+    <h3>Prší o peníze</h3><p class="mute">Ty a tři štamgasti, každý vloží stejnou sázku: ${inv('goldwatch') ? '5, 10 nebo 15' : '1, 2 nebo 5'} % hotovosti, kterou máš u sebe. Kdo se první zbaví karet, bere bank, herna si strhne 10 %.</p>
+    <div class="acts">${stakePcts().map(p => { const v = pctStake(p); return `<button class="sm" data-prsi="${v}" ${off || S.money < v ? 'disabled' : ''}>${inv('goldwatch') ? '💎 ' : ''}${p} % · ${fmt(v)}</button>`; }).join('')}</div>
     ${inv('goldwatch') ? `<h3>💎 Kámen, nůžky, papír pro high rollery</h3><p class="mute">Štamgasti si všimli tvých hodinek. Hraje se o procento hotovosti, kterou máš u sebe (i půjčené), teď ${fmt(netWorth())}, sázka se platí z hotovosti u sebe. Vítěz bere dvojnásobek. Každá sázka jednou denně.</p>
     <div class="acts">${HR_PCT.map(p => { const st = hrStake(p), used = hrUsed().includes(p); return `<button class="sm" data-hr="${p}" ${off || used || S.money < st ? 'disabled' : ''}>${p} % · ${fmt(st)}${used ? ' (dnes hráno)' : ''}</button>`; }).join('')}</div>` : ''}
     <h3>Plátýnko</h3><div class="offer"><span><b>Plátýnko proti bankéři</b><span class="tag">Sázíš na karty z mariášek, bankéř je otáčí. Sedáš si se vší hotovostí, vyplatit se můžeš kdykoli. Jedno usednutí = jeden úsek dne.</span></span><button class="sm" data-sit="platynko" ${off || S.money < 100 ? 'disabled' : ''}>Přisednout</button></div>`;
