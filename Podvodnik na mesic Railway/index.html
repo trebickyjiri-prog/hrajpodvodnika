@@ -2755,16 +2755,37 @@ function takeChallenge(o) {
   else openTable({ grifterStart: 1, mode: 'puzzle', game: o.game, opts: { diff: o.diff }, limit: Math.round(o.limit * (own('desk') ? 1.3 : 1)), me: 'Ty', stakeLabel: `Sázka ${fmt(o.stake)}` });
 }
 const PRSI_STAKES = [200, 500, 1000, 2000, 5000, 10000];
+/* ---------- high roller: kámen, nůžky, papír o procenta čistého jmění (jen s pravými hodinkami) ---------- */
+const HR_PCT = [5, 10, 15];
+const netWorth = () => Math.max(0, Math.round(S.money - (S.loan ? S.loan.amt : 0) + flatsVal() + furnVal() + itemsVal()));
+const hrStake = pct => Math.max(100, Math.round(netWorth() * pct / 100 / 100) * 100);
+const hrUsed = () => { if (!S.hr || S.hr.day !== S.day) S.hr = { day: S.day, used: [] }; return S.hr.used; };
+function playHR(pct) {
+  if (!inv('goldwatch') || !HR_PCT.includes(pct)) return;
+  if (hrUsed().includes(pct)) return notice('Dnes už ne', 'Tuhle sázku jsi dnes už hrál{p}. Zítra zase.'.replace('{p}', PF() ? 'a' : ''));
+  const st = hrStake(pct); if (S.money < st) return notice('Málo hotovosti', `Sázka ${pct} % tvého jmění je ${fmt(st)}, u sebe máš ${fmt(S.money)}.`);
+  if (!spend(1)) return;
+  hrUsed().push(pct); S.money -= st; S.table = { kind: 'hr', stake: st, pct }; save(); draw();
+  const f = chance(.3), opp = pick(f ? FN : MN) + ' ' + pick(f ? FS : MS);
+  openTable({ grifterStart: 1, mode: 'bot', game: 'rps', opts: {}, opp, me: 'Ty', stakeLabel: `Sázka ${fmt(st)} (${pct} % jmění)` });
+}
 function playPrsi(stake, rematch) {
+  rematch = Math.max(0, Math.min(5, Math.floor(+rematch || 0)));
   if (S.money < stake) return notice('Málo peněz', 'Na takovou sázku nemáš.');
   if (!rematch && !spend(1)) return;
   const opps = [...Array(3)].map(() => { const f = chance(.4); return pick(f ? FN : MN) + ' ' + pick(f ? FS : MS); });
-  S.money -= stake; S.table = { kind: 'herna', stake, n: opps.length + 1 }; save(); draw();
+  S.money -= stake; S.table = { kind: 'herna', stake, n: opps.length + 1, re: rematch }; save(); draw();
   openTable({ grifterStart: 1, mode: 'bot', game: 'prsi', opps, me: 'Ty', stakeLabel: `Bank ${fmt(stake * (opps.length + 1))}` });
 }
 document.addEventListener('input', e => { const k = e.target.dataset && e.target.dataset.tqi; if (!k) return; DQ[k] = Math.max(1, Math.floor(+e.target.value) || 1); dLabels(k); });
 addEventListener('message', e => {
   const d = e.data; if (!d || !d.grifterTable || !tcfg) return;
+  if (d.type === 'result' && S.table && S.table.kind === 'hr' && !S.table.done) {
+    const t = S.table; t.done = true;
+    if (d.win) { S.money += t.stake * 2; log(`High roller (kámen, nůžky, papír, ${t.pct} % jmění): výhra +${fmt(t.stake)}.`, 'good'); }
+    else log(`High roller (kámen, nůžky, papír, ${t.pct} % jmění): prohra −${fmt(t.stake)}.`, 'bad');
+    save(); drawStats();
+  }
   if (d.type === 'result' && S.table && S.table.kind === 'herna' && !S.table.done) {
     const t = S.table; t.done = true; const pot = Math.round(t.stake * t.n * .9 / 100) * 100;
     if (d.win) { S.money += pot; if (pot >= 5e4) ach('prsi'); log(`Prší v herně: vyhráváš bank ${fmt(pot)} (čistě +${fmt(pot - t.stake)}, herna si vzala 10 %).`, 'good'); }
@@ -2784,10 +2805,10 @@ addEventListener('message', e => {
   }
   if (d.type === 'leave') {
     if (S.table && S.table.kind === 'casino') { const back = Math.round((d.chips != null ? d.chips : S.table.chips) * RATE); S.money += back; if (back - S.table.buy >= 1e5) ach('jackpot'); if (S.table.buy >= 1000 && back >= S.table.buy * 2) ach('double'); S.casinoNet += back - S.table.buy; log(`Vyplaceno u stolu ${(TABLES.find(t => t[0] === S.table.game) || [0, S.table.game === 'platynko' ? 'Plátýnko' : S.table.game])[1]}: ${fmt(back)} (${back >= S.table.buy ? '+' : '−'}${fmt(Math.abs(back - S.table.buy))}).`, back >= S.table.buy ? 'good' : 'bad'); }
-    const re = S.table && S.table.kind === 'herna' && S.table.lost && !S.over ? S.table.stake * 2 : 0;
+    const reN = S.table && S.table.kind === 'herna' ? (S.table.re || 0) + 1 : 0, re = S.table && S.table.kind === 'herna' && S.table.lost && !S.over && reN <= 5 ? S.table.stake * 2 : 0;
     S.table = null; closeTable(); save(); draw();
-    if (re) return modal(`<h2>🃏 Odveta?</h2><p>Štamgasti už míchají a jeden se uchechtne: „Tak co, chceš to vrátit? Hrajeme o dvojnásobek.“</p><p>Sázka <b>${fmt(re)}</b> (bank ${fmt(re * 4)}). Odveta nezabere další čas.</p>${S.money < re ? `<p class="mute">Na to u sebe nemáš, chybí ti ${fmt(re - S.money)}.</p>` : ''}
-      <div class="acts"><button class="main" data-prsire="${re}" ${S.money < re ? 'disabled' : ''}>Odveta o ${fmt(re)}</button><button data-close="1">Stačilo</button></div>`);
+    if (re) return modal(`<h2>🃏 Odveta?</h2><p>Štamgasti už míchají a jeden se uchechtne: „Tak co, chceš to vrátit? Hrajeme o dvojnásobek.“</p><p>Sázka <b>${fmt(re)}</b> (bank ${fmt(re * 4)}). Odveta nezabere další čas. ${reN < 5 ? `Odvet můžeš dát nejvýš 5 za sebou (tohle je ${reN}.).` : 'Tohle je poslední, pátá odveta.'}</p>${S.money < re ? `<p class="mute">Na to u sebe nemáš, chybí ti ${fmt(re - S.money)}.</p>` : ''}
+      <div class="acts"><button class="main" data-prsire="${re}" data-prsin="${reN}" ${S.money < re ? 'disabled' : ''}>Odveta o ${fmt(re)}</button><button data-close="1">Stačilo</button></div>`);
     if (S.place === 'cardroom') maybe([TICKET_EV], .2); else maybe(S.place === 'casino' ? EV.casino : EV.pub, S.place === 'casino' ? .4 : .25);
   }
 });
@@ -2931,6 +2952,8 @@ function drawPlace() {
     <p>U sebe máš <b>${fmt(Math.max(0, S.money))}</b>.</p>
     <h3>Prší o peníze</h3><p class="mute">Ty a tři štamgasti, každý vloží stejnou sázku. Kdo se první zbaví karet, bere bank, herna si strhne 10 %.</p>
     <div class="acts">${PRSI_STAKES.concat(inv('goldwatch') ? [20000, 50000, 100000].filter(v => v <= S.money * .2) : []).map(v => `<button class="sm" data-prsi="${v}" ${off || S.money < v ? 'disabled' : ''}>Sázka ${fmt(v)}</button>`).join('')}</div>
+    ${inv('goldwatch') ? `<h3>💎 Kámen, nůžky, papír pro high rollery</h3><p class="mute">Štamgasti si všimli tvých hodinek. Hraje se o procento tvého čistého jmění (teď ${fmt(netWorth())}), sázka se platí z hotovosti u sebe. Vítěz bere dvojnásobek. Každá sázka jednou denně.</p>
+    <div class="acts">${HR_PCT.map(p => { const st = hrStake(p), used = hrUsed().includes(p); return `<button class="sm" data-hr="${p}" ${off || used || S.money < st ? 'disabled' : ''}>${p} % · ${fmt(st)}${used ? ' (dnes hráno)' : ''}</button>`; }).join('')}</div>` : ''}
     <h3>Plátýnko</h3><div class="offer"><span><b>Plátýnko proti bankéři</b><span class="tag">Sázíš na karty z mariášek, bankéř je otáčí. Sedáš si se vší hotovostí, vyplatit se můžeš kdykoli. Jedno usednutí = jeden úsek dne.</span></span><button class="sm" data-sit="platynko" ${off || S.money < 100 ? 'disabled' : ''}>Přisednout</button></div>`;
   if (k === 'bank') { const cr = credit(), cap = cr.cap;
     h += `<p class="sub">Mramorová podlaha, znudění úředníci. Úvěry jsou splatné do 7 dnů s 15% úrokem, pak rostou o 3 % denně.</p>
@@ -3103,7 +3126,8 @@ document.addEventListener('click', e => {
   if (d.ch != null) return takeChallenge(board()[+d.ch]);
   if (d.sit) return sitCasino(d.sit, Math.floor(S.money));
   if (d.prsi) return playPrsi(+d.prsi);
-  if (d.prsire) { closeModal(); return playPrsi(+d.prsire, true); }
+  if (d.hr) return playHR(+d.hr);
+  if (d.prsire) { closeModal(); return playPrsi(+d.prsire, +d.prsin || 1); }
   if (d.buycar) { const k = d.buycar, mc = myCar(), pay = CARS[k][1] - (mc ? carTrade(mc) : 0); if (S.money < pay) return notice('Málo peněz', `Na ${CARS[k][0]} potřebuješ ${fmt(pay)}.`);
     S.money -= pay; if (mc) S.inv[mc] = 0; giveItem(k); S.carPaid = CARS[k][1]; if (k === 'carX') ach('porsche'); if (mc && (S.carTrades = (S.carTrades || 0) + 1) >= 3) ach('flipper'); log(mc ? `Vyměnil{p} jsi ${CARS[mc][0]} za ${CARS[k][0]} (${pay >= 0 ? 'doplatek ' + fmt(pay) : 'dostal{p} jsi ' + fmt(-pay)}).` : `Koupil{p} sis ${CARS[k][0]} za ${fmt(pay)}.`, 'good'); if (drugLoad() > capacity()) log('Pozor: všechno zboží se ti do nového auta nevejde.', 'bad'); save(); draw(); return; }
   if (d.sellcar) { const k = d.sellcar; if (!inv(k)) return; const v = carBack(k); S.inv[k] = 0; S.carPaid = 0; S.money += v; log(`Prodal{p} jsi ${CARS[k][0]} za ${fmt(v)}.`); save(); draw(); return; }
