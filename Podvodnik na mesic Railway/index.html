@@ -110,7 +110,7 @@ table.mk{width:100%;border-collapse:collapse;font-size:14px}.mk td,.mk th{paddin
 <section class="lower"><div class="box"><h2 style="font-size:22px">Spis</h2><div id="log"></div></div></section>
 <style>
 .ov{position:fixed;inset:0;background:rgba(12,4,8,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:20}.ov.on{display:flex}#modal.top{z-index:40}
-.ov .box{max-width:520px;width:100%;max-height:calc(100dvh - 28px);overflow:auto}.ov h2{font-size:26px;margin-bottom:8px}
+.ov .box{max-width:520px;width:100%;max-height:calc(100dvh - 28px);overflow:auto}#mbox{position:relative}.mx{position:absolute;top:10px;right:10px;z-index:3;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;line-height:1;background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--ink)!important}.mx:hover{border-color:var(--ink)!important}#mbox:has(.mx)>h2:first-child,#mbox:has(.mx)>.menu>h2:first-child{padding-right:46px}.ov h2{font-size:26px;margin-bottom:8px}
 .choices{display:grid;gap:8px;margin-top:12px}.choices button{text-align:left}
 #phone{position:fixed;right:max(2vw,10px);bottom:10px;top:10px;width:min(420px,calc(100vw - 20px));background:#120a0e;border-radius:34px;padding:12px;z-index:15;display:none;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 #phone.on{display:flex}#phone .scr{flex:1;background:var(--bg);border-radius:24px;display:flex;flex-direction:column;overflow:hidden}
@@ -627,7 +627,7 @@ function mainMenuOld() {
       ${it('🤝', 'Kamarádi', PAY && a ? 'Pozvi je: za každého, kdo si zahraje, 2 hry navíc.' : 'Pošli hru kamarádům.', 'data-menushare="1"')}
       ${PAY && a ? it('👑', 'Premium', 'Víc her denně: Hráč 69 Kč, Bez limitu 180 Kč měsíčně.', 'data-menuplans="1"', false, 'gold') : ''}
       ${it('⚙️', 'Nastavení', 'Profil, jak hrát, účet.', 'data-menuset="1"')}
-    </div></div>`);
+    </div><button class="mx" data-close="1" aria-label="Zavřít" title="Zavřít">✕</button></div>`);
   if (PAY && a) rpc('gr_status', { p_token: a.token }).then(r => { const st = (r || [])[0], el = $('menustat'); if (!st || !el) return; const P = st.plan && PLANS[st.plan];
     const left = st.day_limit == null ? null : Math.max(0, st.day_limit - st.used) + (st.bonus || 0);
     el.innerHTML = `<span>${P ? `${P.icon} <b>${P.name}</b> do ${new Date(st.premium_until).toLocaleDateString('cs-CZ')}` : '🎟️ <b>Zdarma</b>'}</span><span>${left == null ? '♾️ neomezeně her' : `🎮 dnes zbývá <b>${left}</b> ${left === 1 ? 'hra' : left > 1 && left < 5 ? 'hry' : 'her'}`}${st.bonus ? ` (z toho ${st.bonus} z pozvánek)` : ''}</span>`; }).catch(() => {});
@@ -636,13 +636,13 @@ function mainMenu() { homeShow('main'); }
 async function menuPlans() {
   let st = {}; try { st = (await rpc('gr_status', { p_token: acc().token }))[0] || {}; } catch (e) {}
   modal(`<h2>👑 Předplatné</h2><p>${st.plan ? `Teď máš tarif <b>${PLANS[st.plan].name}</b> do ${new Date(st.premium_until).toLocaleDateString('cs-CZ')}.` : 'Teď hraješ zdarma: 1 hra denně.'}</p>${planCards(st.plan || null)}
-    <p class="tag">Platba kartou přes GoPay. Předplatné se samo obnovuje, kdykoli ho zrušíš v Menu → Nastavení → Profil a zaplacené dny ti zůstanou.</p><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
+    <p class="tag">Platba kartou přes GoPay. Předplatné se samo obnovuje, kdykoli ho zrušíš v Menu → Nastavení → Profil a zaplacené dny ti zůstanou.</p><button class="mx" data-menu="1" aria-label="Zpět do menu" title="Zpět do menu">✕</button>`);
 }
 async function menuShare() {
   if (!(PAY && acc())) { const url = location.href.split('?')[0];
-    return modal(`<h2>🤝 Kamarádi</h2><p>Pošli hru kamarádům a porovnejte si skóre${ONLINE ? ' ve světovém žebříčku' : ''}.</p><div class="share"><div class="shl"><input readonly value="${esc(url)}" data-shl="1"><button class="sm main" data-sharep="1">Sdílet</button></div></div><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`); }
+    return modal(`<h2>🤝 Kamarádi</h2><p>Pošli hru kamarádům a porovnejte si skóre${ONLINE ? ' ve světovém žebříčku' : ''}.</p><div class="share"><div class="shl"><input readonly value="${esc(url)}" data-shl="1"><button class="sm main" data-sharep="1">Sdílet</button></div></div><button class="mx" data-menu="1" aria-label="Zpět do menu" title="Zpět do menu">✕</button>`); }
   let st = {}; try { st = (await rpc('gr_status', { p_token: acc().token }))[0] || {}; } catch (e) {}
-  modal(`<h2>🤝 Kamarádi</h2>${shareBox(st) || '<p class="mute">Odkaz se nepodařilo načíst. Zkus to za chvíli.</p>'}<div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
+  modal(`<h2>🤝 Kamarádi</h2>${shareBox(st) || '<p class="mute">Odkaz se nepodařilo načíst. Zkus to za chvíli.</p>'}<button class="mx" data-menu="1" aria-label="Zpět do menu" title="Zpět do menu">✕</button>`);
 }
 function menuLb() {
   const sc = scores(), medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
@@ -652,7 +652,7 @@ function menuLb() {
     ${sc.length ? `<table class="mk lbl"><tr><th></th><th>Hráč</th><th class="n">Skóre</th><th class="n">Dní</th><th>Datum</th></tr>${sc.slice(0, 10).map((x, i) => `<tr${S.over && x.v === S.score ? ' class="me"' : ''}><td>${medal(i)}</td><td>${esc(x.n || PROF.name || 'Ty')}</td><td class="n"><b>${fmt(x.v)}</b></td><td class="n">${x.d}</td><td class="mute">${x.t || ''}</td></tr>`).join('')}</table>`
       : '<p class="mute">Zatím tu nic není. Dohraj první hru a tvoje skóre se objeví tady.</p>'}
     <p class="tag">Skóre se počítá, jen když přežiješ všech 30 dní: hotovost + byty a nábytek za nákupní cenu + věci a auto za výkupní cenu − dluhy. Zatčení nebo bankrot = 0.</p>
-    <div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
+    <button class="mx" data-menu="1" aria-label="Zpět do menu" title="Zpět do menu">✕</button>`);
   if (ONLINE) lbLoad();
 }
 function menuSettings() {
@@ -661,7 +661,7 @@ function menuSettings() {
     ${it('👤', 'Profil', `${a ? `Přihlášen${PF() ? 'a' : ''} jako ${esc(a.name)} · ` : ONLINE ? 'Přihlášení, ' : ''}pohlaví, koho hledáš · úspěchy ${Object.keys(PROF.ach || {}).length}/${Object.keys(ACH).length}`, 'data-profile="1"')}
     ${it('❓', 'Jak hrát', 'Krátký průvodce pro nováčky.', 'data-guide="1"')}
     ${a ? it('🚪', 'Odhlásit se', 'Na tomhle zařízení.', 'data-logout="1"') : ''}
-  </div><div class="acts"><button data-menu="1">← Zpět do menu</button></div>`);
+  </div><button class="mx" data-menu="1" aria-label="Zpět do menu" title="Zpět do menu">✕</button>`);
 }
 const setAcc = a => { try { a ? localStorage.setItem(ACK, JSON.stringify(a)) : localStorage.removeItem(ACK); } catch (e) {} if (a && a.name && (PROF.accName !== a.name || PROF.name !== a.name)) { PROF.accName = a.name; PROF.name = a.name; saveProf(); } };
 const lockedName = () => { const a = acc(); return (a && a.name) || PROF.accName || ''; };
@@ -727,7 +727,7 @@ function profModal(first) {
     <p class="mute" style="font-size:13px">${D.g === 'f' ? 'Na seznamce ti budou psát muži.' : 'Na seznamce ti budou psát ženy.'}</p>
     <p class="mute" style="font-size:13px">Gay a bi postavy jsme zatím do hry nedali. Každá další varianta znamenala přepsat a hlídat stovky rozhovorů a reakcí a způsobovalo to v textech moc problémů, proto jsme se zatím rozhodli bez nich. Všem, kdo by je chtěli, se omlouváme ❤</p>
     ${!first && midGame && changed ? '<p style="color:var(--red);font-size:13px">Pohlaví se změní od příští hry. Rozehranou hru to nerozbije.</p>' : ''}
-    <div class="acts"><button class="main" data-pfsave="${first ? 2 : 1}">${first ? 'Začít hrát' : 'Uložit'}</button>${first ? '' : '<button data-close="1">Zavřít</button>'}</div>
+    <div class="acts"><button class="main" data-pfsave="${first ? 2 : 1}">${first ? 'Začít hrát' : 'Uložit'}</button></div>${first ? '' : '<button class="mx" data-close="1" aria-label="Zavřít" title="Zavřít">✕</button>'}
     ${first ? '' : `<h3>Statistiky</h3><div class="pfgrid">${st('odehraných her', P.games)}${st('přežito 30 dní', P.done)}${st('zatčení', P.arrested)}${st('průměrné skóre', fmt(avg))}${st('nejlepší skóre', fmt(P.best))}${st('výher v hospodě', P.pubWins)}</div>
     ${PAY && acc() ? `<h3>Předplatné</h3><div id="subbox"><p class="mute">Načítám…</p></div>` : ''}${ONLINE ? `<h3>Světový žebříček</h3>${lbBox()}` : ''}
     <h3>Úspěchy (${nA}/${nT})</h3><div class="achgrid">${Object.entries(ACH).map(([k, a]) => `<div class="ach ${P.ach[k] ? 'on' : ''}"><span class="ai">${P.ach[k] ? a[0] : '🔒'}</span><span><b>${a[1]}</b><small>${a[2]}${P.ach[k] ? ` · ${new Date(P.ach[k]).toLocaleDateString('cs-CZ')}` : ''}</small></span></div>`).join('')}</div>${runsHtml()}`}`);
