@@ -1105,7 +1105,6 @@ const CONV = [
 ['B', 'Hraješ golf? Kolega z vedení mi na sobotu vypadl.', [['Nikdy jsem nehrál{p}, ale {prád} se to naučím.', 9], ['Golf je pro důchodce.', -8], ['Kolik stojí vstup na hřiště?', 1]]],
 ['B', 'Doma mi vyčítají, že jsem pořád v práci. Máš to taky tak?', [['Chápu. Bez tebe by to tu ale nefungovalo.', 8], ['Tak víc odpočívej.', 4], ['To je tvoje věc.', -6]]],
 ['B', 'Někdo z týmu mi tu krade. Nevíš, kdo by to mohl být?', [['Pohlídám to a dám ti vědět.', 8], ['Nevím a nechci to vědět.', -3], ['Mám tip, ale nechci nikoho křivě obvinit.', 5]]],
-['B', 'Přemýšlím, koho povýšit. Na koho bys vsadil{p}?', [['Na sebe. A dokážu ti to.', 7], ['Na toho nejpracovitějšího.', 4], ['Je mi to jedno.', -6]]],
 ['B', 'Kupuju loď na Lipno. Bílou, nebo modrou?', [['Bílou. Klasika, vypadá dráž.', 8], ['Loď na Lipno? To je rozmar.', -6], ['Modrou, ať ladí s vodou 😄', 5]]],
 ['B', 'Majitelé chtějí lepší čísla. Máš nápad, kde ušetřit?', [['Pár nápadů mám. Sepíšu ti je do pátku.', 10], ['Sniž si plat 😄', -9], ['Přestat platit přesčasy?', -2]]],
 ['B', 'Jedu na víkend do Vídně na jednání. Neznáš dobrou restauraci?', [['Znám jednu skvělou, pošlu ti adresu.', 7], ['Neznám.', -2], ['Vezmi mě s sebou 😄', 3]]],
@@ -2127,9 +2126,9 @@ const EV = {
           if (mc) { S.inv[mc] = 0; S.money += back; }
           S.money -= pr;
           if (chance(.15)) { addH(S.city, 12); S.carPaid = 0; ach('hotcar'); return `Za dva dny tě zastaví policie: auto bylo kradené. Zabavili ho a ty jsi bez peněz${mc ? ' i bez starého auta' : ''}. Pozornost policie +12.`; }
-          giveItem(k); S.carPaid = c[1]; ach('halfcar'); if (mc) S.carTrades = (S.carTrades || 0) + 1, S.carTrades >= 3 && ach('flipper'); log(`Koupil{p} jsi v kasinu ${c[0]} za ${fmt(pr)} (běžně ${fmt(c[1])}).`, 'good');
+          giveItem(k); S.carPaid = pr; ach('halfcar'); if (mc) S.carTrades = (S.carTrades || 0) + 1, S.carTrades >= 3 && ach('flipper'); log(`Koupil{p} jsi v kasinu ${c[0]} za ${fmt(pr)} (běžně ${fmt(c[1])}).`, 'good');
           return `Klíčky jsou tvoje. ${c[0]} za polovic, kufr +${c[2]} kusů. V autosalonu by ti ho vykoupili za ${fmt(carBack(k))}.`; }],
-        ['Usmlouvat ještě víc', () => { if (good()) { const p2 = Math.round(pr * .8 / 1000) * 1000; if (S.money + back < p2) return 'Slevil by, ale ani na to nemáš.'; if (mc) { S.inv[mc] = 0; S.money += back; } S.money -= p2; if (chance(.15)) { addH(S.city, 12); S.carPaid = 0; return `Slevil na ${fmt(p2)}… protože bylo kradené. Policie ho zabavila, pozornost +12.`; } giveItem(k); S.carPaid = c[1]; return `Slevil na ${fmt(p2)}! ${c[0]} je tvoje.`; } return 'Chlap se urazí a prodá ho někomu jinému.'; }],
+        ['Usmlouvat ještě víc', () => { if (good()) { const p2 = Math.round(pr * .8 / 1000) * 1000; if (S.money + back < p2) return 'Slevil by, ale ani na to nemáš.'; if (mc) { S.inv[mc] = 0; S.money += back; } S.money -= p2; if (chance(.15)) { addH(S.city, 12); S.carPaid = 0; return `Slevil na ${fmt(p2)}… protože bylo kradené. Policie ho zabavila, pozornost +12.`; } giveItem(k); S.carPaid = p2; return `Slevil na ${fmt(p2)}! ${c[0]} je tvoje.`; } return 'Chlap se urazí a prodá ho někomu jinému.'; }],
         ['Nechat ho být', () => 'Chlap sbírá zbytky odvahy a jde to zkusit u dalšího stolu.']] };
     },
     () => { const own = Object.keys(S.drugs).filter(k => S.drugs[k] > 0); if (!own.length) return null; const k = pick(own), q = Math.min(S.drugs[k], RI(2, 8)), base = prices()[S.city][k], pr = Math.round(base * R(1.1, 1.5) / 10) * 10;
@@ -2150,11 +2149,6 @@ const EV = {
         [`Prodat za ${fmt(pr)}`, () => { giveItem(k, -1); S.money += pr; return `+${fmt(pr)}. V zastavárně bys dostal{p} jen ${fmt(it[1] * .45)}.`; }],
         [`Říct si o ${fmt(pr * 1.2)}`, () => { if (good()) { giveItem(k, -1); S.money += Math.round(pr * 1.2); return `„Beru!“ +${fmt(pr * 1.2)}.`; } return 'Vítězná vlna skončí, on prohraje a nabídka padá.'; }],
         ['Neprodávat', () => 'Pokrčí rameny a vsadí všechno na červenou.']] }; },
-    () => { const pr = RI(14, 22) * 1000;
-      return { t: 'Klíčky od auta', d: `Žena v kožichu ti nabízí klíčky od staré Škody Octavie. „${fmt(pr)}. Papíry jsou v autě. Potřebuju vyhrát zpátky nájem.“`, c: [
-        [`Koupit (−${fmt(pr)})`, () => { if (S.money < pr) return 'Nemáš dost. Odchází k jinému stolu.'; S.money -= pr; if (good()) { const sell = Math.round(pr * R(1, 1.35) / 1000) * 1000; S.money += sell; return `Auto ráno prodáš překupníkovi za ${fmt(sell)}. Zisk ${fmt(sell - pr)}.`; } addH(S.city, 15); return 'Auto je kradené. Policie si tě zapíše. Peníze pryč, pozornost policie +15.'; }],
-        ['Půjčit jí 3 000 Kč na lichvářský úrok', () => { if (S.money < 3000) return 'Nemáš ani to.'; const n = npc('friend', 25, { f: true }); if (good()) { S.money += 1500; return `Vyhraje! Vrátí ti 4 500 Kč (+1 500 Kč). Nový kontakt: ${n.name}.`; } S.money -= 3000; return `Prohraje všechno a 3 000 Kč jsou pryč. Aspoň máš nový kontakt: ${n.name}.`; }],
-        ['Odmítnout', () => 'Klíčky zmizí v kapse dalšího hráče.']] }; },
     () => { const pr = RI(12, 20) * 1000;
       return { t: 'Prsten z rodiny', d: `Starší pán ti nabízí diamantový prsten po manželce. „Je to pravý, přísahám. ${fmt(pr)}, potřebuju se vrátit do hry.“`, c: [
         [`Koupit za ${fmt(pr)}`, () => { if (S.money < pr) return 'Nemáš na to.'; S.money -= pr; if (good()) { giveItem('chain'); return 'Pravé zlato! Máš Zlatý řetěz z rozlámaného prstenu (cennost).'; } giveItem('ring'); return 'Je to sklo. Na podvod na partnera ale poslouží: máš Zásnubní prsten.'; }],
