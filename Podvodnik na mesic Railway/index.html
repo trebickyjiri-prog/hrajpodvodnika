@@ -33,7 +33,7 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 #home .hbtn .hi{font-size:26px;width:34px;text-align:center}#home .hbtn b{display:block;font-size:17px}#home .hbtn small{display:block;color:#c8b2ba;font-size:13px;margin-top:2px}#home .hbtn.gold{background:linear-gradient(180deg,#e8b84f,#c99532)!important;color:#2a0f1d!important;border-color:#f3d27a!important}#home .hbtn.gold small{color:#4a2a1a}
 #home .hfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:18px}#home .hlink{background:none!important;border:0!important;color:#e8b84f!important;padding:6px!important;min-height:0;text-decoration:underline;text-underline-offset:3px;cursor:pointer;font:inherit}
 #home .hcard{background:#26171ee6;border:1px solid #e0b04a40;border-radius:16px;padding:18px;box-shadow:0 10px 30px #0008;backdrop-filter:blur(4px)}#home .hcard h2{color:#e8b84f;margin-bottom:8px}#home .hcard h3{margin:14px 0 4px;color:#e8b84f;font-size:18px}#home .rules ul{margin:4px 0;padding-left:20px}#home .rules li{margin:3px 0}
-#home .hback{margin:14px auto 0;display:block;background:none!important;border:0!important;color:#e8b84f!important;text-decoration:underline;cursor:pointer}
+#home .hback{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:5;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;line-height:1;background:var(--panel)!important;border:1px solid var(--line)!important;color:var(--ink)!important;box-shadow:0 2px 10px #0008;cursor:pointer}.hback:hover{border-color:#e8b84f!important;color:#e8b84f!important}
 #home input,#home select,#home textarea{background:#1b1015;color:#f2e6dc;border:1px solid #4a2f3b;border-radius:8px;padding:9px;font:inherit;width:100%;box-sizing:border-box}#home textarea{resize:vertical}
 #home .fradd{display:flex;gap:8px}#home .fradd input{flex:1}#home .ferr{color:#ff7b7b;min-height:1.2em;margin:6px 0}
 #home .frl{list-style:none;margin:8px 0 0;padding:0}#home .frl li{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #4a2f3b}#home .frn{flex:1;min-width:0}#home .frn small,#home .frs small{display:block;color:#b9a3ab;font-size:12px}#home .frs{text-align:right}#home .badge2{display:inline-block;margin-left:6px;font-size:11px;padding:1px 6px;border-radius:999px;background:#2f8a4a33;color:#7fe0a0}#home .frx{min-height:0!important;padding:4px 9px!important}
@@ -101,6 +101,7 @@ table.mk{width:100%;border-collapse:collapse;font-size:14px}.mk td,.mk th{paddin
   .mkwrap{overflow-x:auto}
   .ov .box{max-height:88vh;overflow:auto}
 }
+.sleepb{flex:none;width:40px;height:40px;min-height:0;padding:0;margin-left:8px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:19px;line-height:1}
 </style>
 <main class="grid">
 <section class="box" id="map"></section>
@@ -459,7 +460,7 @@ function homeHide() { const h = $('home'); if (h) h.classList.remove('on'); docu
 const ago = t => { if (!t) return 'ještě nehrál'; const d = Math.floor((Date.now() - new Date(t)) / 864e5); return d <= 0 ? 'hrál dnes' : d === 1 ? 'hrál včera' : `hrál před ${d} dny`; };
 const medal = i => ['🥇', '🥈', '🥉'][i] || `${i + 1}.`;
 const hb = (ic, t, d, attr, cls = '') => `<button class="hbtn ${cls}" ${attr}><span class="hi">${ic}</span><span class="ht"><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span></button>`;
-const hback = `<button class="hback" data-home="main">← Zpět do menu</button>`;
+const hback = `<button class="hback" data-home="main" aria-label="Zavřít" title="Zpět do menu">✕</button>`;
 function selCopy() { const el = $('usdtA'); if (!el) return; const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand('copy'); toast('Adresa zkopírována'); } catch (e) { toast('Označ adresu a zkopíruj ji ručně'); } }
 let VID0 = null;
 function visit(play) {
@@ -2917,7 +2918,7 @@ const MOB = () => innerWidth <= 600;
 const PSHORT = { flat: 'Byt', pub: 'Hospoda', casino: 'Kasino', bank: 'Banka', pawn: 'Zastavárna', park: 'Park', office: 'Kancelář', warehouse: 'Sklad', restaurant: 'Restaurace', factory: 'Továrna', station: 'Nádraží', police: 'Policie', cardroom: 'Herna', airport: 'Letiště', dealer: 'Autosalon' };
 function drawMap() {
   const el = $('map');
-  const tabs = `<div class="tabs"><button class="${S.view === 'city' ? 'on' : ''}" data-view="city">Mapa: ${cn(S.city)}</button><button class="${S.view === 'cz' ? 'on' : ''}" data-view="cz">Česko</button><span class="mute" style="margin-left:auto">${S.view === 'city' ? 'Klikni na místo a jdi tam' : (hasCar() ? 'Autem jedeš odkudkoli, vlakem z nádraží' : 'Cestuje se z nádraží')}</span></div>`;
+  const tabs = `<div class="tabs"><button class="${S.view === 'city' ? 'on' : ''}" data-view="city">Mapa: ${cn(S.city)}</button><button class="${S.view === 'cz' ? 'on' : ''}" data-view="cz">Česko</button><span class="mute" style="margin-left:auto">${S.view === 'city' ? 'Klikni na místo a jdi tam' : (hasCar() ? 'Autem jedeš odkudkoli, vlakem z nádraží' : 'Cestuje se z nádraží')}</span><button class="sleepb" ${S.ap > 0 ? 'data-sleepask="1"' : 'data-a="sleep"'} ${S.over || S.bribe ? 'disabled' : ''} aria-label="Jít spát" title="Jít spát (konec dne)">🛏️</button></div>`;
   if (S.view === 'cz') {
     const cur = P(...city(S.city).slice(2, 4));
     let s = `<polygon points="${B.map(p => P(...p).join(',')).join(' ')}" fill="var(--land)" stroke="var(--mute)" stroke-width="2" stroke-linejoin="round"/>`;
