@@ -2136,7 +2136,7 @@ const EV = {
         [`Prodat ${q} ks za ${fmt(pr * q)}`, () => { giveDrug(k, -q); S.money += pr * q; if (bad()) { addH(S.city, 15); return `+${fmt(pr * q)}, ale ochranka vás viděla na záchodcích. Pozornost policie +15.`; } return `+${fmt(pr * q)}. O něco lepší než na ulici.`; }],
         [`Přitlačit na cenu (${fmt(Math.round(pr * 1.25 / 10) * 10)} za kus)`, () => { const p2 = Math.round(pr * 1.25 / 10) * 10; if (good()) { giveDrug(k, -q); S.money += p2 * q; return `Zaplatí. +${fmt(p2 * q)}.`; } return 'Nadává ti a jde shánět jinam.'; }],
         ['Dělat, že nevíš, o čem mluví', () => 'Pokrčí rameny a vrátí se k automatu.']] }; },
-    () => { if (drugLoad() || cOrder()) return null; const k = pick(['weed', 'xtc', 'xtc', 'coke']), q = k === 'weed' ? RI(6, 12) : RI(3, 8), base = prices()[S.city][k], pr = Math.round(base * R(1.5, 1.9) / 10) * 10;
+    () => { if (drugLoad() || cOrder()) return null; const k = pick(Object.keys(DRUGS)), q = RI(1, 100), base = prices()[S.city][k], pr = Math.round(base * R(1.5, 1.9) / 10) * 10;
       return { t: 'Kdo má co?', d: `Skupinka hráčů se ptá, jestli „neseženeš něco na povzbuzení“. Chtějí ${q}× ${DRUGS[k][0].toLowerCase()} a dají ${fmt(pr)} za kus (na ulici ${fmt(base)}). Jenže jen dnes, ráno už tu nebudou.`, c: [
         [`Slíbit, že to dnes přineseš (${fmt(pr * q)})`, () => { S.cOrder = { city: S.city, day: S.day, k, q, pr }; return `Domluveno: ${q}× ${DRUGS[k][0].toLowerCase()} po ${fmt(pr)}. Sežeň to (třeba v parku) a vrať se do kasina ještě dnes.`; }],
         ['Odmítnout', () => 'Rozejdou se zpátky ke stolům.']] }; },
