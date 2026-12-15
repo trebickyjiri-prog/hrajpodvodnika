@@ -2136,9 +2136,10 @@ const EV = {
         [`Prodat ${q} ks za ${fmt(pr * q)}`, () => { giveDrug(k, -q); S.money += pr * q; if (bad()) { addH(S.city, 15); return `+${fmt(pr * q)}, ale ochranka vás viděla na záchodcích. Pozornost policie +15.`; } return `+${fmt(pr * q)}. O něco lepší než na ulici.`; }],
         [`Přitlačit na cenu (${fmt(Math.round(pr * 1.25 / 10) * 10)} za kus)`, () => { const p2 = Math.round(pr * 1.25 / 10) * 10; if (good()) { giveDrug(k, -q); S.money += p2 * q; return `Zaplatí. +${fmt(p2 * q)}.`; } return 'Nadává ti a jde shánět jinam.'; }],
         ['Dělat, že nevíš, o čem mluví', () => 'Pokrčí rameny a vrátí se k automatu.']] }; },
-    () => drugLoad() ? null : ({ t: 'Kdo má co?', d: 'Skupinka hráčů se ptá, jestli „neseženeš něco na povzbuzení“. Prý platí o dost víc než na ulici.', c: [
-      ['Slíbit, že příště něco přineseš', () => 'Dobře vědět: v kasinu se dá zboží prodat dráž než v parku.'],
-      ['Odmítnout', () => 'Rozejdou se zpátky ke stolům.']] }),
+    () => { if (drugLoad() || cOrder()) return null; const k = pick(['weed', 'xtc', 'xtc', 'coke']), q = k === 'weed' ? RI(6, 12) : RI(3, 8), base = prices()[S.city][k], pr = Math.round(base * R(1.5, 1.9) / 10) * 10;
+      return { t: 'Kdo má co?', d: `Skupinka hráčů se ptá, jestli „neseženeš něco na povzbuzení“. Chtějí ${q}× ${DRUGS[k][0].toLowerCase()} a dají ${fmt(pr)} za kus (na ulici ${fmt(base)}). Jenže jen dnes, ráno už tu nebudou.`, c: [
+        [`Slíbit, že to dnes přineseš (${fmt(pr * q)})`, () => { S.cOrder = { city: S.city, day: S.day, k, q, pr }; return `Domluveno: ${q}× ${DRUGS[k][0].toLowerCase()} po ${fmt(pr)}. Sežeň to (třeba v parku) a vrať se do kasina ještě dnes.`; }],
+        ['Odmítnout', () => 'Rozejdou se zpátky ke stolům.']] }; },
     () => { const k = pick(['ring', 'laptop', 'suit', 'whisky', 'chain', 'phone']), it = ITEMS[k], pr = Math.max(200, Math.round(it[1] * R(.45, .7) / 100) * 100);
       return { t: 'Zoufalý hráč', d: `Muž s roztřesenýma rukama ti strká pod nos: ${it[0]}. „Za ${fmt(pr)} je to tvoje. Potřebuju jen na jednu poslední hru, cítím, že teď to přijde!“ (Normální cena: ${fmt(it[1])}.)`, c: [
         [`Koupit za ${fmt(pr)}`, () => { if (S.money < pr) return 'Nemáš u sebe dost peněz. Utíká za někým jiným.'; S.money -= pr; giveItem(k); return `Máš ${it[0]} levněji než v zastavárně. On za deset minut prohraje i tohle.`; }],
@@ -2364,7 +2365,13 @@ function connedReport(n) {
   log(`${n.name} pochopil${sx(n)}, že ${fmt(t)} už neuvidí, a ${n.f ? 'šla' : 'šel'} na policii (${cn(n.city)}). Pozornost +${h}, hledanost +${w}.`, 'bad');
 }
 /* ---------- akce ---------- */
-function goPlace(k) { if (k === 'police' && drugLoad()) return notice('Ne s drogami', 'U vchodu na stanici je detektor a policejní pes. S drogami u sebe tam jít nemůžeš. Nejdřív je schovej doma (Tvůj byt → Schovat zboží doma), nebo je prodej.'); S.place = k; S.view = 'city'; save(); draw(); if (MOB()) $('place').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (k === 'casino' && rnd(.4)) return event(EV.casino); if (k !== 'flat' && k !== 'station') maybe(EV.street, .1); }
+/* objednávka drog od hráčů v kasinu: platí jen ten den a v tom městě */
+const cOrder = () => S.cOrder && S.cOrder.day === S.day && S.cOrder.city === S.city ? S.cOrder : null;
+function cOrderEv() { const o = cOrder(); if (!o) return null; const q = Math.min(o.q, dHave(o.k)); if (!q) return null;
+  return { t: 'Hráči čekají', d: `Skupinka od ruletového stolu tě hned pozná: „Tak co, máš to?“ Domluva byla ${o.q}× ${DRUGS[o.k][0].toLowerCase()} po ${fmt(o.pr)}${q < o.q ? `, u sebe máš ${q}` : ''}.`, c: [
+    [`Prodat ${q} ks za ${fmt(o.pr * q)}`, () => { giveDrug(o.k, -q); S.money += o.pr * q; if (!dHave(o.k) && S.dAvg) delete S.dAvg[o.k]; S.cOrder = null; if (bad()) { addH(S.city, 10); return `+${fmt(o.pr * q)}, ale ochranka si vás všimla. Pozornost policie +10.`; } return `+${fmt(o.pr * q)}. Spokojení zákazníci, mnohem lepší než park.`; }],
+    ['Ještě ne', () => 'Pokrčí rameny: „Do půlnoci jsme tady.“']] }; }
+function goPlace(k) { if (k === 'police' && drugLoad()) return notice('Ne s drogami', 'U vchodu na stanici je detektor a policejní pes. S drogami u sebe tam jít nemůžeš. Nejdřív je schovej doma (Tvůj byt → Schovat zboží doma), nebo je prodej.'); S.place = k; S.view = 'city'; save(); draw(); if (MOB()) $('place').scrollIntoView({ behavior: 'smooth', block: 'start' }); if (k === 'casino' && cOrderEv()) return event(cOrderEv); if (k === 'casino' && rnd(.4)) return event(EV.casino); if (k !== 'flat' && k !== 'station') maybe(EV.street, .1); }
 const act = (fn, cost = 1) => { if (!spend(cost)) return; fn(); checkHeat(); save(); draw(); };
 function meetup(n) {
   ensure(n); const rom = n.role === 'partner' || n.role === 'date';
@@ -2960,7 +2967,7 @@ function drawPlace() {
     h += `<p class="sub">Začouzený strop, levná plzeň, štamgasti s názorem na všechno.</p><div class="acts"><button class="main" data-a="mingle" ${dis}>Dát si pivo a dát se do řeči (−60 Kč)</button><button data-a="pubflirt" ${dis}>Flirtovat u baru (−150 Kč)</button></div>
     <h3>Dnešní výzvy</h3><p class="mute">Každá zabere jeden úsek dne. Sázka se platí předem; když vyhraješ, dostaneš dvojnásobek.${inv('goldwatch') ? ' Štamgasti koukají na tvoje drahé hodinky, a tak se hraje o 5, 10 a 15 % hotovosti, kterou máš u sebe.' : ' Hraje se o 1, 2 a 5 % hotovosti, kterou máš u sebe.'}</p>
     ${bd.map((o, i) => `<div class="offer"><span><b>${o.opp}: ${o.kind === 'game' ? `„Porazíš mě v téhle hře? ${o.title}.“` : `„Vsadím se, že nevyřešíš ${o.title} do ${Math.floor(o.limit / 60)}:${String(o.limit % 60).padStart(2, '0')}.“`}</b><span class="tag">${o.kind === 'game' ? 'Hospodská hra' : `Hlavolam na čas · ${DIFF[o.diff]}`} · sázka ${fmt(o.stake)}${!o.used ? ` (${stakePcts()[i % 3]} % hotovosti)` : ''}</span></span><button class="sm" data-ch="${i}" ${o.used || off ? 'disabled' : ''}>${o.used ? 'Odehráno' : 'Přijmout'}</button></div>`).join('')}`; }
-  if (k === 'casino') h += `<p class="sub">Samet, zrcadla, žádné hodiny. Žetony jsou v korunách, od stokoruny po 100 000 Kč. Každé usednutí zabere jeden úsek dne; vyplatit se můžeš kdykoli.</p>
+  if (k === 'casino') h += `${cOrder() ? `<p class="warn">🎲 Hráči čekají na ${cOrder().q}× ${DRUGS[cOrder().k][0].toLowerCase()} po ${fmt(cOrder().pr)} (máš ${dHave(cOrder().k)}). Jen dnes. ${dHave(cOrder().k) ? '<button class="sm main" data-a="corder">Předat</button>' : ''}</p>` : ''}<p class="sub">Samet, zrcadla, žádné hodiny. Žetony jsou v korunách, od stokoruny po 100 000 Kč. Každé usednutí zabere jeden úsek dne; vyplatit se můžeš kdykoli.</p>
     <p>U sebe máš <b>${fmt(Math.max(0, S.money))}</b>. Ke stolu si sedáš se vší hotovostí, kterou máš v kapse.</p>
     ${TABLES.map(t => `<div class="offer"><span><b>${t[1]}</b><span class="tag">Z Play Some · minimum ${fmt(t[2] * 100)} na hru</span></span><button class="sm" data-sit="${t[0]}" ${off || S.money < t[2] * 100 ? 'disabled' : ''}>Přisednout</button></div>`).join('')}`;
   if (k === 'dealer') h += dealerHtml();
@@ -3165,6 +3172,7 @@ document.addEventListener('click', e => {
   if (a === 'pubflirt') { if (S.money < 150) return notice('Bez peněz', 'Na drink nemáš.'); if (!spend(1)) return; S.money -= 150; save(); draw(); return pubFlirt(); }
   if (a === 'workflirt') return workFlirt();
   if (a === 'apply') return apply(S.place);
+  if (a === 'corder') { return cOrderEv() ? event(cOrderEv) : null; }
   if (a === 'repayloan') { if (S.money < S.loan.amt) return notice('Málo peněz', 'Potřebuješ ' + fmt(S.loan.amt)); S.money -= S.loan.amt; log(`Úvěr splacen: ${fmt(S.loan.amt)}.`, 'good'); S.loan = null; ach('repaid'); if (S.day >= DAYS && debtFree()) ach('lastday'); save(); return draw(); }
 });
 prices(); if (!S.log.length) incoming();
