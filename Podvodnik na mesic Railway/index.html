@@ -259,7 +259,8 @@ function cityInfo(id) {
   const [a, b, c2, d] = river, rv = []; for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t; rv.push([u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c2 + t * t * t * d, u * u * u * -10 + 3 * u * u * t * 120 + 3 * u * t * t * 260 + t * t * t * 450]); }
   const water = (x, y) => Math.min(...rv.map(([px, py]) => Math.hypot(px - x, py - y)));
   // průmyslová zóna a letiště na opačných okrajích, výpadovka na třetím
-  const sides = ['w', 'e', 'n', 's'].sort(() => r() - .5), ind = sides[0], air = sides[1], out = sides[2];
+  // Praha jako ve skutečnosti: letiště na západě (Ruzyně), průmysl na východě, výpadovka na jih
+  const sides = id === 'praha' ? ['e', 'w', 's', 'n'] : ['w', 'e', 'n', 's'].sort(() => r() - .5), ind = sides[0], air = sides[1], out = sides[2];
   const edge = (sd, x, y, m) => sd === 'w' ? x < m : sd === 'e' ? x > 680 - m : sd === 'n' ? y < m * .65 : y > 440 - m * .65;
   const cx = 340, cy = 215;
   const wmin = (RIVER_W[id] || 24) / 2 + 32; // odstup od řeky podle její šířky
@@ -284,7 +285,9 @@ function cityInfo(id) {
       let x = 40 + r() * 600, y = 32 + r() * 350, pen = 0;
       if (k === 'park') { const q = parkBlock(x, y); x = q.cx; y = q.cy; pen = q.edge || blockWet(q.pts) ? 60 : 0; }
       const inZone = fits(k, x, y), bad = pen + (inZone === true ? 0 : inZone ? 4 : 12) + (clash(x, y, k) ? 30 : 0) + (offMap(x, k) ? 20 : 0) + (water(x, y) < wmin ? 60 : 0);
-      if (bad < bestBad) { best = [x, y]; bestBad = bad; if (!bad) break; }
+      // mezi stejně dobrými místy vyber to nejdál od ostatních, ať se město rozprostře
+      const near = Object.keys(pl).reduce((m, j) => Math.min(m, Math.hypot((pl[j].x - x) / 1.2, pl[j].y - y)), 220), score = bad * 1000 - near;
+      if (score < bestBad) { best = [x, y]; bestBad = score; }
     }
     pl[k] = { x: Math.round(best[0]), y: Math.round(best[1]), name: names[k] }; };
   const order = LAYOUT_ORDER.filter(k => want.includes(k));
@@ -959,7 +962,9 @@ function endDay(plane) {
   if (S.day > DAYS) { S.day = DAYS; return end('timeout'); }
   const hf = hasFlat(); if (hf && (S.homeN = (S.homeN || 0) + 1) >= 10) ach('homebody'); const rent = hf ? (S.city === 'praha' ? 900 : 300) : plane ? 150 : hotelPrice(S.city); S.money -= rent;
   const kids = S.npcs.filter(n => n.baby).length; if (kids) { S.money -= kids * 500; log(`Výživné a plenky: −${fmt(kids * 500)} (dětí: ${kids}).`, 'bad'); }
-  if (S.job && S.job.city !== S.city) { log(`Už několik dní ses neukázal{p} v práci (${S.job.name}). Vyhazov.`, 'bad'); S.job = null; ach('fired'); }
+  if (S.job) { const ended = S.day - 1, last = S.job.lastShift || S.job.since || ended, off = ended - last; // vyhazov až po 3 dnech v řadě bez směny
+    if (off >= 3) { log(`Tři dny v řadě ses neukázal{p} v práci (${S.job.name}). Vyhazov.`, 'bad'); S.job = null; ach('fired'); }
+    else if (off === 2) log(`⚠️ Už dva dny jsi nebyl{p} v práci (${S.job.name}). Když zítra nepřijdeš na směnu, vyhodí tě.`, 'bad'); }
   for (const n of S.npcs) if (!n.burned && n.conned) { n.sus = cl(n.sus + RI(6, 10), 0, 100); tr(n, -4); if (n.sus >= 100 || n.trust <= 0) connedReport(n); }
   for (const n of S.npcs) if (!n.burned && !n.conned && n.owed > 0) { n.sus += RI(3, 7); if (n.sus >= 100) { n.burned = true; addH(n.city, 15); wanted(4); log(`${n.name} už nechtěl${sx(n)} čekat na svých ${fmt(n.owed)} a podal${sx(n)} trestní oznámení (${cn(n.city)}).`, 'bad'); summon(n, 'debt', n.owed); } }
   for (const k in S.heat) S.heat[k] = cl(S.heat[k] - 3, 0, 100); wanted(-.5);
@@ -2535,7 +2540,7 @@ function staffChange(w) {
 }
 function work() {
   const w = S.job; if (!w || w.place !== S.place || w.city !== S.city) return;
-  act(() => { let p = w.pay; if (w.place === 'restaurant') p += RI(0, 12) * 100; S.money += p; w.shifts = (w.shifts || 0) + 1; if (w.shifts >= 15 && !w.warn) ach('emp'); for (const n of colleagues()) if (n.work === w.place) tr(n, RI(2, 5)); const bs = bossOf(); if (bs) tr(bs, 1); log(`Odpracoval{p} jsi směnu (${w.name}): +${fmt(p)}.`, 'good'); if (w.shifts % (w.place === 'restaurant' ? 6 : 10) === 0) staffChange(w);
+  act(() => { let p = w.pay; if (w.place === 'restaurant') p += RI(0, 12) * 100; S.money += p; w.shifts = (w.shifts || 0) + 1; w.lastShift = S.day; if (w.shifts >= 15 && !w.warn) ach('emp'); for (const n of colleagues()) if (n.work === w.place) tr(n, RI(2, 5)); const bs = bossOf(); if (bs) tr(bs, 1); log(`Odpracoval{p} jsi směnu (${w.name}): +${fmt(p)}.`, 'good'); if (w.shifts % (w.place === 'restaurant' ? 6 : 10) === 0) staffChange(w);
     if (bs && bs.trust >= 70 && (w.raises || 0) < 3 && w.shifts - (w.raiseAt || 0) >= 3 && chance((bs.trust - 60) / 400)) { w.pay = Math.round(w.pay * 1.1 / 100) * 100; w.raises = (w.raises || 0) + 1; w.raiseAt = w.shifts; log(`${bs.f ? 'Šéfová' : 'Šéf'} ${first(bs)} si tě po směně zavolal${bs.f ? 'a' : ''}: „Vidím, jak makáš.“ Přidává ti 10 %, nový plat ${fmt(w.pay)} za směnu.`, 'good'); } });
   if (!S.over && S.job && S.wevDay !== S.day) { S.wev = S.wev || []; const all = EV.work.map(f => f()).filter(Boolean), pool = all.filter(e => !S.wev.includes(e.t)), e = pick(pool.length ? pool : all); if (e) { S.wevDay = S.day; S.wev.push(e.t); if (S.wev.length > 6) S.wev.shift(); const be = bgEvent(e); event(() => be); } }
 }
@@ -3166,7 +3171,7 @@ document.addEventListener('click', e => {
   if (d.persedit) { S.persEdit = true; return drawPhone(); }
   if (d.go && !S.over) { if (d.go === S.city) return; const atSt = S.place === 'station', car = hasCar(), canFly = AIRPORTS.includes(S.city) && AIRPORTS.includes(d.go), atAir = S.place === 'airport';
     if (!atSt && !car && !(canFly && atAir) && !S.tele) return notice('Jdi na nádraží', 'Jízdenky se kupují jen na nádraží. Najdi ho na mapě města. S autem můžeš jet odkudkoli.');
-    const c = city(d.go); return modal(`<h2>Cesta: ${c[1]}</h2><p>${car ? `Autem: ${fmt(carCost(d.go))} za benzín, vyjedeš hned odsud. ` : ''}Vlakem: ${fmt(trainCost(d.go))}${atSt ? '' : ' (musíš na nádraží)'}.</p>${canFly ? `<p>Letadlem: ${S.tickets ? 'na otevřenou letenku' : fmt(flyCost(d.go))}, zabere jen ${FLY_AP} úsek dne${atAir ? '' : ' (musíš na letiště)'}. S drogami tě kontrola skoro jistě chytí.</p>` : ''}<p>${car && carTrip() < TRIP_AP ? `Vlak zabere ${TRIP_AP} úseky dne, tvoje ${CARS[myCar()][0]} jen ${carTrip()}.` : `Vlak i auto zaberou ${TRIP_AP} úseky dne.`} Pozornost policie v cíli: ${Math.round(H(d.go))}. Policie jinde už možná zná tvůj obličej (hledanost ${Math.round(S.wanted)}).${S.job ? ' Když se nevrátíš, přijdeš o práci.' : ''}${drugLoad() ? ' Vezeš drogy.' : ''}</p>${S.tele ? `<p>🌀 Teleportační zbraň: ${teleReady() ? 'okamžitě a zdarma, nezabere ti žádný čas.' : 'dnes už je vybitá, nabije se přes noc.'}</p>` : ''}<div class="acts">${S.tele ? `<button class="main" data-tele="${d.go}" ${teleReady() ? '' : 'disabled'}>🌀 Teleportovat</button>` : ''}${car ? `<button ${S.tele ? '' : 'class="main"'} data-car="${d.go}">Jet autem (${fmt(carCost(d.go))})</button>` : ''}<button ${car ? '' : 'class="main"'} data-trv="${d.go}" ${atSt ? '' : 'disabled'}>Vlakem (${fmt(trainCost(d.go))})</button>${canFly ? `<button data-fly="${d.go}" ${atAir ? '' : 'disabled'}>Letadlem (${S.tickets ? 'otevřená letenka' : fmt(flyCost(d.go))})</button>` : ''}<button data-close="1">Zůstat</button></div>`); }
+    const c = city(d.go); return modal(`<h2>Cesta: ${c[1]}</h2><p>${car ? `Autem: ${fmt(carCost(d.go))} za benzín, vyjedeš hned odsud. ` : ''}Vlakem: ${fmt(trainCost(d.go))}${atSt ? '' : ' (musíš na nádraží)'}.</p>${canFly ? `<p>Letadlem: ${S.tickets ? 'na otevřenou letenku' : fmt(flyCost(d.go))}, zabere jen ${FLY_AP} úsek dne${atAir ? '' : ' (musíš na letiště)'}. S drogami tě kontrola skoro jistě chytí.</p>` : ''}<p>${car && carTrip() < TRIP_AP ? `Vlak zabere ${TRIP_AP} úseky dne, tvoje ${CARS[myCar()][0]} jen ${carTrip()}.` : `Vlak i auto zaberou ${TRIP_AP} úseky dne.`} Pozornost policie v cíli: ${Math.round(H(d.go))}. Policie jinde už možná zná tvůj obličej (hledanost ${Math.round(S.wanted)}).${S.job ? ' Když tři dny v řadě nepřijdeš na směnu, přijdeš o práci.' : ''}${drugLoad() ? ' Vezeš drogy.' : ''}</p>${S.tele ? `<p>🌀 Teleportační zbraň: ${teleReady() ? 'okamžitě a zdarma, nezabere ti žádný čas.' : 'dnes už je vybitá, nabije se přes noc.'}</p>` : ''}<div class="acts">${S.tele ? `<button class="main" data-tele="${d.go}" ${teleReady() ? '' : 'disabled'}>🌀 Teleportovat</button>` : ''}${car ? `<button ${S.tele ? '' : 'class="main"'} data-car="${d.go}">Jet autem (${fmt(carCost(d.go))})</button>` : ''}<button ${car ? '' : 'class="main"'} data-trv="${d.go}" ${atSt ? '' : 'disabled'}>Vlakem (${fmt(trainCost(d.go))})</button>${canFly ? `<button data-fly="${d.go}" ${atAir ? '' : 'disabled'}>Letadlem (${S.tickets ? 'otevřená letenka' : fmt(flyCost(d.go))})</button>` : ''}<button data-close="1">Zůstat</button></div>`); }
   if (d.cmin) { CMIN = !CMIN; try { localStorage.setItem('grifterCZ2_cmin', CMIN ? '1' : '0'); } catch (e) {} const pb = $('pbody'), st = pb ? pb.scrollTop : 0; drawPhone(); const pb2 = $('pbody'); if (pb2) pb2.scrollTop = st; return; }
   if (d.tele) { if (!teleReady() || S.over) return; const to = d.tele; S.teleDay = S.day; closeModal(); visit(to); S.city = to; S.place = 'flat'; S.view = 'city'; S.heat[to] = Math.max(H(to), Math.round(S.wanted * .5)); log(`🌀 Teleport do města ${cn(to)}. Celý skok trval vteřinu.`, 'good');
     if (chance(.1)) { S.teleDay = null; log('⛽ V zásobníku zbyl kousek paliva: zbraň můžeš dnes použít ještě jednou.', 'good'); notice('Zbylo palivo!', 'Při kontrole zbraně jsi našel{p} zbytek paliva. Dnes ji můžeš použít ještě jednou.'); }
