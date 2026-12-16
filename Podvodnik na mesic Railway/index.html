@@ -53,6 +53,7 @@ button:disabled{opacity:.4;cursor:not-allowed}.main{background:var(--btn);color:
 .savebox{border:2px solid #e8b84f;border-radius:14px;padding:12px 14px;margin:10px 0;display:grid;gap:4px;background:rgba(232,184,79,.08)}.savebox span{font-size:14px}
 .pfname{display:flex;flex-direction:column;gap:2px;margin:4px 0 8px}.pfname .mute{font-size:13px}.pfname b{font-size:22px}
 #home .admhead{display:flex;justify-content:space-between;align-items:center;gap:10px}#home .admsum small{display:block;font-size:12px;margin-top:2px}
+.cprof{padding-right:52px!important}.cprof .cmin{position:absolute;top:6px;right:6px;width:40px;height:40px;min-height:0;padding:0;border-radius:10px;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center}.cprof.min .cx{display:none}.cprof .cmt{display:none}.cprof.min .cmt{display:inline;color:var(--mute);font-size:13px}.cprof.min{padding-top:8px!important;padding-bottom:8px!important}.cprof.min .tb{margin:6px 0 0}
 </style></head><body>
 <style>
 header{padding:14px max(3vw,14px) 8px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:end;justify-content:space-between}
@@ -243,6 +244,9 @@ const NAMES = { dealer: ['Autosalon Rychlá kola', 'Auto Moto Novák', 'Autocent
 const ZONE = { bank: 'c', police: 'c', casino: 'c', restaurant: 'c', office: 'c', pub: 'c', cardroom: 'c', pawn: 'r', flat: 'r', park: 'r', station: 'r', dealer: 'o', factory: 'i', warehouse: 'i', airport: 'a' };
 const LAYOUT_ORDER = ['airport', 'park', 'factory', 'warehouse', 'flat', 'dealer', 'station', 'police', 'bank', 'casino', 'office', 'restaurant', 'pub', 'cardroom', 'pawn'];
 const CITY_CACHE = {};
+const PSHORT = { flat: 'Byt', pub: 'Hospoda', casino: 'Kasino', bank: 'Banka', pawn: 'Zastavárna', park: 'Park', office: 'Kancelář', warehouse: 'Sklad', restaurant: 'Restaurace', factory: 'Továrna', station: 'Nádraží', police: 'Policie', cardroom: 'Herna', airport: 'Letiště', dealer: 'Autosalon' };
+// dlouhé jméno místa na dva řádky (rozdělí se u mezery nejblíž prostředku)
+const nameLines = n => { n = n || ''; if (n.length <= 12 || !n.includes(' ')) return [n]; let best = -1; for (let i = 0; i < n.length; i++) if (n[i] === ' ' && (best < 0 || Math.abs(i - n.length / 2) < Math.abs(best - n.length / 2))) best = i; return [n.slice(0, best), n.slice(best + 1)]; };
 function cityInfo(id) {
   const key = id + '|' + hasFlat(id); if (CITY_CACHE[key]) return CITY_CACHE[key];
   const r = seeded(id), pl = {};
@@ -258,10 +262,11 @@ function cityInfo(id) {
   const sides = ['w', 'e', 'n', 's'].sort(() => r() - .5), ind = sides[0], air = sides[1], out = sides[2];
   const edge = (sd, x, y, m) => sd === 'w' ? x < m : sd === 'e' ? x > 680 - m : sd === 'n' ? y < m * .65 : y > 440 - m * .65;
   const cx = 340, cy = 215;
+  const wmin = (RIVER_W[id] || 24) / 2 + 32; // odstup od řeky podle její šířky
   const rw = (RIVER_W[id] || 24) / 2 + 10, blockWet = q => [[q[0], q[1]], [q[2], q[3]], [q[4], q[5]], [q[6], q[7]], [(q[0] + q[4]) / 2, (q[1] + q[5]) / 2], [(q[0] + q[2]) / 2, q[1]], [(q[4] + q[6]) / 2, q[5]], [(q[0] + q[6]) / 2, (q[1] + q[7]) / 2], [(q[2] + q[4]) / 2, (q[3] + q[5]) / 2]].some(([x, y]) => water(x, y) < rw);
   const fits = (k, x, y) => {
     const z = ZONE[k], dc = Math.hypot((x - cx) / 1.45, y - cy);
-    if (water(x, y) < 54) return false;
+    if (water(x, y) < wmin) return false;
     if (z === 'c') return dc < 140 ? true : dc < 185 ? .3 : false;
     if (z === 'r') return dc >= 95 && dc < 245;
     if (z === 'o') return edge(out, x, y, 150) && dc > 140;
@@ -269,17 +274,23 @@ function cityInfo(id) {
     if (z === 'a') return edge(air, x, y, 110) && dc > 180;
     return true;
   };
-  const clash = (x, y) => Object.values(pl).some(p => Math.abs(p.x - x) < 112 && Math.abs(p.y - y) < 78);
-  for (const k of LAYOUT_ORDER.filter(k => want.includes(k))) {
-    let best = null, bestBad = 1e9;
-    for (let i = 0; i < 6000; i++) {
-      let x = 55 + r() * 570, y = 40 + r() * 340, pen = 0;
+  // šířka popisku: na počítači celé jméno místa, na mobilu krátký název větším písmem
+  const lw = k => Math.max(64, Math.max(...nameLines(names[k]).map(l => l.length)) * 7.4 + 14, (PSHORT[k] || '').length * 9.8 + 6);
+  const gapY = (ka, ya, kb, yb) => nameLines(names[ya <= yb ? ka : kb]).length > 1 ? 82 : 76; // pod horním místem je jeho popisek
+  const clash = (x, y, k) => Object.keys(pl).some(j => Math.abs(pl[j].x - x) < (lw(j) + lw(k)) / 2 + 10 && Math.abs(pl[j].y - y) < gapY(j, pl[j].y, k, y));
+  const offMap = (x, k) => x - lw(k) / 2 < 4 || x + lw(k) / 2 > 676;
+  const placeOne = (k, tries) => { let best = null, bestBad = 1e9;
+    for (let i = 0; i < tries; i++) {
+      let x = 40 + r() * 600, y = 32 + r() * 350, pen = 0;
       if (k === 'park') { const q = parkBlock(x, y); x = q.cx; y = q.cy; pen = q.edge || blockWet(q.pts) ? 60 : 0; }
-      const inZone = fits(k, x, y), bad = pen + (inZone === true ? 0 : inZone ? 4 : 12) + (clash(x, y) ? 30 : 0) + (water(x, y) < 54 ? 60 : 0);
+      const inZone = fits(k, x, y), bad = pen + (inZone === true ? 0 : inZone ? 4 : 12) + (clash(x, y, k) ? 30 : 0) + (offMap(x, k) ? 20 : 0) + (water(x, y) < wmin ? 60 : 0);
       if (bad < bestBad) { best = [x, y]; bestBad = bad; if (!bad) break; }
     }
-    pl[k] = { x: Math.round(best[0]), y: Math.round(best[1]), name: names[k] };
-  }
+    pl[k] = { x: Math.round(best[0]), y: Math.round(best[1]), name: names[k] }; };
+  const order = LAYOUT_ORDER.filter(k => want.includes(k));
+  for (const k of order) placeOne(k, 6000);
+  // oprava: místo, jehož popisek pořád do něčeho zasahuje, se zkusí umístit znovu
+  for (let pass = 0; pass < 4; pass++) { let moved = 0; for (const k of order) { const p = pl[k]; delete pl[k]; if (clash(p.x, p.y, k)) { placeOne(k, 12000); moved++; } else pl[k] = p; } if (!moved) break; }
   const hn = HOTELS[Math.floor(r() * HOTELS.length)]; if (!hasFlat(id)) pl.flat.name = hn;
   return (CITY_CACHE[key] = { pl, river, ind, air });
 }
@@ -849,6 +860,7 @@ function carSvg(kind) {
     van: '<path d="M30 72H12V40C12 30 18 22 28 18L44 10H210C216 10 218 14 218 20V72H198" fill="#f2efe6" stroke="var(--ink)" stroke-width="2"/><path d="M20 38 L30 22 L50 18V38Z" fill="#cfe3f7" stroke="var(--ink)" stroke-width="1.5"/><path d="M60 14V66M140 14V66" stroke="var(--ink)" stroke-width="1.5" opacity=".5"/><path d="M64 72H160" stroke="var(--ink)" stroke-width="2"/><rect x="72" y="30" width="60" height="16" rx="3" fill="var(--gold, #d4a24c)" opacity=".8"/>' + wh(46, 184) };
   return `<svg viewBox="0 0 228 90" class="carpic" aria-hidden="true"><ellipse cx="114" cy="86" rx="100" ry="4" fill="#000" opacity=".25"/>${body[kind]}</svg>`;
 }
+let CMIN = (() => { try { return localStorage.getItem('grifterCZ2_cmin') === '1'; } catch (e) { return false; } })();
 const TELE_PRICE = 1e7, TELE_BACK = 7.5e6, teleReady = () => !!S.tele && S.teleDay !== S.day;
 const teleSvg = () => `<svg viewBox="0 0 228 90" class="carpic" aria-hidden="true"><ellipse cx="114" cy="86" rx="80" ry="4" fill="#000" opacity=".25"/><rect x="40" y="34" width="120" height="22" rx="8" fill="#3b2a5c" stroke="var(--ink)" stroke-width="2"/><rect x="150" y="38" width="40" height="14" rx="5" fill="#7a5cc4" stroke="var(--ink)" stroke-width="2"/><circle cx="200" cy="45" r="9" fill="#b9f3ff" stroke="var(--ink)" stroke-width="2"/><circle cx="200" cy="45" r="15" fill="none" stroke="#7ee0ff" stroke-width="2" opacity=".6"/><path d="M70 56L60 80H84L92 56Z" fill="#2a1d42" stroke="var(--ink)" stroke-width="2"/><circle cx="80" cy="45" r="5" fill="#7ee0ff"/><circle cx="100" cy="45" r="5" fill="#7ee0ff" opacity=".7"/><circle cx="120" cy="45" r="5" fill="#7ee0ff" opacity=".4"/></svg>`;
 function teleHtml() {
@@ -2929,7 +2941,6 @@ const GLY = {
   pawn: 'M-6-4a3 3 0 1 0 .01 0M6-4a3 3 0 1 0 .01 0M0 5a3 3 0 1 0 .01 0', park: 'M0-10a7 7 0 1 0 .01 0M-1.5 3H1.5V10H-1.5Z', office: 'M-7-10H7V10H-7ZM-4-7H-1V-4H-4ZM1-7H4V-4H1ZM-4-1H-1V2H-4ZM1-1H4V2H1Z',
   warehouse: 'M-10 10V-2L-5-7-5-2 0-7 0-2 5-7 5-2 10-7V10Z', restaurant: 'M-5-9V9M-8-9V-3H-2V-9M4-9C8-5 8 0 4 1V9', factory: 'M-10 10V-3L-4 1V-3L2 1V-9H6V10Z', airport: 'M0-10C1.5-10 1.5-8 1.5-6V-2L10 3V5L1.5 2V6L4 8V10L0 9-4 10V8L-1.5 6V2L-10 5V3L-1.5-2V-6C-1.5-8-1.5-10 0-10Z', cardroom: 'M-7-10H7V10H-7ZM0-6C4-2 5 1 0 4-5 1-4-2 0-6ZM-1.5 3H1.5L2 7H-2Z', station: 'M-8-9H8V5H-8ZM-6-6H6V-1H-6ZM-5 8a2 2 0 1 0 .01 0M5 8a2 2 0 1 0 .01 0', police: 'M0-10 9-6V1C9 6 5 9 0 11-5 9-9 6-9 1V-6ZM0-5 1.5-1.5H5L2 1 3 5 0 3-3 5-2 1-5-1.5H-1.5Z' };
 const MOB = () => innerWidth <= 600;
-const PSHORT = { flat: 'Byt', pub: 'Hospoda', casino: 'Kasino', bank: 'Banka', pawn: 'Zastavárna', park: 'Park', office: 'Kancelář', warehouse: 'Sklad', restaurant: 'Restaurace', factory: 'Továrna', station: 'Nádraží', police: 'Policie', cardroom: 'Herna', airport: 'Letiště', dealer: 'Autosalon' };
 function drawMap() {
   const el = $('map');
   const tabs = `<div class="tabs"><button class="${S.view === 'city' ? 'on' : ''}" data-view="city">Mapa: ${cn(S.city)}</button><button class="${S.view === 'cz' ? 'on' : ''}" data-view="cz">Česko</button><span class="mute" style="margin-left:auto">${S.view === 'city' ? 'Klikni na místo a jdi tam' : (S.tele ? (teleReady() ? '🌀 Teleport je nabitý: klikni na město' : 'Teleport se nabije přes noc') : hasCar() ? 'Autem jedeš odkudkoli, vlakem z nádraží' : 'Cestuje se z nádraží')}</span><button class="sleepb" ${S.ap > 0 ? 'data-sleepask="1"' : 'data-a="sleep"'} ${S.over || S.bribe ? 'disabled' : ''} aria-label="Jít spát" title="Jít spát (konec dne)">🛏️</button></div>`;
@@ -2954,7 +2965,7 @@ function drawMap() {
   for (const k of PLACES) { const p = ci.pl[k]; if (!p) continue; const sel = S.place === k, job = S.job && S.job.city === S.city && S.job.place === k;
     chips += `<button class="${sel ? 'on' : ''}" data-place="${k}">${p.name}${job ? ' ★' : ''}</button>`;
     s += `<g class="pl ${sel ? 'sel' : ''}" data-place="${k}" transform="translate(${p.x} ${p.y})${mob ? ' scale(1.15)' : ''}">${sel ? '<circle class="pulse" r="24" fill="none" stroke="var(--red)" stroke-width="2"/>' : ''}<circle class="pin" r="22" fill="${sel ? 'var(--btn)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="1.5"/><path d="${GLY[k]}" fill="${sel ? 'var(--btnink)' : 'var(--ink)'}" stroke="${sel ? 'var(--btnink)' : 'var(--ink)'}" stroke-width="${k === 'restaurant' ? 2 : 0}" fill-rule="evenodd"/>
-      <text y="${mob ? 39 : 38}" text-anchor="middle" font-size="${mob ? 15 : 13}" font-weight="${sel ? 600 : 400}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="4">${mob ? (k === 'flat' && !hasFlat() ? 'Hotel' : PSHORT[k]) : p.name}${job ? ' ★' : ''}</text></g>`; }
+      <text y="${mob ? 39 : 38}" text-anchor="middle" font-size="${mob ? 15 : 13}" font-weight="${sel ? 600 : 400}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="4">${mob ? (k === 'flat' && !hasFlat() ? 'Hotel' : PSHORT[k]) + (job ? ' ★' : '') : nameLines(p.name).map((l, i, a) => `<tspan x="0" dy="${i ? 14 : 0}">${l}${job && i === a.length - 1 ? ' ★' : ''}</tspan>`).join('')}</text></g>`; }
   el.innerHTML = tabs + `<svg viewBox="0 0 680 440" role="img" aria-label="Mapa města ${cn(S.city)}">${s}</svg><div class="chips">${chips}</div>`;
 }
 function contactRow(n) {
@@ -3032,13 +3043,13 @@ function drawPhone() {
   if (chat) {
     const th = S.th[chat.id], same = chat.city === S.city, can = same && !chat.burned && !S.over, [item] = SCAM[chat.role] || [];
     top = `<button class="sm" data-pback="1" aria-label="Zpět">‹</button><span class="av" style="background:${colorOf(chat)}">${chat.name[0]}</span><h3>${first(chat)}</h3>`;
-    body = `<div class="prof cprof" style="text-align:left;padding:10px;margin-bottom:10px"><b>${chat.name}</b> · ${roleOf(chat)} · ${chat.job} · ${cn(chat.city)}<div class="tb"><i style="width:${chat.trust}%"></i></div>
-      <span class="tag">Důvěra ${chat.trust} · majetek ${wlabel(chat.wealth)}${chat.known.includes('money') ? ` (${fmt(chat.wealth)})` : ''}${chat.owed ? ` · dlužíš ${fmt(chat.owed)}` : ''}${chat.sus > 20 ? ` · podezření ${chat.sus}` : ''}</span>
+    body = `<div class="prof cprof ${CMIN ? 'min' : ''}" style="text-align:left;padding:10px;margin-bottom:10px"><button class="cmin" data-cmin="1" aria-label="${CMIN ? 'Ukázat možnosti' : 'Skrýt možnosti'}" title="${CMIN ? 'Ukázat možnosti' : 'Skrýt možnosti'}">${CMIN ? '+' : '−'}</button><b>${chat.name}</b><span class="cx"> · ${roleOf(chat)} · ${chat.job} · ${cn(chat.city)}</span><span class="cmt"> · důvěra ${chat.trust}</span><div class="tb"><i style="width:${chat.trust}%"></i></div>
+      <div class="cx"><span class="tag">Důvěra ${chat.trust} · majetek ${wlabel(chat.wealth)}${chat.known.includes('money') ? ` (${fmt(chat.wealth)})` : ''}${chat.owed ? ` · dlužíš ${fmt(chat.owed)}` : ''}${chat.sus > 20 ? ` · podezření ${chat.sus}` : ''}</span>
       
       ${chat.baby ? `<div class="tag">Čekáte spolu dítě · platíš 500 Kč denně</div>` : ''}
       ${chat.burned ? '' : `<div class="acts" style="margin-bottom:0"><button class="sm" data-meet="${chat.id}" ${can && S.ap ? '' : 'disabled'}>Sejít se</button>${canRom(chat) ? `<button class="sm" data-night="${chat.id}" ${can && (S.ap || chat.baby) && chat.trust >= nightMin(chat) ? '' : 'disabled'}>${chat.baby ? 'Jít spát k vám domů' : isRom(chat) ? 'Zůstat přes noc' : `Zkusit to u ${chat.f ? 'ní' : 'něj'} přespat`} (důvěra ${nightMin(chat)})</button>` : ''}${canRom(chat) ? `<button class="sm" data-flirt="${chat.id}" ${!chat.blocked && msgLeft() >= 2 ? '' : 'disabled'}>Flirtovat 😏 (2 zprávy)</button>` : ''}${chat.owed ? `<button class="sm" data-repay="${chat.id}" ${can ? '' : 'disabled'}>Vrátit dluh</button>` : `<button class="sm" data-borrow="${chat.id}" ${can && chat.met && S.ap && chat.trust >= 35 ? '' : 'disabled'}>Půjčit si (důvěra 35)</button>`}
       <button class="sm" data-block="${chat.id}" ${chat.blocked ? 'disabled' : ''}>Zablokovat</button><button class="sm bad" data-scam="${chat.id}" ${can && chat.met && S.ap && chat.trust >= 70 && inv(item) && !chat.conned ? '' : 'disabled'}>Velký podvod</button></div>${chat.conned ? `<div class="tag" style="color:var(--red)">Podveden${chat.f ? 'á' : 'ý'}: čeká na ${fmt(chat.conned)}. Podezření ${chat.sus}/100. Každý den bez peněz −4 důvěry a víc podezření.</div>` : ''}
-      ${chat.met ? '' : '<div class="tag" style="color:var(--red)">Zatím jste se neviděli naživo. Než jí můžeš o cokoli říct, musíte se sejít.</div>'}<div class="tag">Velký podvod: ${SCAM[chat.role][1]}. Potřebuješ důvěru 70${inv(item) ? '' : ` a věc: ${ITEMS[item][0]} (zastavárna)`}${same ? '' : `, a musíš být ve městě ${cn(chat.city)}`}.</div>`}</div>
+      ${chat.met ? '' : '<div class="tag" style="color:var(--red)">Zatím jste se neviděli naživo. Než jí můžeš o cokoli říct, musíte se sejít.</div>'}<div class="tag">Velký podvod: ${SCAM[chat.role][1]}. Potřebuješ důvěru 70${inv(item) ? '' : ` a věc: ${ITEMS[item][0]} (zastavárna)`}${same ? '' : `, a musíš být ve městě ${cn(chat.city)}`}.</div>`}</div></div>
       <div class="msgs">${th.msgs.map(m => `<div class="m ${m.w}">${m.t}</div>`).join('')}</div>
       ${chat.blocked && !chat.burned ? `<p class="mute" style="text-align:center">Zablokováno. ${chat.owed ? `Dlužíš ${fmt(chat.owed)}. Když se ti nedovolá, za pár dní půjde na policii.` : ''}</p><div class="acts" style="justify-content:center"><button class="sm" data-unblock="${chat.id}">Odblokovat</button></div>` : th.pending && !chat.burned ? `<div class="reply">${th.pending.r.map((r, i) => `<button data-ans="${i}" ${msgLeft() ? '' : 'disabled'}>${r.t}</button>`).join('')}</div>` : chat.burned ? '' : `<div class="acts"><button class="sm" data-hi="${chat.id}" ${msgLeft() ? '' : 'disabled'}>Napsat „ahoj :)“</button></div>`}
       ${chat.burned || chat.blocked ? '' : `<p class="mute" style="text-align:center;margin:6px 0 0">Zprávy dnes: ${msgMax() - msgLeft()}/${msgMax()}</p>`}`;
@@ -3156,6 +3167,7 @@ document.addEventListener('click', e => {
   if (d.go && !S.over) { if (d.go === S.city) return; const atSt = S.place === 'station', car = hasCar(), canFly = AIRPORTS.includes(S.city) && AIRPORTS.includes(d.go), atAir = S.place === 'airport';
     if (!atSt && !car && !(canFly && atAir) && !S.tele) return notice('Jdi na nádraží', 'Jízdenky se kupují jen na nádraží. Najdi ho na mapě města. S autem můžeš jet odkudkoli.');
     const c = city(d.go); return modal(`<h2>Cesta: ${c[1]}</h2><p>${car ? `Autem: ${fmt(carCost(d.go))} za benzín, vyjedeš hned odsud. ` : ''}Vlakem: ${fmt(trainCost(d.go))}${atSt ? '' : ' (musíš na nádraží)'}.</p>${canFly ? `<p>Letadlem: ${S.tickets ? 'na otevřenou letenku' : fmt(flyCost(d.go))}, zabere jen ${FLY_AP} úsek dne${atAir ? '' : ' (musíš na letiště)'}. S drogami tě kontrola skoro jistě chytí.</p>` : ''}<p>${car && carTrip() < TRIP_AP ? `Vlak zabere ${TRIP_AP} úseky dne, tvoje ${CARS[myCar()][0]} jen ${carTrip()}.` : `Vlak i auto zaberou ${TRIP_AP} úseky dne.`} Pozornost policie v cíli: ${Math.round(H(d.go))}. Policie jinde už možná zná tvůj obličej (hledanost ${Math.round(S.wanted)}).${S.job ? ' Když se nevrátíš, přijdeš o práci.' : ''}${drugLoad() ? ' Vezeš drogy.' : ''}</p>${S.tele ? `<p>🌀 Teleportační zbraň: ${teleReady() ? 'okamžitě a zdarma, nezabere ti žádný čas.' : 'dnes už je vybitá, nabije se přes noc.'}</p>` : ''}<div class="acts">${S.tele ? `<button class="main" data-tele="${d.go}" ${teleReady() ? '' : 'disabled'}>🌀 Teleportovat</button>` : ''}${car ? `<button ${S.tele ? '' : 'class="main"'} data-car="${d.go}">Jet autem (${fmt(carCost(d.go))})</button>` : ''}<button ${car ? '' : 'class="main"'} data-trv="${d.go}" ${atSt ? '' : 'disabled'}>Vlakem (${fmt(trainCost(d.go))})</button>${canFly ? `<button data-fly="${d.go}" ${atAir ? '' : 'disabled'}>Letadlem (${S.tickets ? 'otevřená letenka' : fmt(flyCost(d.go))})</button>` : ''}<button data-close="1">Zůstat</button></div>`); }
+  if (d.cmin) { CMIN = !CMIN; try { localStorage.setItem('grifterCZ2_cmin', CMIN ? '1' : '0'); } catch (e) {} const pb = $('pbody'), st = pb ? pb.scrollTop : 0; drawPhone(); const pb2 = $('pbody'); if (pb2) pb2.scrollTop = st; return; }
   if (d.tele) { if (!teleReady() || S.over) return; const to = d.tele; S.teleDay = S.day; closeModal(); visit(to); S.city = to; S.place = 'flat'; S.view = 'city'; S.heat[to] = Math.max(H(to), Math.round(S.wanted * .5)); log(`🌀 Teleport do města ${cn(to)}. Celý skok trval vteřinu.`, 'good');
     if (chance(.1)) { S.teleDay = null; log('⛽ V zásobníku zbyl kousek paliva: zbraň můžeš dnes použít ještě jednou.', 'good'); notice('Zbylo palivo!', 'Při kontrole zbraně jsi našel{p} zbytek paliva. Dnes ji můžeš použít ještě jednou.'); }
     save(); draw(); return checkHeat(); }
