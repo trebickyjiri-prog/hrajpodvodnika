@@ -7894,13 +7894,13 @@ PZ.make((() => {
   }
   const solvedStr = N => [...Array(N * N).keys()].map(i => (i + 1) % (N * N)).join(',');
   return {
-    id: 'fifteen', title: ['15-Puzzle', 'Patnáctka'],
+    id: 'fifteen', title: ['Sliding puzzle', 'Posunovačka'],
     blurb: ['The classic sliding puzzle — the same scramble for both of you. First to put the tiles back in order wins.', 'Klasická posunovačka — stejně zamíchaná pro oba. Kdo první srovná kostičky popořadě, vyhrává.'],
     rules: ['<p>Slide the tiles into the empty space until they read 1, 2, 3… in order with the gap in the bottom-right corner. Tap any tile in the same row or column as the gap to slide it (and any tiles between) over; arrow keys work too.</p>',
       '<p>Posouvejte kostičky do volného místa, dokud nebudou seřazené 1, 2, 3… s mezerou vpravo dole. Klepnutím na kostičku ve stejném řádku nebo sloupci jako mezera ji (i kostičky mezi) posunete; fungují i šipky.</p>'],
     help: ['Tap a tile in line with the gap, or use the arrow keys.', 'Klepněte na kostičku v řadě s mezerou, nebo použijte šipky.'],
-    diffs: { easy: { n: 3, mv: 60, label: '3×3' }, medium: { n: 4, mv: 140, label: '4×4' }, hard: { n: 5, mv: 300, label: '5×5' }, expert: { n: 6, mv: 520, label: '6×6' } },
-    botSecs: (pz, sol, diff) => ({ easy: 45, medium: 160, hard: 360, expert: 700 }[diff]) / sol.split(',').length,
+    diffs: { easy: { n: 3, mv: 24, label: '3×3' }, medium: { n: 3, mv: 80, label: '3×3' }, hard: { n: 4, mv: 160, label: '4×4' }, expert: { n: 4, mv: 160, label: '4×4' } },
+    botSecs: (pz, sol, diff) => ({ easy: 30, medium: 60, hard: 220, expert: 220 }[diff]) / sol.split(',').length,
     gen, empty: pz => pz.start,
     solved: (pz, sol, str) => str === solvedStr(pz.N),
     progress: (pz, sol, str) => { const a = str.split(',').map(Number); return a.filter((v, i) => v && v === i + 1).length / (pz.N * pz.N - 1); },

@@ -214,11 +214,11 @@ const AIRPORTS = ['praha', 'brno', 'ostrava', 'pardubice', 'kv'];
 const TRIP_AP = 2, FLY_AP = Math.max(1, TRIP_AP - 2);
 const SLOTS = [[90,90],[250,70],[420,85],[560,120],[110,230],[300,200],[470,240],[590,290],[150,350],[350,340],[520,370],[190,150],[385,160],[615,205],[235,278]];
 const TABLES = [['roulette','Ruleta',1],['uth',"Ultimate Texas Hold'em",2],['blackjack','Blackjack',1]];
-const PUBG = [['prsi','Prší'],['liars','Lhář (kostky)'],['highcard','Vyšší karta'],['farkle','Farkle'],['connect4','Čtyři v řadě'],['gin','Gin rummy se žolíky'],['rps','Kámen, nůžky, papír'],['gomoku','Piškvorky']];
+const PUBG = [['liars','Lhář (kostky)'],['highcard','Vyšší karta'],['farkle','Farkle'],['connect4','Čtyři v řadě'],['gin','Gin rummy se žolíky'],['rps','Kámen, nůžky, papír'],['gomoku','Piškvorky']];
 // čas v sekundách podle obtížnosti: lehké hádanky kratší, těžké a velké o hodně delší
 const PUZ = [['sudoku','sudoku','easy',{ easy: 180, medium: 330, hard: 540, expert: 780 }],
   ['mines','hledání min','easy',{ easy: 120, medium: 180, hard: 360, expert: 540 }],
-  ['fifteen','patnáctku','easy',{ easy: 120, medium: 180, hard: 420, expert: 780 }],
+  ['fifteen','posunovačku','easy',{ easy: 120, medium: 180, hard: 300, expert: 300 }],
   ['nonogram','malovanou křížovku','easy',{ easy: 120, medium: 420, hard: 600, expert: 900 }],
   ['wordsearch','osmisměrku','easy',{ easy: 120, medium: 210, hard: 330, expert: 480 }],
   ['sikaku','sikaku','easy',{ easy: 120, medium: 240, hard: 300, expert: 540 }]];
@@ -2872,7 +2872,7 @@ addEventListener('message', e => {
 });
 function board() {
   const hi = (v, i) => pctStake(stakePcts()[i % 3]), key = S.city + ':' + S.day; // výzvy o 1/2/5 % hotovosti, s pravými hodinkami 5/10/15 %
-  if (S.board.key === key) { S.board.list.forEach((o, i) => { if (!o.used && o.game === 'zoliky') { o.game = 'gin'; o.title = 'Gin rummy se žolíky'; } if (!o.used) { o.stake = hi(o.base || o.stake, i); fitPuzzle(o); } }); return S.board.list; }
+  if (S.board.key === key) { S.board.list.forEach((o, i) => { if (!o.used && o.game === 'zoliky') { o.game = 'gin'; o.title = 'Gin rummy se žolíky'; } if (!o.used && o.kind === 'game' && o.game === 'prsi') { const g = pick(PUBG); o.game = g[0]; o.title = g[1]; } if (!o.used) { o.stake = hi(o.base || o.stake, i); fitPuzzle(o); } }); return S.board.list; }
   const list = [];
   for (let i = 0; i < 3; i++) {
     const f = chance(.5), opp = pick(f ? FN : MN) + ' ' + pick(f ? FS : MS);
