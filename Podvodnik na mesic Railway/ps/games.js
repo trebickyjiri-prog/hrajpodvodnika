@@ -5270,7 +5270,7 @@ GAMES.ludo = (() => {
 
 /* ===================== SUDOKU (battle + solo) ===================== */
 GAMES.sudoku = (() => {
-  const GIVENS = { easy: 38, medium: 32, hard: 36, expert: 24 }; // hard: 15 % fewer squares to fill than before (45 instead of 53), still needs the harder technique
+  const GIVENS = { easy: 50, medium: 32, hard: 36, expert: 24 }; // hard: 15 % fewer squares to fill than before (45 instead of 53), still needs the harder technique
   const BOT_SECS = { easy: 9, medium: 13, hard: 18, expert: 24 }; // the computer's average seconds per cell
   const ROW = i => Math.floor(i / 9), COLI = i => i % 9, BOX = i => Math.floor(ROW(i) / 3) * 3 + Math.floor(COLI(i) / 3);
   const PEERS = [...Array(81).keys()].map(i => [...Array(81).keys()].filter(j => j !== i && (ROW(j) === ROW(i) || COLI(j) === COLI(i) || BOX(j) === BOX(i))));
