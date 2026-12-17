@@ -214,7 +214,7 @@ const AIRPORTS = ['praha', 'brno', 'ostrava', 'pardubice', 'kv'];
 const TRIP_AP = 2, FLY_AP = Math.max(1, TRIP_AP - 2);
 const SLOTS = [[90,90],[250,70],[420,85],[560,120],[110,230],[300,200],[470,240],[590,290],[150,350],[350,340],[520,370],[190,150],[385,160],[615,205],[235,278]];
 const TABLES = [['roulette','Ruleta',1],['uth',"Ultimate Texas Hold'em",2],['blackjack','Blackjack',1]];
-const PUBG = [['prsi','Prší'],['liars','Lhář (kostky)'],['highcard','Vyšší karta'],['farkle','Farkle'],['connect4','Čtyři v řadě'],['zoliky','Žolíky'],['rps','Kámen, nůžky, papír'],['gomoku','Piškvorky']];
+const PUBG = [['prsi','Prší'],['liars','Lhář (kostky)'],['highcard','Vyšší karta'],['farkle','Farkle'],['connect4','Čtyři v řadě'],['gin','Gin rummy se žolíky'],['rps','Kámen, nůžky, papír'],['gomoku','Piškvorky']];
 // čas v sekundách podle obtížnosti: lehké hádanky kratší, těžké a velké o hodně delší
 const PUZ = [['sudoku','sudoku','easy',{ easy: 180, medium: 330, hard: 540, expert: 780 }],
   ['mines','hledání min','easy',{ easy: 120, medium: 180, hard: 360, expert: 540 }],
@@ -229,6 +229,9 @@ const DIFF_T = { easy: 1, medium: 1.4, hard: 1.8, expert: 2.2 };
 // čím víc peněz máš, tím větší sázky lidi nabízejí, ale hlavolamy jsou těžší
 const puzzleTier = () => { const m = Math.max(0, S.money); return m < 50000 ? ['easy', 'easy', 'medium'] : m < 200000 ? ['easy', 'medium', 'medium', 'hard'] : m < 1e6 ? ['medium', 'hard', 'hard', 'expert'] : ['hard', 'expert', 'expert']; };
 // obtížnost hlavolamu v hospodě podle sázky: do 50 000 lehká, do 200 000 střední, do 500 000 střední nebo těžká, od 500 000 jen těžká
+const ginTarget = st => st < 50000 ? 50 : st < 200000 ? 75 : 100; // gin rummy: malá sázka do 50, střední do 75, vysoká do 100 bodů
+const farkleTarget = st => st < 50000 ? 3000 : st < 200000 ? 5000 : 10000; // farkle: malá sázka do 3 000, střední do 5 000, vysoká do 10 000 bodů
+const gameGoal = o => o.game === 'gin' ? `${ginTarget(o.stake)} bodů` : o.game === 'farkle' ? `${farkleTarget(o.stake).toLocaleString('cs-CZ')} bodů` : '';
 const diffForStake = (st, r) => st < 50000 ? 'easy' : st < 200000 ? 'medium' : st < 500000 ? (r < .5 ? 'medium' : 'hard') : 'hard';
 const puzLimit = o => { const z = PUZ.find(x => x[0] === o.game), v = z && z[3][o.diff]; return Math.max(v || o.limit || 0, 120); };
 const fitPuzzle = o => { if (o.kind !== 'puzzle' || o.used) return; if (o.r == null) o.r = Math.random(); const z = PUZ.find(x => x[0] === o.game); o.diff = diffForStake(o.stake, o.r); if (z) o.limit = z[3][o.diff]; };
@@ -2801,7 +2804,7 @@ function takeChallenge(o) {
   if (o.used) return; if (S.money < o.stake) return notice('Málo peněz', 'Na takovou sázku nemáš.');
   if (!spend(1)) return;
   o.used = true; o.hr = inv('goldwatch') > 0; S.money -= o.stake; S.table = { kind: 'pub', o }; save(); draw();
-  if (o.kind === 'game') openTable({ grifterStart: 1, mode: 'bot', game: o.game, opts: o.game === 'zoliky' ? { limit: '0', first: 'pure' } : {}, opp: o.opp, me: 'Ty', stakeLabel: `Sázka ${fmt(o.stake)}` });
+  if (o.kind === 'game') openTable({ grifterStart: 1, mode: 'bot', game: o.game, opts: o.game === 'zoliky' ? { limit: '0', first: 'pure' } : o.game === 'gin' ? { jokers: '2', target: String(ginTarget(o.stake)) } : o.game === 'farkle' ? { target: String(farkleTarget(o.stake)) } : {}, opp: o.opp, me: 'Ty', stakeLabel: `Sázka ${fmt(o.stake)}${gameGoal(o) ? ` · do ${gameGoal(o)}` : ''}` });
   else openTable({ grifterStart: 1, mode: 'puzzle', game: o.game, opts: { diff: o.diff }, limit: Math.round(puzLimit(o) * (own('desk') ? 1.3 : 1)), me: 'Ty', stakeLabel: `Sázka ${fmt(o.stake)}` });
 }
 const PRSI_STAKES = [200, 500, 1000, 2000, 5000, 10000];
@@ -2869,7 +2872,7 @@ addEventListener('message', e => {
 });
 function board() {
   const hi = (v, i) => pctStake(stakePcts()[i % 3]), key = S.city + ':' + S.day; // výzvy o 1/2/5 % hotovosti, s pravými hodinkami 5/10/15 %
-  if (S.board.key === key) { S.board.list.forEach((o, i) => { if (!o.used) { o.stake = hi(o.base || o.stake, i); fitPuzzle(o); } }); return S.board.list; }
+  if (S.board.key === key) { S.board.list.forEach((o, i) => { if (!o.used && o.game === 'zoliky') { o.game = 'gin'; o.title = 'Gin rummy se žolíky'; } if (!o.used) { o.stake = hi(o.base || o.stake, i); fitPuzzle(o); } }); return S.board.list; }
   const list = [];
   for (let i = 0; i < 3; i++) {
     const f = chance(.5), opp = pick(f ? FN : MN) + ' ' + pick(f ? FS : MS);
@@ -2997,7 +3000,7 @@ function drawPlace() {
   if (k === 'pub') { const bd = board();
     h += `<p class="sub">Začouzený strop, levná plzeň, štamgasti s názorem na všechno.</p><div class="acts"><button class="main" data-a="mingle" ${dis}>Dát si pivo a dát se do řeči (−60 Kč)</button><button data-a="pubflirt" ${dis}>Flirtovat u baru (−150 Kč)</button></div>
     <h3>Dnešní výzvy</h3><p class="mute">Každá zabere jeden úsek dne. Sázka se platí předem; když vyhraješ, dostaneš dvojnásobek.${inv('goldwatch') ? ' Štamgasti koukají na tvoje drahé hodinky, a tak se hraje o 5, 10 a 15 % hotovosti, kterou máš u sebe.' : ' Hraje se o 1, 2 a 5 % hotovosti, kterou máš u sebe.'}</p>
-    ${bd.map((o, i) => `<div class="offer"><span><b>${o.opp}: ${o.kind === 'game' ? `„Porazíš mě v téhle hře? ${o.title}.“` : `„Vsadím se, že nevyřešíš ${o.title} do ${Math.floor(puzLimit(o) / 60)}:${String(puzLimit(o) % 60).padStart(2, '0')}.“`}</b><span class="tag">${o.kind === 'game' ? 'Hospodská hra' : `Hlavolam na čas · ${DIFF[o.diff]}`} · sázka ${fmt(o.stake)}${!o.used ? ` (${stakePcts()[i % 3]} % hotovosti)` : ''}</span></span><button class="sm" data-ch="${i}" ${o.used || off ? 'disabled' : ''}>${o.used ? 'Odehráno' : 'Přijmout'}</button></div>`).join('')}`; }
+    ${bd.map((o, i) => `<div class="offer"><span><b>${o.opp}: ${o.kind === 'game' ? `„Porazíš mě v téhle hře? ${o.title}${gameGoal(o) ? ` do ${gameGoal(o)}` : ''}.“` : `„Vsadím se, že nevyřešíš ${o.title} do ${Math.floor(puzLimit(o) / 60)}:${String(puzLimit(o) % 60).padStart(2, '0')}.“`}</b><span class="tag">${o.kind === 'game' ? 'Hospodská hra' : `Hlavolam na čas · ${DIFF[o.diff]}`} · sázka ${fmt(o.stake)}${!o.used ? ` (${stakePcts()[i % 3]} % hotovosti)` : ''}</span></span><button class="sm" data-ch="${i}" ${o.used || off ? 'disabled' : ''}>${o.used ? 'Odehráno' : 'Přijmout'}</button></div>`).join('')}`; }
   if (k === 'casino') h += `${cOrder() ? `<p class="warn">🎲 Hráči čekají na ${cOrder().q}× ${DRUGS[cOrder().k][0].toLowerCase()} po ${fmt(cOrder().pr)} (máš ${dHave(cOrder().k)}). Jen dnes. ${dHave(cOrder().k) ? '<button class="sm main" data-a="corder">Předat</button>' : ''}</p>` : ''}<p class="sub">Samet, zrcadla, žádné hodiny. Žetony jsou v korunách, od stokoruny po 100 000 Kč. Každé usednutí zabere jeden úsek dne; vyplatit se můžeš kdykoli.</p>
     <p>U sebe máš <b>${fmt(Math.max(0, S.money))}</b>. Ke stolu si sedáš se vší hotovostí, kterou máš v kapse.</p>
     ${TABLES.map(t => `<div class="offer"><span><b>${t[1]}</b><span class="tag">Z Play Some · minimum ${fmt(t[2] * 100)} na hru</span></span><button class="sm" data-sit="${t[0]}" ${off || S.money < t[2] * 100 ? 'disabled' : ''}>Přisednout</button></div>`).join('')}`;
