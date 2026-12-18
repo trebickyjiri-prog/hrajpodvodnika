@@ -2987,12 +2987,11 @@ function drawMap() {
   for (let x = 60; x < 680; x += 130) s += `<path d="M${x} 0 L${x + 30} 440" stroke="var(--street)" stroke-width="10"/>`;
   const pk = ci.pl.park; s += `<polygon points="${parkBlock(pk.x, pk.y).pts.join(' ')}" fill="var(--park)" stroke="var(--park)" stroke-width="6" stroke-linejoin="round"/>`;
   if (hh > 0) s += `<rect width="680" height="440" fill="var(--red)" opacity="${hh / 500}"/>`;
-  const mob = MOB(); let chips = '';
+  const mob = MOB();
   for (const k of PLACES) { const p = ci.pl[k]; if (!p) continue; const sel = S.place === k, job = S.job && S.job.city === S.city && S.job.place === k;
-    chips += `<button class="${sel ? 'on' : ''}" data-place="${k}">${p.name}${job ? ' ★' : ''}</button>`;
     s += `<g class="pl ${sel ? 'sel' : ''}" data-place="${k}" transform="translate(${p.x} ${p.y})${mob ? ' scale(1.15)' : ''}">${sel ? '<circle class="pulse" r="24" fill="none" stroke="var(--red)" stroke-width="2"/>' : ''}<circle class="pin" r="22" fill="${sel ? 'var(--btn)' : 'var(--panel)'}" stroke="var(--ink)" stroke-width="1.5"/><path d="${GLY[k]}" fill="${sel ? 'var(--btnink)' : 'var(--ink)'}" stroke="${sel ? 'var(--btnink)' : 'var(--ink)'}" stroke-width="${k === 'restaurant' ? 2 : 0}" fill-rule="evenodd"/>
       <text y="${mob ? 39 : 38}" text-anchor="middle" font-size="${mob ? 15 : 13}" font-weight="${sel ? 600 : 400}" fill="var(--ink)" paint-order="stroke" stroke="var(--land)" stroke-width="4">${mob ? (k === 'flat' && !hasFlat() ? 'Hotel' : PSHORT[k]) + (job ? ' ★' : '') : nameLines(p.name).map((l, i, a) => `<tspan x="0" dy="${i ? 14 : 0}">${l}${job && i === a.length - 1 ? ' ★' : ''}</tspan>`).join('')}</text></g>`; }
-  el.innerHTML = tabs + `<svg viewBox="0 0 680 440" role="img" aria-label="Mapa města ${cn(S.city)}">${s}</svg><div class="chips">${chips}</div>`;
+  el.innerHTML = tabs + `<svg viewBox="0 0 680 440" role="img" aria-label="Mapa města ${cn(S.city)}">${s}</svg>`;
 }
 function contactRow(n) {
   const th = S.th[n.id], pend = th && th.pending && !n.burned;
