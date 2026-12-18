@@ -871,7 +871,7 @@ const TELE_PRICE = 1e7, TELE_BACK = 7.5e6, teleReady = () => !!S.tele && S.teleD
 const teleSvg = () => `<svg viewBox="0 0 228 90" class="carpic" aria-hidden="true"><ellipse cx="114" cy="86" rx="80" ry="4" fill="#000" opacity=".25"/><rect x="40" y="34" width="120" height="22" rx="8" fill="#3b2a5c" stroke="var(--ink)" stroke-width="2"/><rect x="150" y="38" width="40" height="14" rx="5" fill="#7a5cc4" stroke="var(--ink)" stroke-width="2"/><circle cx="200" cy="45" r="9" fill="#b9f3ff" stroke="var(--ink)" stroke-width="2"/><circle cx="200" cy="45" r="15" fill="none" stroke="#7ee0ff" stroke-width="2" opacity=".6"/><path d="M70 56L60 80H84L92 56Z" fill="#2a1d42" stroke="var(--ink)" stroke-width="2"/><circle cx="80" cy="45" r="5" fill="#7ee0ff"/><circle cx="100" cy="45" r="5" fill="#7ee0ff" opacity=".7"/><circle cx="120" cy="45" r="5" fill="#7ee0ff" opacity=".4"/></svg>`;
 function teleHtml() {
   return `<div class="car ${S.tele ? 'own' : ''}">${teleSvg()}<b>Teleportační zbraň</b><span class="tag">Prodavač ji tahá zpod pultu a ztiší hlas. Jednou denně tě přenese do kteréhokoli města a nezabere ti to ani chvilku dne. Máš ji navíc k autu.</span>
-    <div class="specs"><span>🌀 1 nabití denně</span><span>⏱️ Cesta 0 úseků</span><span>📍 Kamkoli v Česku</span><span>⛽ Občas zbude palivo na další skok</span></div>
+    <div class="specs"><span>🌀 1 nabití denně</span><span>⏱️ Cesta 0 úseků</span><span>📍 Kamkoli v Česku</span><span>⛽ Občas zbyde palivo na další skok</span></div>
     ${S.tele ? `<p class="mute" style="margin:6px 0">${teleReady() ? 'Nabitá. Klikni na město na mapě Česka.' : 'Dnes už jsi ji použil{p}. Nabije se přes noc.'}</p><button class="sm" data-selltele="1">Prodat za ${fmt(TELE_BACK)}</button>` : `<button class="sm main" data-buytele="1" ${S.money < TELE_PRICE ? 'disabled' : ''}>Koupit za ${fmt(TELE_PRICE)}</button>`}</div>`;
 }
 function dealerHtml() {
@@ -1725,6 +1725,23 @@ const CONV = [
 ['MW', 'Ve čtvrtek je v kině nový film. Nechceš jít se mnou?', [['Ráda. Ty kupuješ lístky, já popcorn 😊', 11], ['Možná.', 1], ['Do kina nechodím.', -4]]],
 ];
 const CWK = { K: 'office', S: 'warehouse', G: 'restaurant', T: 'factory' };
+// co podvedený píše, když chce peníze zpátky, a jaké výmluvy máš – podle toho, jaký podvod to byl
+// m: zprávy podle toho, kolikrát už se ptá; e: [výmluva, riziko 1–3] (větší riziko = větší úleva, když vyjde, i větší průšvih, když ne)
+const CON_FU = {
+  partner: { m: (n, t, a) => ['Lásko, kdy se půjdeme podívat na ten byt? Už se nemůžu dočkat 🏠', n.f ? 'Volala jsem do salonu kvůli šatům a do restaurace kvůli svatbě. Prý tam nic zaplacené není. Co se děje?' : 'Volal jsem do restaurace kvůli svatbě. Prý tam nic zaplacené není. Co se děje?', `Naši se ptají, kdy bude svatba. Nevím, co jim říct. Kde je těch ${fmt(t)}?`, `Byl${a} jsem se podívat na tu adresu, co jsi mi dal${PF() ? 'a' : ''}. Žádný byt na prodej tam není. Co mi tajíš?`, `Chci vidět smlouvu na byt a potvrzení o záloze. Dneska. Jinak chci svých ${fmt(t)} zpátky.`],
+    e: [['Majitel je v zahraničí, klíče dostaneme za pár dní.', 1], ['Realitka posunula předání. Záloha je v úschově u notáře.', 2], ['Chci tě překvapit. Byt neuvidíš dřív než po svatbě 😍', 3]] },
+  date: { m: (n, t, a) => [`Jak je na tom tvoje mamka? Myslím na vás ❤ A kdy zhruba vrátíš těch ${fmt(t)}?`, 'Pošleš mi fotku z nemocnice? Ráda bych vám poslala aspoň přání k uzdravení.'.replace('Ráda', n.f ? 'Ráda' : 'Rád').replace('poslala', n.f ? 'poslala' : 'poslal'), `Zkoušel${a} jsem tu kliniku najít na internetu. Nějak nemůžu. Jak se přesně jmenuje?`, 'Kamarádka říká, že nemocná máma v zahraničí je známý podvod. Řekni mi, že to není pravda.', `Chci zpátky svých ${fmt(t)}. A chci si s tvou mamkou zavolat.`],
+    e: [['Operace se povedla, jen pojišťovna to proplatí až za týden.', 1], ['Mamka je ještě na JIPce, teď opravdu nemůžu řešit peníze 😢', 2], ['Pošlu ti fotku, až ji převezou na pokoj. Teď tam nesmím.', 3]] },
+  pensioner: { m: (n, t, a) => [`Dobrý den, kdy mi vrátí těch ${fmt(t)} z toho bezpečného účtu? Vy jste říkal${PF() ? 'a' : ''}, že to zařídíte.`, `Byl${a} jsem na pobočce a tam o žádném bezpečném účtu nic nevědí.`, 'Vnuk říká, že banka nikdy nevolá kvůli převodům peněz. Je to pravda?', 'Na pobočce mi řekli, ať jdu na policii. Zatím jsem nešel. Vysvětlíte mi to?'.replace('nešel', n.f ? 'nešla' : 'nešel'), `Chci svých ${fmt(t)} zpátky, nebo jdu na policii.`],
+    e: [['Peníze jsou v bezpečí, převod kvůli kontrole trvá pět pracovních dní.', 1], ['Na pobočce o tom nesmí vědět, je to tajné vyšetřování podvodníků.', 2], ['Vnukovi o tom raději neříkejte, mohl by být v tom zapletený.', 3]] },
+  neighbor: { m: (n, t, a) => ['Sousede, kdy začnou s tou střechou? Pořád nám tam kape.', `Ptal${a} jsem se v družstvu a o žádné záloze na střechu nevědí.`, 'Paní ze třetího patra prý nic neplatila. Proč jsem platil jen já?'.replace('platil jen', n.f ? 'platila jen' : 'platil jen'), `Na schůzi družstva se o tobě mluvilo. Kde je těch ${fmt(t)}?`, `Chci svých ${fmt(t)} zpátky, nebo to dám předsedovi a na policii.`],
+    e: [['Firma má zpoždění kvůli počasí, začnou příští týden.', 1], ['Zálohu drží stavební firma, družstvo ji uvidí až po dokončení.', 2], ['Šlo to přes zvláštní fond, předseda o tom ještě neví. Nikomu to neříkej.', 3]] },
+  friend: { m: (n, t, a) => ['Hele, jak to vypadá s tím byznysem? Už to něco vydělalo?', `Ptal${a} jsem se po té firmě a nikdo ji nezná.`, 'Říkal{p} jsi měsíc. Kdy uvidím první peníze?', `Začínám mít pocit, že jsem byl${a} za blbce. Řekni mi, že ne.`, `Chci svých ${fmt(t)} zpátky. Kamarádství nekamarádství.`],
+    e: [['Ještě to rozjíždíme, první výplata bude do týdne.', 1], ['Je to tichý byznys, firma je vedená na jiné jméno.', 2], ['Zítra si dáme panáka a všechno ti ukážu na papíře.', 3]] },
+  colleague: { m: (n, t, a) => ['Jak se daří té investici? Zkoušel{a} jsem se přihlásit, ale nejde mi to.'.replace('{a}', a), `Graf u tebe vypadal skvěle, ale na účtu nic. Kdy můžu vybrat svých ${fmt(t)}?`, 'Kluk z IT říká, že ten web je založený před měsícem.', 'Šéf se ptal, proč jsem v práci tak nervózní. Kde jsou moje peníze?', `Chci svých ${fmt(t)} zpátky, nebo to v práci řeknu všem.`],
+    e: [['Investice se zpozdila, ale vydělá dvakrát tolik.', 2], ['Výběr je zamčený na 30 dní, to je u fondů normální.', 1], ['Web zrovna aktualizují. Zítra v práci ti graf ukážu.', 3]] },
+};
+const DATE_RE = /rande|randí|randit|seznamk|tinder|sbalit|balit holk|svést|flirt/i;
 const convTagOk = (tg, n) => {
   const rom = n.role === 'partner' || n.role === 'date';
   if (tg.includes('W') && n.role === 'pensioner') return false;
@@ -1776,7 +1793,8 @@ const PREG_F = [
 ];
 const ALCO = /piv|vín|víno|drink|slivovic|panák|aperol|koktejl|kocovin|becherov|fernet|whisk|rund|kozel|pilsner/i;
 function fromBank(n) {
-  const ok = CONV.map((c, i) => i).filter(i => convTagOk(CONV[i][0], n) && !(isRom(n) && /\{pbrácho\}|\{pkámoš\}/.test(CONV[i][1] + CONV[i][2].map(r => r[0]).join(' '))) && !(n.baby && ALCO.test(CONV[i][1] + CONV[i][2].map(r => r[0]).join(' ')))); if (!ok.length) return null;
+  const datable = !!n.f === !PF(); // hra je zatím jen heterosexuální: o randění mluví jen lidé, se kterými můžeš randit
+  const ok = CONV.map((c, i) => i).filter(i => convTagOk(CONV[i][0], n) && (datable || !DATE_RE.test(CONV[i][1])) && !(isRom(n) && /\{pbrácho\}|\{pkámoš\}/.test(CONV[i][1] + CONV[i][2].map(r => r[0]).join(' '))) && !(n.baby && ALCO.test(CONV[i][1] + CONV[i][2].map(r => r[0]).join(' ')))); if (!ok.length) return null;
   n.used = n.used || []; let fresh = ok.filter(i => !n.used.includes(i)); if (!fresh.length) { n.used = []; fresh = ok; }
   const work = fresh.filter(i => /^[CB]/.test(CONV[i][0]));
   const i = n.role === 'colleague' && work.length && chance(n.boss ? .6 : .5) ? pick(work) : pick(fresh); n.used.push(i);
@@ -1798,11 +1816,11 @@ function convoRaw(n, chained) {
   const add = (t, r, extra = {}) => opts.push(() => Object.assign({ t, r: r.map(x => Array.isArray(x) ? { t: x[0], d: x[1], sus: x[2], fn: x[3] } : x) }, extra));
   const unknown = Object.keys(FACT).filter(k => F[k] != null && !n.known.includes(k)), known = n.known.filter(k => FACT[k] && F[k] != null);
   if (n.conned && !chained && since('money') >= 1 && chance(.75)) { mark('money'); const t = n.conned, part = Math.round(t * .1 / 1000) * 1000, ask = n.askN = (n.askN || 0) + 1;
-    return finish({ t: [`Ahoj 🙂 Jen se ptám, kdy zhruba přijdou těch ${fmt(t)}? Nespěchám, jen ať vím.`, 'Už je to pár dní a na účtu pořád nic. Co se děje s mými penězi?', `Banka se ptá, proč mám prázdný účet. Co jim mám říct?`, `Kamarádka říká, že jsem naivní. Řekni mi, že nemá pravdu. Kde jsou moje peníze?`, `Tohle už není vtipný. Chci svých ${fmt(t)} zpátky. Hned.`][Math.min(ask, 5) - 1], r: [
-      { t: 'Banka drží převod, je to jen pár dní. Slibuju.', d: 0, fn: () => good() ? (tr(n, 5), n.sus = cl(n.sus - 12, 0, 100), 'Uvěřila. Podezření klesá.') : (tr(n, -6), n.sus = cl(n.sus + 10, 0, 100), 'Tohle už slyšela. Podezření roste.') },
-      { t: 'Investice se zpozdila, ale vydělá dvakrát tolik.', d: 0, fn: () => good() ? (n.sus = cl(n.sus - 18, 0, 100), 'Zaujalo ji to. Na pár dní máš klid.') : (tr(n, -10), n.sus = cl(n.sus + 18, 0, 100), '„Dvakrát tolik? To zní jako podvod.“') },
-      { t: `Posílám ti hned část (${fmt(part)}). Zbytek brzy.`, d: 0, fn: () => { if (S.money < part) { n.sus = cl(n.sus + 15, 0, 100); return 'Nemáš ani na to. Platba nepřišla a ona zuří.'; } S.money -= part; n.conned -= part; n.owed = Math.max(0, n.owed - part); n.wealth += part; tr(n, 6); n.sus = cl(n.sus - 25, 0, 100); return `Poslal{p} jsi ${fmt(part)}. Trochu se uklidnila.`; } },
-      { t: `Vracím ti všechno (${fmt(t)}). Promiň.`, d: 0, fn: () => { if (S.money < t) { n.sus = cl(n.sus + 20, 0, 100); return 'Tolik nemáš. Prázdný slib ji rozzuřil.'; } S.money -= t; n.wealth += t; n.owed = Math.max(0, n.owed - t); n.conned = 0; tr(n, 10); n.sus = cl(n.sus - 40, 0, 100); return 'Všechno vráceno. Odpustila ti.'; } },
+    const fu = CON_FU[n.cType || n.role] || CON_FU.friend, ga = n.f ? 'a' : '', on = n.f ? 'ona' : 'on';
+    return finish({ t: fu.m(n, t, a)[Math.min(ask, 5) - 1], r: [
+      ...fu.e.map(([ex, risk]) => ({ t: ex, d: 0, fn: () => good() ? (tr(n, 2 + risk), n.sus = cl(n.sus - (6 + risk * 6), 0, 100), risk >= 3 ? `Spolkl${ga} to i s navijákem. Na pár dní máš klid.` : `Uvěřil${ga}. Podezření klesá.`) : (tr(n, -3 - risk * 3), n.sus = cl(n.sus + 6 + risk * 5, 0, 100), risk >= 3 ? `Tohle ${n.f ? 'jí' : 'mu'} nesedí. Podezření prudce roste.` : `Tohle už slyšel${ga}. Podezření roste.`) })),
+      { t: `Posílám ti hned část (${fmt(part)}). Zbytek brzy.`, d: 0, fn: () => { if (S.money < part) { n.sus = cl(n.sus + 15, 0, 100); return `Nemáš ani na to. Platba nepřišla a ${n.f ? 'ona zuří' : 'on zuří'}.`; } S.money -= part; n.conned -= part; n.owed = Math.max(0, n.owed - part); n.wealth += part; tr(n, 6); n.sus = cl(n.sus - 25, 0, 100); return `Poslal{p} jsi ${fmt(part)}. Trochu se uklidnil${n.f ? 'a' : ''}.`; } },
+      { t: `Vracím ti všechno (${fmt(t)}). Promiň.`, d: 0, fn: () => { if (S.money < t) { n.sus = cl(n.sus + 20, 0, 100); return `Tolik nemáš. Prázdný slib ${n.f ? 'ji' : 'ho'} rozzuřil.`; } S.money -= t; n.wealth += t; n.owed = Math.max(0, n.owed - t); n.conned = 0; tr(n, 10); n.sus = cl(n.sus - 40, 0, 100); return `Všechno vráceno. Odpustil${n.f ? 'a' : ''} ti.`; } },
       { t: 'Jaký peníze?', d: -30, sus: 60 }] });
   }
   if (n.owed > 0 && !n.conned && !chained && since('money') >= 2 && chance(.45)) { mark('money'); const ask = n.askN = (n.askN || 0) + 1; return finish({ t: [`Hele, k těm ${fmt(n.owed)}, co jsem ti půjčil${a}... Kdy by to šlo?`, `Nechci otravovat, ale fakt bych potřeboval${a} zpátky těch ${fmt(n.owed)}.`, `Pátek byl včera. Kde je těch ${fmt(n.owed)}?`, `Už ti píšu počtvrtý. Těch ${fmt(n.owed)} bych chtěl${a} vidět tento týden.`][Math.min(ask, 4) - 1], r: [
@@ -2505,7 +2523,7 @@ function scam(n) {
       if (chance(o.block)) { blocked = true; t = Math.round(t * .3 / 1000) * 1000; }
       S.money += t; S.stolen += t; n.wealth -= t; const sz = t / 1e5;
       if (stays) {
-        n.conned = t; ach('firstcon'); scamRole(n); n.connedDay = S.day; n.owed += t; tr(n, -25); n.sus = cl(n.sus + 15, 0, 100);
+        n.conned = t; n.cType = n.role; ach('firstcon'); scamRole(n); n.connedDay = S.day; n.owed += t; tr(n, -25); n.sus = cl(n.sus + 15, 0, 100);
         log(`Velký podvod: ${n.name} ti svěřil${sx(n)} ${fmt(t)} – ${pitch}. Zatím ti věří, že to vrátíš.${blocked ? ' Banka ale většinu převodu zablokovala.' : ''}`, 'good');
         S.th[n.id].msgs.push({ w: 'sys', t: `Převedl${sx(n)} ti ${fmt(t)}. Čeká, že je dostane zpátky.` });
         return notice('Peníze jsou tvoje', `${n.name} ti převedl${sx(n)} ${fmt(t)}.${blocked ? ' Banka ale většinu převodu zastavila.' : ''} Zatím nic netuší a čeká, že ${n.f ? 'jí' : 'mu'} peníze brzy vrátíš. Každý den, kdy nic nevrátíš, ${n.f ? 'jí' : 'mu'} klesá důvěra a roste podezření. Můžeš se vymlouvat, vracet po částech, nebo ${n.f ? 'ji' : 'ho'} zablokovat. Když ${n.f ? 'jí' : 'mu'} dojde trpělivost, půjde na policii.`);

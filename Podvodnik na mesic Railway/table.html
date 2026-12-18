@@ -97,14 +97,15 @@ function ctx() {
     local: !L.bots, seat: 0, rev: L.rev, ui, n: L.names.length,
     canAct: s => !L.done && (!L.bots || s === 0), name,
     chip: (i, label, on) => `<span class="chip${on ? ' on' : ''}"><i style="background:${SEAT_COL[i % 6]}"></i>${esc(name(i))}${label ? ` <small>${esc(label)}</small>` : ''}</span>`,
-    commit: ns => { if (L.done && L.c.mode !== 'casino') return; if (overLimit()) return render(); ns.drawOffer = null; set(ns); },
-    merge: part => { if (L.done && L.c.mode !== 'casino') return; if (overLimit()) return render(); set(deepMerge(L.state, clone(part))); },
+    commit: ns => { if (L.done && L.c.mode !== 'casino') return; if (overLimit() && roundOf(ns) > roundOf(L.state)) return render(); ns.drawOffer = null; set(ns); },
+    merge: part => { if (L.done && L.c.mode !== 'casino') return; const ns = deepMerge(L.state, clone(part)); if (overLimit() && roundOf(ns) > roundOf(L.state)) return render(); set(ns); },
     rerender: () => render(),
     topUp: L.c.mode === 'casino' && L.c.topup && !L.done ? need => send({ type: 'topup', need: Math.ceil(need) }) : null
   };
 }
-// v kasinu po odehraném limitu her nejde nic dalšího, dokud hráč nezaplatí další úsek dne (i při rychlém klikání)
+// v kasinu po odehraném limitu her nejde rozdat další hru, dokud hráč nezaplatí další úsek dne (i při rychlém klikání); rozehranou hru jde dohrát
 const overLimit = () => L.c.mode === 'casino' && rounds >= limit;
+const between = st => L.c.game === 'roulette' || !st.phase || st.phase === 'bet' || st.phase === 'done';
 function set(ns) {
   const prev = L.state; L.state = ns; L.rev++;
   if (L.c.mode === 'casino' && roundOf(ns) > roundOf(prev)) rounds++;
@@ -138,7 +139,7 @@ function render() {
   if (c.mode === 'casino') {
     const g = document.getElementById('game'); g.style.position = 'relative';
     const pill = document.createElement('div'); pill.style.cssText = 'text-align:center;font-weight:700;margin:-4px 0 8px;opacity:.8'; pill.textContent = `Hra ${Math.min(rounds, limit)} z ${limit} v tomto úseku dne`; g.prepend(pill);
-    if (rounds >= limit && !settling) {
+    if (rounds >= limit && !settling && between(L.state)) {
       const ov = document.createElement('div');
       ov.style.cssText = 'position:absolute;inset:0;background:rgba(27,16,21,.82);display:grid;place-items:center;z-index:5;border-radius:16px;padding:16px;text-align:center;color:#f2e6dc';
       ov.innerHTML = `<div><h2 style="font-size:28px;margin-bottom:8px">Odehráno ${limit} her</h2><p>${noMore ? 'Na dnešek ti došel čas. Vyplať se a jdi domů.' : 'Tenhle úsek dne je pryč. Chceš hrát dál?'}</p><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px">${noMore ? '' : `<button class="btn" id="more" ${waitMore ? 'disabled' : ''}>Hrát dál (další úsek dne)</button>`}<button class="btn ghost" id="out" style="color:#f2e6dc">Vyplatit a odejít</button></div></div>`;
