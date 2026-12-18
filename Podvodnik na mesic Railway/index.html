@@ -2714,12 +2714,12 @@ const DOPP = 2000000;
 function doppel(ok) {
   if (S.dopUsed) return notice('Už ne', 'Dvojník už jednou seděl za tebe. Podruhé to policie nespolkne.');
   if (S.money < DOPP) return notice('Málo peněz', `Dvojník chce ${fmt(DOPP)} předem. Máš ${fmt(S.money)}.`);
-  if (!ok) return modal(`<h2>🎭 Hodit všechno na dvojníka?</h2><p>Zaplatíš ${fmt(DOPP)} a ${PF() ? 'žena, která vypadá' : 'chlap, co vypadá'} úplně jako ty, se na policii přizná ke všemu, co jsi dosud provedl{p}.</p><p>Zmizí všechna předvolání (${S.sum.length}), hledanost i pozornost policie ve všech městech. Lidé, které jsi podvedl{p}, budou hledat ${PF() ? 'ji' : 'jeho'}, ne tebe. Nové zločiny se počítají znovu od nuly.</p><p class="mute">Jde to jen jednou za celou hru. Zabere jeden úsek dne.</p><div class="acts"><button class="main" data-doppok="1">Zaplatit ${fmt(DOPP)}</button><button data-close="1">Ještě ne</button></div>`);
+  if (!ok) return modal(`<h2>🎭 Hodit všechno na dvojníka?</h2><p>Zaplatíš ${fmt(DOPP)} a ${PF() ? 'žena, která vypadá' : 'chlap, co vypadá'} úplně jako ty, se na policii přizná ke všemu, co jsi dosud provedl{p}.</p><p>Zmizí všechna předvolání (${S.sum.length}), hledanost i pozornost policie ve všech městech. Lidé, které jsi podvedl{p}, budou hledat ${PF() ? 'ji' : 'jeho'}, ne tebe. Nové zločiny se počítají znovu od nuly.</p><p>Dostaneš nové číslo, takže přijdeš o všechny kontakty v telefonu – i o ty, kterým dlužíš. Nikdo tě už nenajde, ale ani ty nikoho.</p><p class="mute">Jde to jen jednou za celou hru. Zabere jeden úsek dne.</p><div class="acts"><button class="main" data-doppok="1">Zaplatit ${fmt(DOPP)}</button><button data-close="1">Ještě ne</button></div>`);
   if (!spend()) return;
   const n0 = S.sum.length; S.money -= DOPP; S.dopUsed = S.day; S.sum = []; S.wanted = 0; for (const k in S.heat) S.heat[k] = 0;
-  let v = 0; for (const n of S.npcs) { if (n.conned) { n.conned = 0; n.sus = Math.min(n.sus, 10); v++; } else if (n.owed > 0) n.sus = Math.min(n.sus, 20); }
-  ach('dopp'); log(`Dvojník se přiznal ke všemu (−${fmt(DOPP)}). Předvolání: ${n0} → 0, hledanost i pozornost policie vynulované.`, 'good');
-  save(); draw(); notice('Čistý štít', `Za mřížemi teď sedí někdo, kdo vypadá přesně jako ty. Policie zavřela ${n0 ? `${n0} ${n0 === 1 ? 'případ' : n0 < 5 ? 'případy' : 'případů'}` : 'tvoje spisy'}${v ? ` a ${v} ${v === 1 ? 'podvedený člověk' : 'podvedení lidé'} už nehledají tebe` : ''}. Začínáš s čistým štítem. Tentokrát opatrněji.`);
+  const v = S.npcs.filter(n => n.conned && !n.burned).length, nc = S.npcs.filter(n => !n.burned).length; S.npcs = []; S.pchat = null;
+  ach('dopp'); log(`Dvojník se přiznal ke všemu (−${fmt(DOPP)}). Předvolání: ${n0} → 0, hledanost i pozornost policie vynulované. Nové číslo – smazáno ${nc} kontaktů.`, 'good');
+  save(); draw(); notice('Čistý štít', `Za mřížemi teď sedí někdo, kdo vypadá přesně jako ty. Policie zavřela ${n0 ? `${n0} ${n0 === 1 ? 'případ' : n0 < 5 ? 'případy' : 'případů'}` : 'tvoje spisy'}${v ? ` a ${v} ${v === 1 ? 'podvedený člověk už nehledá' : 'podvedení lidé už nehledají'} tebe` : ''}. Starou SIMku jsi zlomil{p} vejpůl a máš nové číslo – telefon je prázdný. Začínáš s čistým štítem. Tentokrát opatrněji.`);
 }
 function summon(n, kind, amt) {
   if (S.sum.some(x => x.npc === n.id)) return;
